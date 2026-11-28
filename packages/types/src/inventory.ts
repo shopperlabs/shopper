@@ -48,7 +48,7 @@ export interface InventoryHistory extends Entity {
   /** The signed quantity of the movement. */
   quantity: number
   /** The stock of the inventory before the movement. */
-  old_quantity: number | null
+  old_quantity: number
   /** The event that triggered this history entry. */
   event: string | null
   /** The description of the history entry. */
