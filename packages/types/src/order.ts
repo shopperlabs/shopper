@@ -242,8 +242,6 @@ export interface OrderShipping extends Entity {
   items?: OrderItem[]
   /** The shipment tracking events. */
   events?: OrderShippingEvent[]
-  /** The tax lines. */
-  taxLines?: OrderTaxLine[]
 }
 
 /**

@@ -87,7 +87,7 @@ export interface TaxRateRule extends Entity {
  * OrderTaxLine model — snapshot tax applied to an order item or shipping.
  */
 export interface OrderTaxLine extends Entity {
-  /** The morph type (OrderItem or OrderShipping). */
+  /** The morph type (OrderItem, or Order for the shipping tax). */
   taxable_type: string
   /** The morph ID. */
   taxable_id: ResourceId
