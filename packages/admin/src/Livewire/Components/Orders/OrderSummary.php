@@ -26,7 +26,7 @@ class OrderSummary extends Component
     #[On('order.updated')]
     public function render(): View
     {
-        $this->order->loadMissing(['shippingOption.carrier', 'paymentMethod', 'items', 'zone.countries']);
+        $this->order->loadMissing(['shippingOption.carrier', 'paymentMethod', 'items', 'taxLines', 'zone.countries']);
 
         $shippingOption = $this->order->shippingOption;
         $carrier = $shippingOption?->carrier;
@@ -47,6 +47,7 @@ class OrderSummary extends Component
             'shippingPrice' => $shippingPrice,
             'shippingOption' => $shippingOption,
             'taxAmount' => $taxAmount,
+            'shippingTax' => $this->order->taxLines->isEmpty() ? null : (int) $this->order->taxLines->sum('amount'),
             'isTaxInclusive' => $isTaxInclusive,
             'carrierLogoUrl' => $carrier?->logo(),
             'paymentLogoUrl' => $paymentMethod?->logo(),

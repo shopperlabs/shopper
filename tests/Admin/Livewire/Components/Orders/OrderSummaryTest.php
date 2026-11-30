@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+use Livewire\Livewire;
+use Shopper\Cart\Actions\CreateOrderFromCartAction;
+use Shopper\Cart\CartManager;
+use Shopper\Cart\Models\Cart;
+use Shopper\Core\Enum\AddressType;
+use Shopper\Core\Models\Country;
+use Shopper\Core\Models\Currency;
+use Shopper\Core\Models\Inventory;
+use Shopper\Core\Models\Order;
+use Shopper\Core\Models\Product;
+use Shopper\Core\Models\TaxRate;
+use Shopper\Core\Models\TaxZone;
+use Shopper\Livewire\Components\Orders\OrderSummary;
+use Tests\Core\Stubs\User;
+
+uses(Tests\Admin\TestCase::class);
+
+beforeEach(function (): void {
+    setupCurrencies();
+
+    $this->user = User::factory()->create();
+    $this->user->givePermissionTo('orders.read');
+    $this->actingAs($this->user, config('shopper.auth.guard'));
+});
+
+describe(OrderSummary::class, function (): void {
+    it('shows the tax charged on shipping under the tax total', function (): void {
+        $currency = Currency::query()->where('code', 'USD')->first();
+        $inventory = Inventory::factory()->create();
+
+        $product = Product::factory()->standard()->create();
+        $product->prices()->create(['amount' => 2500, 'currency_id' => $currency->id]);
+        $product->load('prices');
+        $product->mutateStock($inventory->id, 10);
+
+        $country = Country::query()->where('cca2', 'US')->first()
+            ?? Country::factory()->create(['cca2' => 'US', 'name' => 'United States']);
+
+        $taxZone = TaxZone::factory()->create(['country_id' => $country->id, 'is_tax_inclusive' => false]);
+        TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.00, 'is_default' => true]);
+
+        $cart = Cart::factory()->create(['currency_code' => 'USD', 'customer_id' => $this->user->id]);
+        $cartManager = resolve(CartManager::class);
+        $cartManager->add($cart, $product);
+        $cartManager->addAddress($cart, AddressType::Shipping, [
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'address_1' => '123 Main St',
+            'city' => 'New York',
+            'postal_code' => '10001',
+            'country_id' => $country->id,
+        ]);
+        $cart->update(['shipping_amount' => 700]);
+
+        $order = resolve(CreateOrderFromCartAction::class)->execute($cart->refresh());
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertSeeTextInOrder([
+                __('shopper::pages/orders.tax'),
+                shopper_money_format(320, 'USD'),
+                __('shopper::pages/orders.shipping_tax'),
+                shopper_money_format(70, 'USD'),
+            ]);
+    });
+
+    it('hides the shipping tax line when the order has none', function (): void {
+        $order = Order::factory()->hasItems(1)->create(['currency_code' => 'USD']);
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertDontSeeText(__('shopper::pages/orders.shipping_tax'));
+    });
+})->group('livewire', 'orders');
