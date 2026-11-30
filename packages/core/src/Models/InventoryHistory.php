@@ -16,21 +16,21 @@ use Shopper\Core\Models\Contracts\InventoryHistory as InventoryHistoryContract;
 /**
  * @property-read int $id
  * @property-read int $quantity
- * @property-read ?int $old_quantity
+ * @property-read int $old_quantity
  * @property-read ?string $event
  * @property-read ?string $description
- * @property-read int $user_id
+ * @property-read ?int $user_id
  * @property-read int $inventory_id
  * @property-read int $stock_after
  * @property-read string $stockable_type
  * @property-read int $stockable_id
- * @property-read string $reference_type
- * @property-read int $reference_id
+ * @property-read ?string $reference_type
+ * @property-read ?int $reference_id
  * @property-read ?CarbonInterface $released_at
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  * @property-read Inventory $inventory
- * @property-read Model $user
+ * @property-read ?Model $user
  */
 class InventoryHistory extends Model implements InventoryHistoryContract
 {
