@@ -94,18 +94,31 @@
                     </span>
                 </div>
 
-                <div class="flex items-center justify-between text-sm">
-                    <span class="text-sh-fg-muted">
-                        {{ __('shopper::pages/orders.tax') }}
-                    </span>
-                    @if ($taxAmount > 0)
-                        <span class="text-sh-fg">
-                            {{ shopper_money_format($taxAmount, $order->currency_code) }}
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-sh-fg-muted">
+                            {{ __('shopper::pages/orders.tax') }}
                         </span>
-                    @else
-                        <x-filament::badge color="gray">
-                            {{ __('shopper::words.not_available') }}
-                        </x-filament::badge>
+                        @if ($taxAmount > 0)
+                            <span class="text-sh-fg">
+                                {{ shopper_money_format($taxAmount, $order->currency_code) }}
+                            </span>
+                        @else
+                            <x-filament::badge color="gray">
+                                {{ __('shopper::words.not_available') }}
+                            </x-filament::badge>
+                        @endif
+                    </div>
+
+                    @if ($shippingTax !== null)
+                        <div class="border-sh-border flex items-center justify-between border-l-2 pl-3 text-sm">
+                            <span class="text-sh-fg-muted">
+                                {{ __('shopper::pages/orders.shipping_tax') }}
+                            </span>
+                            <span class="text-sh-fg-muted tabular-nums">
+                                {{ shopper_money_format($shippingTax, $order->currency_code) }}
+                            </span>
+                        </div>
                     @endif
                 </div>
             </div>
