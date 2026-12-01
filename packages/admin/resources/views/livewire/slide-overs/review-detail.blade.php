@@ -17,20 +17,17 @@
                     <dl class="divide-sh-border divide-y">
                         <div class="space-y-1 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                             <dt class="text-sh-fg-muted text-sm font-medium">
-                                {{ __('shopper::pages/products.single') }}
+                                {{ __('shopper::words.product') }}
                             </dt>
                             <dd class="text-sh-fg flex flex-col text-sm sm:col-span-2 sm:mt-0">
                                 <span class="grow">
                                     {{ $review->reviewrateable?->name }}
                                 </span>
-                                <p class="text-sh-fg-muted mt-1 flex items-center space-x-4 text-sm">
-                                    @if ($review->reviewrateable?->sku)
-                                        <span>
-                                            {{ $review->reviewrateable?->sku }}
-                                            -
-                                        </span>
-                                    @endif
-                                </p>
+                                @if ($review->reviewrateable?->sku)
+                                    <span class="text-sh-fg-muted mt-1">
+                                        {{ $review->reviewrateable->sku }}
+                                    </span>
+                                @endif
                             </dd>
                         </div>
                         <div class="space-y-1 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
