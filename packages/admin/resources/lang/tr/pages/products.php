@@ -25,7 +25,7 @@ return [
     'general' => 'Ürün bilgisi',
     'status' => 'Ürün kullanılabilirliği',
     'featured_help_text' => 'Bu ürün öne çıkan olarak işaretlenecek.',
-    'visible_help_text' => 'Bu ürün tüm satış kanallarından gizlenecek.',
+    'visible_help_text' => 'Kapalıyken bu ürün tüm satış kanallarında gizlenir.',
     'availability_description' => 'Ürünlerinizin mağazanızda planlanması için bir yayın tarihi belirtin.',
     'type' => 'Ürün türü',
     'product_type' => 'Varsayılan ürün türü olarak ayarla',

@@ -14,6 +14,8 @@ use Spatie\Permission\Models\Permission as Model;
  */
 final class Permission extends Model
 {
+    public const array ACTIONS = ['browse', 'read', 'edit', 'create', 'delete'];
+
     /**
      * @return array<string, array<string, mixed>|string|null>
      */
@@ -31,47 +33,15 @@ final class Permission extends Model
 
     public static function generate(string $item, ?string $group = null): void
     {
-        $group = $group ?? $item;
-
-        self::query()->firstOrCreate([
-            'name' => $item.'.browse',
-            'group_name' => $group,
-            'display_name' => __('shopper::permissions.generate.browse.display_name', ['item' => ucfirst($item)]),
-            'description' => __('shopper::permissions.generate.browse.description', ['item' => $item]),
-            'can_be_removed' => false,
-        ]);
-
-        self::query()->firstOrCreate([
-            'name' => $item.'.read',
-            'group_name' => $group,
-            'display_name' => __('shopper::permissions.generate.read.display_name', ['item' => ucfirst($item)]),
-            'description' => __('shopper::permissions.generate.read.description', ['item' => $item]),
-            'can_be_removed' => false,
-        ]);
-
-        self::query()->firstOrCreate([
-            'name' => $item.'.edit',
-            'group_name' => $group,
-            'display_name' => __('shopper::permissions.generate.edit.display_name', ['item' => ucfirst($item)]),
-            'description' => __('shopper::permissions.generate.edit.description', ['item' => $item]),
-            'can_be_removed' => false,
-        ]);
-
-        self::query()->firstOrCreate([
-            'name' => $item.'.create',
-            'group_name' => $group,
-            'display_name' => __('shopper::permissions.generate.create.display_name', ['item' => ucfirst($item)]),
-            'description' => __('shopper::permissions.generate.create.description', ['item' => $item]),
-            'can_be_removed' => false,
-        ]);
-
-        self::query()->firstOrCreate([
-            'name' => $item.'.delete',
-            'group_name' => $group,
-            'display_name' => __('shopper::permissions.generate.delete.display_name', ['item' => ucfirst($item)]),
-            'description' => __('shopper::permissions.generate.delete.description', ['item' => $item]),
-            'can_be_removed' => false,
-        ]);
+        foreach (self::ACTIONS as $action) {
+            self::query()->firstOrCreate([
+                'name' => $item.'.'.$action,
+                'group_name' => $group ?? $item,
+                'display_name' => __("shopper::permissions.generate.{$action}.display_name", ['item' => ucfirst($item)]),
+                'description' => __("shopper::permissions.generate.{$action}.description", ['item' => $item]),
+                'can_be_removed' => false,
+            ]);
+        }
     }
 
     protected function casts(): array

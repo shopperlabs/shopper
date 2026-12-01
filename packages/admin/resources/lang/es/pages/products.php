@@ -25,7 +25,7 @@ return [
     'general' => 'Información del producto',
     'status' => 'Disponibilidad del producto',
     'featured_help_text' => 'Este producto será marcado como destacado.',
-    'visible_help_text' => 'Este producto estará oculto de todos los canales de venta.',
+    'visible_help_text' => 'Si está desactivado, este producto se oculta en todos los canales de venta.',
     'availability_description' => 'Especifica una fecha de publicación para que tu producto esté programado en tu tienda.',
     'type' => 'Tipo de producto',
     'product_type' => 'Establecer como tipo de producto por defecto',

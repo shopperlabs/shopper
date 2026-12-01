@@ -9,7 +9,7 @@
 
             <div class="border-sh-border border-t py-8">
                 <div class="flex justify-end">
-                    <x-filament::button type="submit" wire.loading.attr="disabled">
+                    <x-filament::button type="submit" wire:loading.attr="disabled">
                         <x-shopper::loader wire:loading wire:target="store" class="text-white" />
                         {{ __('shopper::forms.actions.update') }}
                     </x-filament::button>

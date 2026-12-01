@@ -40,11 +40,9 @@
                                                 - {{ $session->ip_address }}
                                             </h4>
                                             @if ($session->is_current_device)
-                                                <span
-                                                    class="bg-success-100 text-success-800 ml-2 inline-flex items-center rounded-md px-2.5 py-0.5 text-xs leading-4 font-medium"
-                                                >
+                                                <x-filament::badge color="success" class="ml-2">
                                                     {{ __('shopper::pages/auth.account.current_device') }}
-                                                </span>
+                                                </x-filament::badge>
                                             @else
                                                 <span class="text-sh-fg-muted ml-2 text-xs">
                                                     {{ __('shopper::pages/auth.account.device_last_activity') }}

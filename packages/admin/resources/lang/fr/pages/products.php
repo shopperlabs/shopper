@@ -25,7 +25,7 @@ return [
     'general' => 'Information générale du produit',
     'status' => 'Disponibilité du produit',
     'featured_help_text' => 'Ce produit sera marqué comme étant en vedette.',
-    'visible_help_text' => 'Ce produit sera caché de tous les canaux de vente.',
+    'visible_help_text' => 'Désactivé, ce produit est masqué sur tous les canaux de vente.',
     'availability_description' => 'Spécifiez une date de publication pour que vos produits soient programmés sur votre boutique.',
     'type' => 'Type de product',
     'product_type' => 'Définir comme Type par défaut',
