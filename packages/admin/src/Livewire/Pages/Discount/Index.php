@@ -23,6 +23,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
 use Shopper\Actions\Store\DuplicateDiscountAction;
@@ -208,6 +209,13 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
             ->filters([
                 TernaryFilter::make('is_active')
                     ->label(__('shopper::words.is_enabled')),
+                SelectFilter::make('status')
+                    ->label(__('shopper::forms.label.status'))
+                    ->options(Arr::except(DiscountStatus::options(), DiscountStatus::Draft->value))
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['value'],
+                        fn (Builder $query, string $status): Builder => $query->whereStatus(DiscountStatus::from($status)),
+                    )),
                 SelectFilter::make('trigger')
                     ->label(__('shopper::pages/discounts.method'))
                     ->options([

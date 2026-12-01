@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Shopper\Core\Models;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -80,6 +82,53 @@ class Campaign extends Model implements CampaignContract
     protected static function newFactory(): CampaignFactory
     {
         return CampaignFactory::new();
+    }
+
+    /**
+     * @param  Builder<Campaign>  $query
+     * @return Builder<Campaign>
+     */
+    #[Scope]
+    protected function whereStatus(Builder $query, CampaignStatus $status): Builder
+    {
+        if ($status === CampaignStatus::Draft) {
+            return $query->whereRaw('0 = 1');
+        }
+
+        if ($status === CampaignStatus::Disabled) {
+            return $query->where('is_active', false);
+        }
+
+        $now = now();
+
+        $precedence = [
+            [CampaignStatus::Expired, fn (Builder $inner): Builder => $inner
+                ->whereNotNull('ends_at')
+                ->where('ends_at', '<', $now)],
+            [CampaignStatus::BudgetExhausted, fn (Builder $inner): Builder => $inner
+                ->where(fn (Builder $spend): Builder => $spend
+                    ->whereIn('budget_type', array_filter(CampaignBudgetType::cases(), fn (CampaignBudgetType $type): bool => $type->hasSpendCap()))
+                    ->whereNotNull('budget_amount')
+                    ->whereColumn('spent_amount', '>=', 'budget_amount'))
+                ->orWhere(fn (Builder $count): Builder => $count
+                    ->whereIn('budget_type', array_filter(CampaignBudgetType::cases(), fn (CampaignBudgetType $type): bool => $type->hasCountCap()))
+                    ->whereNotNull('budget_count')
+                    ->whereColumn('used_count', '>=', 'budget_count'))],
+            [CampaignStatus::Scheduled, fn (Builder $inner): Builder => $inner
+                ->where('starts_at', '>', $now)],
+        ];
+
+        $query->where('is_active', true);
+
+        foreach ($precedence as [$case, $condition]) {
+            if ($case === $status) {
+                return $query->where($condition);
+            }
+
+            $query->whereNot($condition);
+        }
+
+        return $query;
     }
 
     /**

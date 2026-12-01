@@ -187,6 +187,53 @@ class Discount extends Model implements DiscountContract
     }
 
     /**
+     * @param  Builder<Discount>  $query
+     * @return Builder<Discount>
+     */
+    #[Scope]
+    protected function whereStatus(Builder $query, DiscountStatus $status): Builder
+    {
+        if ($status === DiscountStatus::Draft) {
+            return $query->whereRaw('0 = 1');
+        }
+
+        if ($status === DiscountStatus::Disabled) {
+            return $query->where('is_active', false);
+        }
+
+        $now = now();
+        $productItems = fn (Builder $items): Builder => $items->where('condition', DiscountCondition::ApplyTo);
+
+        $precedence = [
+            [DiscountStatus::Expired, fn (Builder $inner): Builder => $inner
+                ->whereNotNull('end_at')
+                ->where('end_at', '<', $now)],
+            [DiscountStatus::LimitReached, fn (Builder $inner): Builder => $inner
+                ->whereNotNull('usage_limit')
+                ->whereColumn('total_use', '>=', 'usage_limit')],
+            [DiscountStatus::Scheduled, fn (Builder $inner): Builder => $inner
+                ->where('start_at', '>', $now)],
+            [DiscountStatus::Inapplicable, fn (Builder $inner): Builder => $inner
+                ->where('apply_to', DiscountApplyTo::Products->value)
+                ->whereHas('items', $productItems)
+                ->whereDoesntHave('items', fn (Builder $items): Builder => $productItems($items)
+                    ->whereHasMorph('discountable', '*'))],
+        ];
+
+        $query->where('is_active', true);
+
+        foreach ($precedence as [$case, $condition]) {
+            if ($case === $status) {
+                return $query->where($condition);
+            }
+
+            $query->whereNot($condition);
+        }
+
+        return $query;
+    }
+
+    /**
      * @return Attribute<DiscountStatus, never>
      */
     protected function status(): Attribute

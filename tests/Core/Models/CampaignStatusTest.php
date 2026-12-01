@@ -135,3 +135,34 @@ describe('Campaign status accessor', function (): void {
         expect($campaign->status)->toBe(CampaignStatus::Expired);
     });
 })->group('models', 'campaigns');
+
+describe('Campaign `whereStatus` scope', function (): void {
+    beforeEach(function (): void {
+        $live = ['is_active' => true, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay()];
+
+        Campaign::factory()->create([...$live, 'is_active' => false, 'ends_at' => now()->subHour()]);
+        Campaign::factory()->create([...$live, 'ends_at' => null]);
+        Campaign::factory()->withSpendBudget(amount: 1_000)->create([...$live, 'spent_amount' => 999]);
+        Campaign::factory()->withSpendBudget(amount: 1_000)->create([...$live, 'starts_at' => now()->subDays(10), 'ends_at' => now()->subDay(), 'spent_amount' => 1_000]);
+        Campaign::factory()->withSpendBudget(amount: 1_000)->create([...$live, 'spent_amount' => 1_000]);
+        Campaign::factory()->withCountBudget(count: 5)->create([...$live, 'starts_at' => now()->addDay(), 'used_count' => 5]);
+        Campaign::factory()->withCountBudget(count: 5)->create([...$live, 'spent_amount' => 9_999, 'budget_amount' => 1, 'used_count' => 4]);
+        Campaign::factory()->create([...$live, 'budget_type' => CampaignBudgetType::SpendAndCount->value, 'budget_amount' => 1_000, 'budget_count' => 5, 'spent_amount' => 10, 'used_count' => 5]);
+        Campaign::factory()->create([...$live, 'budget_type' => CampaignBudgetType::SpendAndCount->value, 'budget_amount' => 1_000, 'budget_count' => 5, 'spent_amount' => 10, 'used_count' => 4]);
+        Campaign::factory()->create([...$live, 'budget_type' => CampaignBudgetType::None->value, 'budget_amount' => 1, 'spent_amount' => 5_000]);
+        Campaign::factory()->create([...$live, 'budget_type' => CampaignBudgetType::Spend->value, 'budget_amount' => null, 'spent_amount' => 5_000]);
+        Campaign::factory()->create([...$live, 'starts_at' => now()->addDay()]);
+    });
+
+    it('returns exactly the campaigns whose status badge matches', function (CampaignStatus $status): void {
+        $expected = Campaign::query()->get()
+            ->filter(fn (Campaign $campaign): bool => $campaign->status === $status)
+            ->pluck('id')
+            ->sort()
+            ->values()
+            ->all();
+
+        expect($expected)->not->toBeEmpty()
+            ->and(Campaign::query()->whereStatus($status)->pluck('id')->sort()->values()->all())->toBe($expected);
+    })->with(array_filter(CampaignStatus::cases(), fn (CampaignStatus $status): bool => $status !== CampaignStatus::Draft));
+})->group('models', 'campaigns');

@@ -19,7 +19,9 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
 use Shopper\Core\Enum\CampaignBudgetType;
 use Shopper\Core\Enum\CampaignStatus;
@@ -120,6 +122,13 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
             ->filters([
                 TernaryFilter::make('is_active')
                     ->label(__('shopper::words.is_enabled')),
+                SelectFilter::make('status')
+                    ->label(__('shopper::forms.label.status'))
+                    ->options(Arr::except(CampaignStatus::options(), CampaignStatus::Draft->value))
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['value'],
+                        fn (Builder $query, string $status): Builder => $query->whereStatus(CampaignStatus::from($status)),
+                    )),
                 SelectFilter::make('budget_type')
                     ->label(__('shopper::pages/campaigns.budget_type'))
                     ->options(CampaignBudgetType::options()),
