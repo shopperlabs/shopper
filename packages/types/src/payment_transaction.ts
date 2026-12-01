@@ -1,5 +1,5 @@
 import type { Entity, Metadata, ResourceId } from './common'
-import type { Order, OrderRefund } from './order'
+import type { Order } from './order'
 import type { PaymentMethod } from './payment_method'
 
 export enum TransactionStatus {
@@ -40,14 +40,10 @@ export interface PaymentTransaction extends Entity {
   metadata: Metadata
   /** The order ID. */
   order_id: ResourceId | null
-  /** The order refund ID, set on refund transactions. */
-  order_refund_id: ResourceId | null
   /** The payment method ID. */
   payment_method_id: ResourceId | null
   /** The order. */
   order?: Order
-  /** The order refund recorded for this refund transaction. */
-  orderRefund?: OrderRefund
   /** The payment method. */
   paymentMethod?: PaymentMethod
 }
