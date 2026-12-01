@@ -3,11 +3,17 @@
         <x-shopper::heading class="my-6" :title="$role->display_name">
             <x-slot name="action">
                 <div class="flex space-x-3">
-                    {{ $this->deleteAction }}
+                    @if ($this->deleteAction->isVisible())
+                        {{ $this->deleteAction }}
+                    @endif
 
-                    {{ $this->generatePermissionsAction }}
+                    @if ($this->generatePermissionsAction->isVisible())
+                        {{ $this->generatePermissionsAction }}
+                    @endif
 
-                    {{ $this->createPermissionAction }}
+                    @if ($this->createPermissionAction->isVisible())
+                        {{ $this->createPermissionAction }}
+                    @endif
                 </div>
             </x-slot>
         </x-shopper::heading>

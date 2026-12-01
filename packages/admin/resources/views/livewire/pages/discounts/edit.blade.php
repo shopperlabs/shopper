@@ -22,8 +22,13 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
-            {{ $this->duplicateAction }}
-            {{ $this->deleteAction }}
+            @if ($this->duplicateAction->isVisible())
+                {{ $this->duplicateAction }}
+            @endif
+
+            @if ($this->deleteAction->isVisible())
+                {{ $this->deleteAction }}
+            @endif
         </div>
     </div>
 

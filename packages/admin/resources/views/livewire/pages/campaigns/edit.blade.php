@@ -22,7 +22,9 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
-            {{ $this->deleteAction }}
+            @if ($this->deleteAction->isVisible())
+                {{ $this->deleteAction }}
+            @endif
         </div>
     </div>
 

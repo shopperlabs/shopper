@@ -101,7 +101,9 @@ describe(ReviewDetail::class, function (): void {
 
         Livewire::test(ReviewDetail::class, ['review' => $this->review])
             ->assertActionHidden('approve')
-            ->assertActionHidden('reject');
+            ->assertActionHidden('reject')
+            ->assertDontSeeHtml("mountAction('approve'")
+            ->assertDontSeeHtml("mountAction('reject'");
     });
 
     it('hides the markAsSpam action when the user lacks `reviews.delete`', function (): void {
@@ -110,6 +112,7 @@ describe(ReviewDetail::class, function (): void {
         $this->actingAs($editor);
 
         Livewire::test(ReviewDetail::class, ['review' => $this->review])
-            ->assertActionHidden('markAsSpam');
+            ->assertActionHidden('markAsSpam')
+            ->assertDontSeeHtml("mountAction('markAsSpam'");
     });
 })->group('livewire', 'slideovers', 'products');

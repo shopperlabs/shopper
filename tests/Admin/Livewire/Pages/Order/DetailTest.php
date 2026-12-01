@@ -229,6 +229,22 @@ describe(Detail::class, function (): void {
             ->assertActionVisible('archive');
     });
 
+    it('swaps the archive button for the refund button once the order is paid', function (): void {
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
+            'payment_method_id' => PaymentMethod::factory()->create(['driver' => 'manual'])->id,
+            'price_amount' => 5000,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->assertSeeHtml("mountAction('archive'")
+            ->assertDontSeeHtml("mountAction('refundPayment'")
+            ->callAction('markPaid')
+            ->assertDontSeeHtml("mountAction('archive'")
+            ->assertSeeHtml("mountAction('refundPayment'");
+    });
+
     it('`startProcessing` action is hidden for non-new orders', function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::Processing,

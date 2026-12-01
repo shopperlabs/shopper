@@ -156,7 +156,9 @@
                                 @endif
                             </div>
                             <div class="flex items-center justify-end">
-                                {{ $this->updateStockAction }}
+                                @if ($this->updateStockAction->isVisible())
+                                    {{ $this->updateStockAction }}
+                                @endif
                             </div>
                         </dl>
                     </x-slot>
@@ -177,7 +179,9 @@
                                 {{ $this->useAsThumbnailAction }}
                             @endif
 
-                            {{ $this->mediaAction }}
+                            @if ($this->mediaAction->isVisible())
+                                {{ $this->mediaAction }}
+                            @endif
                         </div>
                     </div>
                 </x-slot>

@@ -4,7 +4,9 @@
             {{ __('shopper::pages/products.quantity_inventory') }}
         </h4>
         <div class="ml-4 flex items-center">
-            {{ $this->stockAction }}
+            @if ($this->stockAction->isVisible())
+                {{ $this->stockAction }}
+            @endif
         </div>
     </div>
 

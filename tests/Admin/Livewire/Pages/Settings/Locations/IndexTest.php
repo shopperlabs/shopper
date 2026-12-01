@@ -34,6 +34,18 @@ describe(Index::class, function (): void {
             ->and($inventories->count())->toBeGreaterThan(0);
     });
 
+    it('draws the remove button only for users with `inventories.delete`', function (): void {
+        Inventory::factory()->create(['is_default' => false]);
+
+        Livewire::test(Index::class)
+            ->assertDontSeeHtml("mountAction('remove'");
+
+        $this->user->givePermissionTo('inventories.delete');
+
+        Livewire::test(Index::class)
+            ->assertSeeHtml("mountAction('remove'");
+    });
+
     it('tells how many units the removal deletes before confirming', function (): void {
         $this->user->givePermissionTo('inventories.delete');
         $inventory = Inventory::factory()->create();
