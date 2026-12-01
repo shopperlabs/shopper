@@ -3,8 +3,20 @@
 declare(strict_types=1);
 
 use Livewire\Livewire;
+use Shopper\Cart\Actions\CreateOrderFromCartAction;
+use Shopper\Cart\CartManager;
+use Shopper\Cart\Models\Cart;
 use Shopper\Core\Enum\CampaignBudgetType;
+use Shopper\Core\Enum\CampaignStatus;
+use Shopper\Core\Enum\DiscountApplyTo;
+use Shopper\Core\Enum\DiscountEligibility;
+use Shopper\Core\Enum\DiscountRequirement;
+use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Currency;
+use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Inventory;
+use Shopper\Core\Models\Product;
 use Shopper\Livewire\Pages\Campaign\Create;
 use Shopper\Livewire\Pages\Campaign\Edit;
 use Shopper\Livewire\Pages\Campaign\Index;
@@ -34,6 +46,43 @@ describe('campaign management', function (): void {
 
         Livewire::test(Index::class)
             ->assertForbidden();
+    });
+
+    it('lists under `BudgetExhausted` the campaign whose budget a checkout used up', function (): void {
+        $product = Product::factory()->standard()->create();
+        $product->prices()->create(['amount' => 2500, 'currency_id' => Currency::query()->where('code', 'USD')->value('id')]);
+        $product->mutateStock(Inventory::factory()->create()->id, 10);
+
+        $exhausted = Campaign::factory()->withCountBudget(count: 1)->create(['starts_at' => now()->subDay()]);
+        $running = Campaign::factory()->withCountBudget(count: 1)->create(['starts_at' => now()->subDay()]);
+        $disabled = Campaign::factory()->create(['is_active' => false]);
+
+        Discount::factory()->create([
+            'code' => 'CAMP10',
+            'is_active' => true,
+            'type' => DiscountType::Percentage,
+            'value' => 10,
+            'usage_limit' => null,
+            'apply_to' => DiscountApplyTo::Order,
+            'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None,
+            'start_at' => now()->subDay(),
+            'campaign_id' => $exhausted->id,
+        ]);
+
+        $cart = Cart::factory()->create(['currency_code' => 'USD', 'customer_id' => $this->user->id]);
+        $cartManager = resolve(CartManager::class);
+        $cartManager->add($cart, $product->load('prices'));
+        $cartManager->applyCoupon($cart, 'CAMP10');
+        resolve(CreateOrderFromCartAction::class)->execute($cart->refresh());
+
+        Livewire::test(Index::class)
+            ->filterTable('status', CampaignStatus::BudgetExhausted->value)
+            ->assertCanSeeTableRecords([$exhausted])
+            ->assertCanNotSeeTableRecords([$running, $disabled])
+            ->filterTable('status', CampaignStatus::Active->value)
+            ->assertCanSeeTableRecords([$running])
+            ->assertCanNotSeeTableRecords([$exhausted, $disabled]);
     });
 
     it('creates a spend-capped campaign and stores the amount in cents', function (): void {

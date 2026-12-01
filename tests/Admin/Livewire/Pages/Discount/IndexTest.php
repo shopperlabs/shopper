@@ -3,11 +3,20 @@
 declare(strict_types=1);
 
 use Livewire\Livewire;
+use Shopper\Cart\Actions\CreateOrderFromCartAction;
+use Shopper\Cart\CartManager;
+use Shopper\Cart\Models\Cart;
 use Shopper\Core\Enum\DiscountApplyTo;
+use Shopper\Core\Enum\DiscountEligibility;
+use Shopper\Core\Enum\DiscountRequirement;
 use Shopper\Core\Enum\DiscountStatus;
+use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\PromotionSource;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Inventory;
+use Shopper\Core\Models\Product;
 use Shopper\Livewire\Pages\Discount\Index;
 use Tests\Core\Stubs\User;
 
@@ -106,5 +115,48 @@ describe(Index::class, function (): void {
         Livewire::test(Index::class)
             ->loadTable()
             ->assertTableColumnStateSet('status', DiscountStatus::LimitReached, $discount);
+    });
+
+    it('lists under `LimitReached` the code a customer used up at checkout', function (): void {
+        setupCurrencies();
+
+        $product = Product::factory()->standard()->create();
+        $product->prices()->create(['amount' => 2500, 'currency_id' => Currency::query()->where('code', 'USD')->value('id')]);
+        $product->mutateStock(Inventory::factory()->create()->id, 10);
+
+        $usedUp = Discount::factory()->create([
+            'code' => 'ONCE',
+            'is_active' => true,
+            'type' => DiscountType::Percentage,
+            'value' => 10,
+            'usage_limit' => 1,
+            'total_use' => 0,
+            'apply_to' => DiscountApplyTo::Order,
+            'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None,
+            'start_at' => now()->subDay(),
+        ]);
+        $running = Discount::factory()->create([
+            'is_active' => true,
+            'usage_limit' => 1,
+            'total_use' => 0,
+            'apply_to' => DiscountApplyTo::Order,
+            'start_at' => now()->subDay(),
+        ]);
+        $disabled = Discount::factory()->create(['is_active' => false]);
+
+        $cart = Cart::factory()->create(['currency_code' => 'USD', 'customer_id' => $this->user->id]);
+        $cartManager = resolve(CartManager::class);
+        $cartManager->add($cart, $product->load('prices'));
+        $cartManager->applyCoupon($cart, 'ONCE');
+        resolve(CreateOrderFromCartAction::class)->execute($cart->refresh());
+
+        Livewire::test(Index::class)
+            ->filterTable('status', DiscountStatus::LimitReached->value)
+            ->assertCanSeeTableRecords([$usedUp])
+            ->assertCanNotSeeTableRecords([$running, $disabled])
+            ->filterTable('status', DiscountStatus::Active->value)
+            ->assertCanSeeTableRecords([$running])
+            ->assertCanNotSeeTableRecords([$usedUp, $disabled]);
     });
 })->group('livewire', 'discounts');
