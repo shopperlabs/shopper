@@ -19,11 +19,7 @@
 
             <x-filament::button type="submit" class="w-full justify-center" wire:loading.attr="disabled">
                 <span class="absolute inset-y-0 left-0 flex items-center pl-3" wire:target="authenticate">
-                    <x-untitledui-lock-04
-                        class="size-5 text-white/10 group-hover:text-white/20"
-                        aria-hidden="true"
-                        wire:loading.remove
-                    />
+                    <x-untitledui-lock-04 class="size-5" aria-hidden="true" wire:loading.remove />
                     <x-shopper::loader wire:loading wire:target="authenticate" class="text-white" aria-hidden="true" />
                 </span>
                 {{ __('shopper::pages/auth.login.action') }}

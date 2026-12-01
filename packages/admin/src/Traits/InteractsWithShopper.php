@@ -131,7 +131,7 @@ trait InteractsWithShopper
     {
         return Attribute::make(
             get: fn (): string => $this->birth_date // @phpstan-ignore-line
-                ? $this->birth_date->isoFormat('%d, %B %Y')
+                ? $this->birth_date->translatedFormat('j F Y')
                 : __('shopper::words.not_defined')
         );
     }
