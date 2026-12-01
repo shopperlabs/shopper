@@ -134,8 +134,8 @@ export interface Order extends Entity {
   shippings?: OrderShipping[]
   /** The child orders (for split orders). */
   children?: Order[]
-  /** The refund for the order. */
-  refund?: OrderRefund
+  /** The refunds for the order. */
+  refunds?: OrderRefund[]
 }
 
 /**

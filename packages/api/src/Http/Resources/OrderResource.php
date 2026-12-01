@@ -36,7 +36,7 @@ class OrderResource extends JsonApiResource
             'paymentMethod',
             'shippings',
             'shippings.events',
-            'refund',
+            'refunds',
         ];
     }
 
@@ -78,7 +78,7 @@ class OrderResource extends JsonApiResource
             'billingAddress' => OrderAddressResource::class,
             'paymentMethod' => PaymentMethodResource::class,
             'shippings' => OrderShippingResource::class,
-            'refund' => OrderRefundResource::class,
+            'refunds' => OrderRefundResource::class,
         ];
     }
 }

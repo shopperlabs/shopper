@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Shopper\Core\Actions\ReserveCampaignBudget;
+use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Campaign;
@@ -16,6 +17,7 @@ use Shopper\Payment\Actions\SettlePayment;
 use Shopper\Payment\DataTransferObjects\PaymentResult;
 use Shopper\Payment\DataTransferObjects\WebhookResult;
 use Shopper\Payment\Drivers\Driver;
+use Shopper\Payment\Enum\RefundReason;
 use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Enum\TransactionType;
 use Shopper\Payment\Enum\WebhookAction;
@@ -800,4 +802,52 @@ it('leaves alone the pending refund of a driver that cannot retrieve refunds', f
 
     expect(pendingRefundRows($this->order)->sole()->status)->toBe(TransactionStatus::Pending);
     Exceptions::assertNothingReported();
+});
+
+it('keeps an order refund per refund, settled or rejected by its webhook', function (): void {
+    $this->service->refund($this->order, 'pay_1', amount: 2000, reason: RefundReason::Duplicate);
+    $this->service->refund($this->order, 'pay_1', amount: 1000, reason: RefundReason::RequestedByCustomer);
+
+    expect($this->order->refunds()->orderBy('id')->get()->map->only('amount', 'currency', 'reason', 'status')->all())->toBe([
+        ['amount' => 2000, 'currency' => 'USD', 'reason' => 'duplicate', 'status' => OrderRefundStatus::Pending],
+        ['amount' => 1000, 'currency' => 'USD', 'reason' => 'requested_by_customer', 'status' => OrderRefundStatus::Pending],
+    ]);
+
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 2000, 'evt_1'));
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_2', 1000, 'evt_2'));
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 2000, 'evt_3'));
+
+    $refunds = $this->order->refunds()->orderBy('id')->get();
+
+    expect($refunds->pluck('status')->all())->toBe([OrderRefundStatus::Refunded, OrderRefundStatus::Rejected])
+        ->and(pendingRefundRows($this->order)->pluck('order_refund_id')->all())->toBe($refunds->modelKeys());
+});
+
+it('keeps a single order refund with its reason when the webhook lands before refund() writes its own', function (): void {
+    $this->beforeReturning = fn (string $refundId) => $this->ingest->execute(
+        'deferred',
+        pendingRefundWebhook(WebhookAction::Refunded, $refundId, 2000, 'evt_early'),
+    );
+
+    $this->service->refund($this->order, 'pay_1', amount: 2000, reason: RefundReason::Fraudulent);
+
+    $refund = $this->order->refunds()->sole();
+
+    expect($refund->status)->toBe(OrderRefundStatus::Refunded)
+        ->and($refund->reason)->toBe('fraudulent')
+        ->and($refund->amount)->toBe(2000);
+});
+
+it('keeps an order refund for a refund issued from the provider dashboard', function (): void {
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_dashboard', 1500, 'evt_1'));
+
+    $refund = $this->order->refunds()->sole();
+
+    expect($refund->status)->toBe(OrderRefundStatus::Refunded)
+        ->and($refund->amount)->toBe(1500)
+        ->and($refund->reason)->toBeNull();
+
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_dashboard', 1500, 'evt_2'));
+
+    expect($this->order->refunds()->sole()->status)->toBe(OrderRefundStatus::Rejected);
 });

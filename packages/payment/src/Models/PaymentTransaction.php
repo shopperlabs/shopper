@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Shopper\Core\Models\Order;
+use Shopper\Core\Models\OrderRefund;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Payment\Database\Factories\PaymentTransactionFactory;
 use Shopper\Payment\Enum\TransactionStatus;
@@ -29,11 +30,13 @@ use Shopper\Payment\Enum\TransactionType;
  * @property-read ?string $notes
  * @property-read array<string, mixed>|null $metadata
  * @property-read ?int $order_id
+ * @property-read ?int $order_refund_id
  * @property-read ?int $payment_method_id
  * @property-read ?int $user_id
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  * @property-read ?Order $order
+ * @property-read ?OrderRefund $orderRefund
  * @property-read ?PaymentMethod $paymentMethod
  */
 class PaymentTransaction extends Model
@@ -59,6 +62,14 @@ class PaymentTransaction extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class, 'order_id');
+    }
+
+    /**
+     * @return BelongsTo<OrderRefund, $this>
+     */
+    public function orderRefund(): BelongsTo
+    {
+        return $this->belongsTo(OrderRefund::class, 'order_refund_id');
     }
 
     /**
