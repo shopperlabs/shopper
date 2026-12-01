@@ -127,8 +127,13 @@ describe(Webhooks::class, function (): void {
             'status' => WebhookDeliveryStatus::Failed,
         ]);
 
-        Livewire::test(Webhooks::class)
-            ->callAction(TestAction::make('redeliver')->table($subscription));
+        $component = Livewire::test(Webhooks::class)
+            ->mountAction(TestAction::make('redeliver')->table($subscription));
+
+        expect($subscription->deliveries()->count())->toBe(1);
+        Bus::assertNothingDispatched();
+
+        $component->callMountedAction();
 
         expect(WebhookEvent::query()->count())->toBe(1);
 

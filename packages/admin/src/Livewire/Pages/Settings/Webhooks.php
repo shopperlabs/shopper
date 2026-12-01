@@ -136,6 +136,7 @@ class Webhooks extends Component implements HasActions, HasSchemas, HasTable
                     ->iconButton()
                     ->authorize('system.settings')
                     ->visible(fn (WebhookSubscription $record): bool => $record->is_active)
+                    ->requiresConfirmation()
                     ->action(fn (WebhookSubscription $record) => $this->redeliver($record)),
                 Action::make('regenerateSecret')
                     ->label(__('shopper::pages/settings/webhooks.regenerate_secret'))
