@@ -99,7 +99,7 @@
                                             aria-hidden="true"
                                         />
                                     </x-shopper::link>
-                                    @if (! $inventory->is_default)
+                                    @if (! $inventory->is_default && $this->removeAction->isVisible())
                                         {{ ($this->removeAction)(['id' => $inventory->id]) }}
                                     @endif
                                 </div>

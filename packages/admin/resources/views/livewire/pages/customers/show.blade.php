@@ -65,7 +65,9 @@
                 </div>
             </div>
             <div class="mt-4 flex shrink-0 items-center gap-3 lg:mt-0 lg:ml-4">
-                {{ $this->anonymizeAction }}
+                @if ($this->anonymizeAction->isVisible())
+                    {{ $this->anonymizeAction }}
+                @endif
 
                 <span class="relative z-0 inline-flex">
                     <button

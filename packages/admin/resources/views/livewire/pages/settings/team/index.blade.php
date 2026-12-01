@@ -8,7 +8,9 @@
                     {{ __('shopper::pages/settings/staff.role_available') }}
                 </h2>
 
-                {{ $this->createRoleAction }}
+                @if ($this->createRoleAction->isVisible())
+                    {{ $this->createRoleAction }}
+                @endif
             </div>
             <p class="text-sh-fg-muted mt-2 max-w-3xl text-sm">
                 {{ __('shopper::pages/settings/staff.role_available_summary') }}

@@ -32,7 +32,8 @@ describe('Detail authorization', function (): void {
             ->assertActionHidden('cancelOrder')
             ->assertActionHidden('startProcessing')
             ->assertActionHidden('markPaid')
-            ->assertActionHidden('archive');
+            ->assertActionHidden('archive')
+            ->assertDontSeeHtml("mountAction('archive'");
     });
 
     it('hides `markComplete` for users without `orders.edit`', function (): void {
@@ -53,7 +54,8 @@ describe('Detail authorization', function (): void {
         ]);
 
         Livewire::test(Detail::class, ['order' => $order])
-            ->assertActionHidden('capturePayment');
+            ->assertActionHidden('capturePayment')
+            ->assertDontSeeHtml("mountAction('capturePayment'");
 
         expect($order->fresh()->payment_status)->toBe(PaymentStatus::Authorized);
     });
