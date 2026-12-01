@@ -59,11 +59,13 @@ final readonly class CreateOrderFromCartAction
      */
     public function execute(Cart $cart, ?Closure $assertTotals = null, ?Closure $afterCreate = null, ?Closure $honoursPayment = null): Order
     {
+        $shown = $cart->promotions()->where('computed_amount', '>', 0)->get();
+
         if ($this->takesForeignKeySharedLocks() && ! $cart->isCompleted() && ! $cart->holdsProviderPaymentSession() && $this->mayAttachAutomaticPromotion($cart)) {
             $this->cartManager->calculate($cart);
         }
 
-        return DB::transaction(function () use ($cart, $assertTotals, $afterCreate, $honoursPayment): Order {
+        return DB::transaction(function () use ($cart, $shown, $assertTotals, $afterCreate, $honoursPayment): Order {
             $cart->setRawAttributes(
                 $cart->newQueryWithoutScopes()->lockForUpdate()->findOrFail($cart->getKey())->getAttributes(),
                 true,
@@ -88,6 +90,8 @@ final readonly class CreateOrderFromCartAction
                 ->where('computed_amount', '>', 0)
                 ->sortBy('sequence')
                 ->values();
+
+            $this->assertShownPromotionsApply($shown, $applied, $context);
 
             $honoured = fn (): bool => $honoursPayment !== null && $honoursPayment();
             $discounts = $this->assertPromotionTerms($applied, $context, $honoured);
@@ -220,6 +224,35 @@ final readonly class CreateOrderFromCartAction
         [, $serviceCode] = explode(':', $shippingOptionId, 2);
 
         return CarrierOption::query()->where('public_id', $serviceCode)->value('id');
+    }
+
+    /**
+     * @param  Collection<int, CartPromotion>  $shown
+     * @param  Collection<int, CartPromotion>  $applied
+     */
+    private function assertShownPromotionsApply(Collection $shown, Collection $applied, CartPipelineContext $context): void
+    {
+        foreach ($shown->except($applied->modelKeys()) as $promotion) {
+            $discount = Discount::query()->find($promotion->discount_id);
+
+            if ($discount === null) {
+                throw new PromotionUnavailableException(__('shopper-cart::messages.discount.not_active'));
+            }
+
+            $terms = $this->discountValidator->validateTerms($discount, $context);
+
+            $lapse = match (true) {
+                ! $terms->valid => new PromotionUnavailableException((string) $terms->failureReason),
+                $discount->hasReachedLimit() => DiscountLimitReachedException::global($discount->code),
+                $discount->campaign?->hasReachedBudget() === true => CampaignBudgetExceededException::make($discount->campaign->name),
+                ! $this->discountValidator->validate($discount, $context)->valid => DiscountLimitReachedException::perUser($discount->code),
+                default => null,
+            };
+
+            if ($lapse !== null) {
+                throw $lapse;
+            }
+        }
     }
 
     /**
