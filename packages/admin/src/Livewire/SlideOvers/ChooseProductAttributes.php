@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\IconSize;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
@@ -104,7 +105,7 @@ class ChooseProductAttributes extends SlideOverComponent implements HasActions, 
                                     $selectSchema = [];
                                     $textSchema = [];
 
-                                    $attributes = Attribute::with('values')
+                                    $attributes = Attribute::with(['values' => fn (HasMany $values): HasMany => $values->orderBy('position')->orderBy('id')])
                                         ->select('id', 'name', 'type', 'slug')
                                         ->whereIn('id', $get('attributes'))
                                         ->get();

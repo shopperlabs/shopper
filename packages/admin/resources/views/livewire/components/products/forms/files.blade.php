@@ -4,7 +4,7 @@
 
         <div class="border-sh-border mt-10 border-t pt-8">
             <div class="flex justify-end">
-                <x-filament::button type="submit" wire.loading.attr="disabled">
+                <x-filament::button type="submit" wire:loading.attr="disabled">
                     <x-shopper::loader wire:loading wire:target="store" />
                     {{ __('shopper::forms.actions.save') }}
                 </x-filament::button>

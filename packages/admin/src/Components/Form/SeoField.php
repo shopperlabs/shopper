@@ -15,7 +15,8 @@ final class SeoField
     {
         return [
             Components\TextInput::make('seo_title')
-                ->label(__('shopper::forms.label.title')),
+                ->label(__('shopper::forms.label.title'))
+                ->maxLength(60),
             Components\Textarea::make('seo_description')
                 ->label(__('shopper::forms.label.description'))
                 ->hint(__('shopper::words.seo.characters'))

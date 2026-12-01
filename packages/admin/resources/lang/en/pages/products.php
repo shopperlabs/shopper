@@ -25,7 +25,7 @@ return [
     'general' => 'Product information',
     'status' => 'Product availability',
     'featured_help_text' => 'This product will be marked as featured.',
-    'visible_help_text' => 'This product will be hidden from all sales channels.',
+    'visible_help_text' => 'When off, this product is hidden from all sales channels.',
     'availability_description' => 'Specify a publication date so that your product are scheduled on your store.',
     'type' => 'Product type',
     'product_type' => 'Set as default product type',
@@ -148,7 +148,7 @@ return [
     'shipping' => [
         'description' => 'Product information about return product or define if product can be shipping to the customer.',
         'package_dimension' => 'Package dimension',
-        'package_dimension_description' => 'Charge additional shipping costs based on packet dimensions covered here.',
+        'package_dimension_description' => 'Charge additional shipping costs based on package dimensions covered here.',
     ],
 
     'related' => [

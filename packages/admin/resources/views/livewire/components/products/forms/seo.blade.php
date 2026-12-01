@@ -9,7 +9,7 @@
 
             <div class="mt-8">
                 <div class="flex justify-end">
-                    <x-filament::button type="submit" wire.loading.attr="disabled">
+                    <x-filament::button type="submit" wire:loading.attr="disabled">
                         <x-shopper::loader wire:loading wire:target="store" class="text-white" />
                         {{ __('shopper::forms.actions.update') }}
                     </x-filament::button>
@@ -38,7 +38,7 @@
                             {{ $data['seo_title'] }}
                         </h3>
                         <span class="text-success-600 dark:text-success-400 mt-1 truncate text-sm leading-5">
-                            {{ config('app.url') }}/{your-custom-prefix}/{{ $data['slug'] }}
+                            {{ parse_url(config('app.url'), PHP_URL_HOST) }} › {{ $data['slug'] }}
                         </span>
                         <p class="text-whitespace-no-wrap text-sh-fg-muted mt-1 text-sm leading-5">
                             {{ $data['seo_description'] }}

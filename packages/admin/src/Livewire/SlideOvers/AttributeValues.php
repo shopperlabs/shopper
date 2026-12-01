@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -84,15 +85,13 @@ class AttributeValues extends SlideOverComponent implements HasActions, HasSchem
                 AttributeValue::query()
                     ->where('attribute_id', $this->attribute->id)
             )
+            ->defaultSort('position')
             ->columns([
                 TextColumn::make('key')
                     ->label(__('shopper::forms.label.key')),
-                TextColumn::make('id')
+                ColorColumn::make('hex')
                     ->label('Hex')
-                    ->formatStateUsing(fn (AttributeValue $record): View => view(
-                        'shopper::components.filament.attribute-color-badge',
-                        ['key' => $record->key]
-                    ))
+                    ->state(fn (AttributeValue $record): string => $record->key)
                     ->visible($this->attribute->type === FieldType::ColorPicker),
                 TextColumn::make('value')
                     ->label(__('shopper::forms.label.value')),

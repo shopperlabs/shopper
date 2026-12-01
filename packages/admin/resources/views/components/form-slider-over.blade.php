@@ -34,7 +34,7 @@
             >
                 {{ __('shopper::forms.actions.cancel') }}
             </x-filament::button>
-            <x-filament::button type="submit" wire.loading.attr="disabled">
+            <x-filament::button type="submit" wire:loading.attr="disabled">
                 <x-shopper::loader wire:loading wire:target="{{ $action }}" class="text-white" />
                 {{ __('shopper::forms.actions.save') }}
             </x-filament::button>

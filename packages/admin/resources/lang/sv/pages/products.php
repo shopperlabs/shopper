@@ -25,7 +25,7 @@ return [
     'general' => 'Produktinformation',
     'status' => 'Produkttillgänglighet',
     'featured_help_text' => 'Denna produkt kommer att markeras som utvald.',
-    'visible_help_text' => 'Denna produkt kommer att döljas från alla säljkanaler.',
+    'visible_help_text' => 'När den är avstängd döljs produkten i alla säljkanaler.',
     'availability_description' => 'Ange ett publiceringsdatum så att produkten schemaläggs i butiken.',
     'type' => 'Produkttyp',
     'product_type' => 'Ange som standardprodukttyp',
