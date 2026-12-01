@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Shopper\Core\Actions\CompleteOrderIfFulfilledAction;
 use Shopper\Core\Actions\ReleaseCampaignBudget;
+use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
@@ -189,6 +190,8 @@ final class PaymentProcessingService
                     'idempotency_key' => $refund->idempotency_key ?? $idempotencyKey,
                     'metadata' => $refund->metadata ?? $this->refundMetadata($reason),
                 ]);
+
+                $this->syncOrderRefund($order, $refund);
 
                 return $this->refundResult($refund);
             }
@@ -494,7 +497,7 @@ final class PaymentProcessingService
         ?string $idempotencyKey = null,
         ?array $metadata = null,
     ): void {
-        PaymentTransaction::query()->create([
+        $transaction = PaymentTransaction::query()->create([
             'order_id' => $order->id,
             'payment_method_id' => $paymentMethod->id,
             'user_id' => $actorId,
@@ -509,6 +512,36 @@ final class PaymentProcessingService
             'notes' => $result->message,
             'metadata' => $metadata,
         ]);
+
+        if ($type === TransactionType::Refund) {
+            $this->syncOrderRefund($order, $transaction);
+        }
+    }
+
+    private function syncOrderRefund(Order $order, PaymentTransaction $refund): void
+    {
+        $attributes = [
+            'status' => match ($refund->status) {
+                TransactionStatus::Pending => OrderRefundStatus::Pending,
+                TransactionStatus::Success => OrderRefundStatus::Refunded,
+                TransactionStatus::Failed => OrderRefundStatus::Rejected,
+            },
+            'reason' => $refund->metadata['reason'] ?? null,
+        ];
+
+        if ($refund->orderRefund !== null) {
+            $refund->orderRefund->update($attributes);
+
+            return;
+        }
+
+        $orderRefund = $order->refunds()->create([
+            ...$attributes,
+            'amount' => $refund->amount,
+            'currency' => $refund->currency_code,
+        ]);
+
+        $refund->update(['order_refund_id' => $orderRefund->getKey()]);
     }
 
     /**
@@ -564,6 +597,8 @@ final class PaymentProcessingService
         } elseif ($refund->status === TransactionStatus::Pending) {
             $refund->update(['status' => TransactionStatus::Success]);
 
+            $this->syncOrderRefund($order, $refund);
+
             $this->syncPaymentStatus($order, TransactionType::Refund, $result->toPaymentResult());
         }
 
@@ -590,6 +625,8 @@ final class PaymentProcessingService
 
         if ($refund instanceof PaymentTransaction) {
             $refund->update(['status' => TransactionStatus::Failed, 'notes' => $paymentResult->message]);
+
+            $this->syncOrderRefund($order, $refund);
         } else {
             $this->recordTransaction(
                 order: $order,

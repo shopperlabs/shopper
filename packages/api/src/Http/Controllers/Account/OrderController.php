@@ -38,7 +38,7 @@ final class OrderController
      * Retrieve one of the customer's orders.
      *
      * The full order view: expand what the account page needs through
-     * `include=items,shippingAddress,billingAddress,paymentMethod,shippings,shippings.events,refund`.
+     * `include=items,shippingAddress,billingAddress,paymentMethod,shippings,shippings.events,refunds`.
      * Orders of other customers answer 404, indistinguishable from an order
      * that does not exist.
      */

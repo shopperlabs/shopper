@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShipmentStatus;
 use Shopper\Core\Models\Address;
 use Shopper\Core\Models\Carrier;
@@ -15,6 +16,8 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\OrderShippingEvent;
 use Shopper\Core\Models\PaymentMethod;
+use Shopper\Payment\Enum\RefundReason;
+use Shopper\Payment\Services\PaymentProcessingService;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Core\Stubs\User;
 
@@ -256,6 +259,32 @@ it('retrieves a customer order with its full account detail', function (): void 
     expect($events)->toHaveCount(1)
         ->and($events[0]['attributes']['location'])->toBe('Roissy Hub')
         ->and($events[0]['attributes']['status'])->toBe(ShipmentStatus::InTransit->value);
+});
+
+it('lists every refund of a customer order on the account detail endpoint', function (): void {
+    $order = Order::factory()->create([
+        'customer_id' => $this->customer->id,
+        'payment_method_id' => PaymentMethod::factory()->create(['driver' => 'manual'])->id,
+        'payment_status' => PaymentStatus::Paid,
+        'price_amount' => 5000,
+        'currency_code' => 'USD',
+    ]);
+
+    $payments = resolve(PaymentProcessingService::class);
+    $payments->refund($order, 'manual', amount: 2000, reason: RefundReason::Duplicate);
+    $payments->refund($order->refresh(), 'manual', amount: 1000, reason: RefundReason::RequestedByCustomer);
+
+    Sanctum::actingAs($this->customer, ['store']);
+
+    $response = $this->getJson("/store/customers/me/orders/{$order->public_id}?include=refunds")->assertOk();
+
+    $refunds = collect($response->json('included'))->where('type', 'order-refunds')->sortBy('attributes.amount')->values();
+
+    expect($response->json('data.relationships.refunds.data'))->toHaveCount(2)
+        ->and($refunds->map(fn (array $refund): array => collect($refund['attributes'])->only('amount', 'currency', 'reason', 'status')->all())->all())->toBe([
+            ['status' => 'refunded', 'amount' => 1000, 'currency' => 'USD', 'reason' => 'requested_by_customer'],
+            ['status' => 'refunded', 'amount' => 2000, 'currency' => 'USD', 'reason' => 'duplicate'],
+        ]);
 });
 
 it('rejects an include outside the order allowlist on the account detail endpoint', function (): void {

@@ -1,6 +1,6 @@
 ---
 name: shopper-upgrade-contracts
-description: Guides migration of model contracts moved across packages (ShopperUser, Cart, CartLine) and the new required methods on the PaymentDriver and Order contracts. Needed when upgrading to Shopper 3.x if the app has custom payment drivers, a custom Order or Cart model, or type-hints on the moved contracts.
+description: Guides migration of model contracts moved across packages (ShopperUser, Cart, CartLine), the new required methods on the PaymentDriver and Order contracts, and the Order::refund() relationship renamed to refunds(). Needed when upgrading to Shopper 3.x if the app has custom payment drivers, a custom Order or Cart model, or type-hints on the moved contracts.
 license: MIT
 metadata:
     author: shopperlabs
@@ -13,7 +13,7 @@ You are upgrading a project from Shopper 2.x to 3.x. Some model contracts moved 
 ## Pre-check
 
 ```bash
-grep -rEl "Shopper\\\\Core\\\\Models\\\\Contracts\\\\(ShopperUser|Cart|CartLine)|implements PaymentDriver|PaymentDriver\b" app/ --include="*.php" 2>/dev/null
+grep -rEl "Shopper\\\\Core\\\\Models\\\\Contracts\\\\(ShopperUser|Cart|CartLine)|implements PaymentDriver|PaymentDriver\b|->refund\b[^(]|->refund$|function refund\(\)" app/ --include="*.php" 2>/dev/null
 ```
 
 If **no results**, this upgrade does not apply. Skip it and inform the user.
@@ -136,12 +136,41 @@ public function promotions(): HasMany
 
 Most projects extend the default `Shopper\Core\Models\Order` and inherit this automatically — no change needed in that case.
 
+## Renamed relationship: Order::refund() is now Order::refunds()
+
+An order keeps one `OrderRefund` per refund: `PaymentProcessingService` writes it with the refund transaction and updates its status (`pending`, `refunded`, `rejected`) when the provider settles or rejects the refund. The `refund(): HasOne` relationship is replaced by `refunds(): HasMany`.
+
+```php
+// 2.x
+$order->refund?->amount;
+
+// 3.x
+use Shopper\Core\Enum\OrderRefundStatus;
+
+$order->refunds->where('status', OrderRefundStatus::Refunded)->sum('amount');
+```
+
+A custom Order model that implements `Shopper\Core\Models\Contracts\Order` from scratch must rename the method:
+
+```php
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Shopper\Core\Models\OrderRefund;
+
+public function refunds(): HasMany
+{
+    return $this->hasMany(OrderRefund::class);
+}
+```
+
+A storefront that asks the Store API for `include=refund` on an order must ask for `include=refunds`, which returns a list.
+
 ## Search patterns
 
 ```bash
 grep -rn "implements PaymentDriver\|implements Order\b\|Shopper\\\\Core\\\\Models\\\\Contracts" app/ --include="*.php"
 grep -rn -A15 "function refundPayment" app/ --include="*.php" | grep "'pending'"
 grep -rn "match (.*WebhookAction\|WebhookAction::" app/ --include="*.php"
+grep -rnE -e "->refund\b[^(]|->refund$|function refund\(\)|include=.*\brefund\b" app/ resources/ --include="*.php" --include="*.ts" --include="*.tsx" --include="*.vue"
 ```
 
 Add the missing methods, then verify the app boots and the payment drivers resolve.

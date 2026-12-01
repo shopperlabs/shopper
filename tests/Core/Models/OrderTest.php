@@ -169,11 +169,12 @@ describe(Order::class, function (): void {
         expect($parent->children()->count())->toBe(3);
     });
 
-    it('has refund relationship', function (): void {
+    it('has refunds relationship', function (): void {
         $order = Order::factory()->create();
-        OrderRefund::factory()->create(['order_id' => $order->id]);
+        OrderRefund::factory()->count(2)->create(['order_id' => $order->id]);
 
-        expect($order->refund)->toBeInstanceOf(OrderRefund::class);
+        expect($order->refunds)->toHaveCount(2)
+            ->each->toBeInstanceOf(OrderRefund::class);
     });
 
     it('has shipping option relationship', function (): void {

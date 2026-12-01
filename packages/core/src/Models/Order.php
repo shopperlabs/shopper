@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Shopper\Core\Database\Factories\OrderFactory;
@@ -56,7 +55,7 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read ?CarrierOption $shippingOption
  * @property-read ?OrderAddress $shippingAddress
  * @property-read ?OrderAddress $billingAddress
- * @property-read ?OrderRefund $refund
+ * @property-read Collection<int, OrderRefund> $refunds
  * @property-read ?Discount $discount
  * @property-read ?PaymentMethod $paymentMethod
  * @property-read ?Zone $zone
@@ -270,11 +269,11 @@ class Order extends Model implements OrderContract
     }
 
     /**
-     * @return HasOne<OrderRefund, $this>
+     * @return HasMany<OrderRefund, $this>
      */
-    public function refund(): HasOne
+    public function refunds(): HasMany
     {
-        return $this->hasOne(OrderRefund::class);
+        return $this->hasMany(OrderRefund::class);
     }
 
     /**

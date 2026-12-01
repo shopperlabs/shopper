@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Order;
@@ -59,6 +60,23 @@ describe('refundPayment action', function (): void {
             ->and($refund->user_id)->toBe($this->user->id)
             ->and($refund->metadata)->toBe(['reason' => 'duplicate'])
             ->and($this->driver->refunds[0]['reason'])->toBe('duplicate');
+    });
+
+    it('keeps an order refund for each refund the staff issues, including the declined one', function (): void {
+        Livewire::test(Detail::class, ['order' => $this->order])
+            ->callAction('refundPayment', data: ['amount' => 30, 'reason' => 'duplicate'])
+            ->assertNotified(__('shopper::pages/orders.notifications.refunded'));
+
+        $this->driver->failRefund = true;
+
+        Livewire::test(Detail::class, ['order' => $this->order])
+            ->callAction('refundPayment', data: ['amount' => 10, 'reason' => 'requested_by_customer'])
+            ->assertNotified(__('shopper::pages/orders.notifications.refund_failed'));
+
+        expect($this->order->refunds()->orderBy('id')->get()->map->only('amount', 'currency', 'reason', 'status')->all())->toBe([
+            ['amount' => 3000, 'currency' => 'USD', 'reason' => 'duplicate', 'status' => OrderRefundStatus::Refunded],
+            ['amount' => 1000, 'currency' => 'USD', 'reason' => 'requested_by_customer', 'status' => OrderRefundStatus::Rejected],
+        ]);
     });
 
     it('refunds the remaining amount against the payment, never a previous refund id', function (): void {
