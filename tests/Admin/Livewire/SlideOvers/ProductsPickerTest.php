@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Columns\TextColumn;
 use Livewire\Livewire;
+use Shopper\Core\Enum\ProductType;
 use Shopper\Livewire\SlideOvers\ProductsPicker;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
@@ -59,5 +61,18 @@ describe(ProductsPicker::class, function (): void {
 
         Livewire::test(ProductsPicker::class)->assertForbidden();
         Livewire::test(ProductsPicker::class, ['ability' => 'products.edit'])->assertForbidden();
+    });
+
+    it('shows the product type label and color', function (): void {
+        $product = Product::factory()->virtual()->create(['is_visible' => true, 'published_at' => now()->subDay()]);
+
+        Livewire::test(ProductsPicker::class, ['ability' => 'products.edit'])
+            ->loadTable()
+            ->assertTableColumnFormattedStateSet('type', ProductType::Virtual->getLabel(), $product)
+            ->assertTableColumnExists(
+                'type',
+                fn (TextColumn $column): bool => $column->getColor($column->getState()) === ProductType::Virtual->getColor(),
+                $product,
+            );
     });
 })->group('livewire', 'slide-overs', 'products');

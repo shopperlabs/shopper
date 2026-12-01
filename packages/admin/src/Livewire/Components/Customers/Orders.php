@@ -92,11 +92,11 @@ class Orders extends Component implements HasActions, HasSchemas, HasTable
             ->filters([
                 SelectFilter::make('status')
                     ->label(__('shopper::forms.label.status'))
-                    ->options(\Shopper\Core\Enum\OrderStatus::class)
+                    ->options(\Shopper\Core\Enum\OrderStatus::options())
                     ->multiple(),
                 SelectFilter::make('payment_status')
                     ->label(__('shopper::forms.label.payment_status'))
-                    ->options(\Shopper\Core\Enum\PaymentStatus::class)
+                    ->options(\Shopper\Core\Enum\PaymentStatus::options())
                     ->multiple(),
                 SelectFilter::make('zone_id')
                     ->label(__('shopper::pages/settings/zones.single'))

@@ -124,6 +124,8 @@ class PaymentMethods extends Component implements HasActions, HasSchemas, HasTab
                             ? Payment::driver($record->driver)->mode()
                             : null
                     )
+                    ->formatStateUsing(fn (PaymentMode $state): string => $state->getLabel())
+                    ->color(fn (PaymentMode $state): string => $state->getColor())
                     ->placeholder('—'),
                 TextColumn::make('zones.name')
                     ->label(__('shopper::words.zones'))
