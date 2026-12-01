@@ -1522,6 +1522,62 @@ it('answers promotion_limit_reached when the code is exhausted between validatio
         ->and($discount->refresh()->total_use)->toBe(0);
 });
 
+it('refuses a manual checkout whose promotion lapsed after the customer saw it, then completes at the new total', function (array $source, Closure $lapse, string $error): void {
+    $discount = orderDiscount(['usage_limit' => 1, ...$source]);
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+
+    if ($discount->code !== null) {
+        $this->postJson("/store/carts/{$this->cart->public_id}/promotion", ['code' => $discount->code])->assertOk();
+    }
+
+    $this->getJson("/store/carts/{$this->cart->public_id}")
+        ->assertJsonPath('data.attributes.discount_total', 500)
+        ->assertJsonPath('data.attributes.total', 2700);
+
+    $lapse($discount);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', $error);
+
+    expect(Order::query()->count())->toBe(0);
+
+    $this->getJson("/store/carts/{$this->cart->public_id}")
+        ->assertJsonPath('data.attributes.discount_total', 0)
+        ->assertJsonPath('data.attributes.total', 3200);
+
+    $orderId = $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->json('data.id');
+
+    expect(Order::query()->where('public_id', $orderId)->value('price_amount'))->toBe(3200);
+})->with([
+    'code' => [['code' => 'SAVE20']],
+    'automatic' => [['code' => null, 'trigger' => 'automatic']],
+])->with([
+    'expired' => [fn (Discount $discount) => $discount->update(['end_at' => now()->subMinute()]), 'promotion_not_applicable'],
+    'deactivated' => [fn (Discount $discount) => $discount->update(['is_active' => false]), 'promotion_not_applicable'],
+    'deleted' => [fn (Discount $discount) => $discount->delete(), 'promotion_not_applicable'],
+    'postponed' => [fn (Discount $discount) => $discount->update(['start_at' => now()->addDay()]), 'promotion_not_applicable'],
+    'exhausted' => [fn (Discount $discount) => $discount->update(['total_use' => 1]), 'promotion_limit_reached'],
+]);
+
+it('completes a manual checkout whose promotion gave way to a better one', function (): void {
+    orderDiscount();
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+    $this->postJson("/store/carts/{$this->cart->public_id}/promotion", ['code' => 'SAVE20'])
+        ->assertOk()
+        ->assertJsonPath('data.attributes.total', 2700);
+
+    orderDiscount(['code' => null, 'trigger' => 'automatic', 'value' => 40, 'priority' => 10]);
+
+    $orderId = $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->json('data.id');
+
+    expect(Order::query()->where('public_id', $orderId)->value('price_amount'))->toBe(2200);
+});
+
 it('checks the promotion eligibility before the order exists', function (): void {
     resolve(DiscountEligibilityManager::class)->register(new class implements DiscountEligibilityRule
     {
