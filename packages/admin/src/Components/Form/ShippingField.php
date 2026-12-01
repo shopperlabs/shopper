@@ -23,7 +23,7 @@ final class ShippingField
                     fn (): Select => Select::make('width_unit')
                         ->selectablePlaceholder(false)
                         ->native(false)
-                        ->options(Dimension\Length::class)
+                        ->options(Dimension\Length::options())
                         ->default(Dimension\Length::CM)
                 ),
             TextInputSelect::make('height_value')
@@ -33,7 +33,7 @@ final class ShippingField
                     fn (): Select => Select::make('height_unit')
                         ->selectablePlaceholder(false)
                         ->native(false)
-                        ->options(Dimension\Length::class)
+                        ->options(Dimension\Length::options())
                         ->default(Dimension\Length::CM)
                 ),
             TextInputSelect::make('weight_value')
@@ -43,7 +43,7 @@ final class ShippingField
                     fn (): Select => Select::make('weight_unit')
                         ->selectablePlaceholder(false)
                         ->native(false)
-                        ->options(Dimension\Weight::class)
+                        ->options(Dimension\Weight::options())
                         ->default(Dimension\Weight::KG)
                 ),
             TextInputSelect::make('volume_value')
@@ -53,7 +53,7 @@ final class ShippingField
                     fn (): Select => Select::make('volume_unit')
                         ->selectablePlaceholder(false)
                         ->native(false)
-                        ->options(Dimension\Volume::class)
+                        ->options(Dimension\Volume::options())
                         ->default(Dimension\Volume::ML)
                 ),
             TextInputSelect::make('depth_value')
@@ -63,7 +63,7 @@ final class ShippingField
                     fn (): Select => Select::make('depth_unit')
                         ->selectablePlaceholder(false)
                         ->native(false)
-                        ->options(Dimension\Length::class)
+                        ->options(Dimension\Length::options())
                         ->default(Dimension\Length::CM)
                 ),
         ];

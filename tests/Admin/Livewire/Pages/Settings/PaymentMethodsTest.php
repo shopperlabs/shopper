@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Columns\TextColumn;
 use Livewire\Livewire;
 use Shopper\Cart\Models\Cart;
 use Shopper\Core\Enum\OrderStatus;
@@ -11,8 +12,12 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Livewire\Pages\Order\Detail;
 use Shopper\Livewire\Pages\Settings\PaymentMethods;
+use Shopper\Payment\DataTransferObjects\PaymentResult;
+use Shopper\Payment\Drivers\Driver;
+use Shopper\Payment\Enum\PaymentMode;
 use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Enum\TransactionType;
+use Shopper\Payment\Facades\Payment;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Core\Stubs\User;
 
@@ -220,5 +225,46 @@ describe(PaymentMethods::class, function (): void {
 
         Livewire::test(PaymentMethods::class)
             ->assertForbidden();
+    });
+
+    it('shows the label and color of the driver mode', function (): void {
+        Payment::extend('sandboxed', fn (): Driver => new class extends Driver
+        {
+            public function code(): string
+            {
+                return 'sandboxed';
+            }
+
+            public function name(): string
+            {
+                return 'Sandboxed';
+            }
+
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+
+            public function mode(): PaymentMode
+            {
+                return PaymentMode::Test;
+            }
+
+            public function initiatePayment(int $amount, string $currency, array $context = []): PaymentResult
+            {
+                return new PaymentResult(success: true, status: 'pending', reference: 'pi_sandboxed', amount: $amount);
+            }
+        });
+
+        $method = PaymentMethod::factory()->create(['driver' => 'sandboxed']);
+
+        Livewire::test(PaymentMethods::class)
+            ->loadTable()
+            ->assertTableColumnFormattedStateSet('mode', PaymentMode::Test->getLabel(), $method)
+            ->assertTableColumnExists(
+                'mode',
+                fn (TextColumn $column): bool => $column->getColor($column->getState()) === PaymentMode::Test->getColor(),
+                $method,
+            );
     });
 })->group('livewire', 'settings', 'payment');

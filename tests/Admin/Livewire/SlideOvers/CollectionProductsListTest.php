@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Columns\TextColumn;
 use Livewire\Livewire;
 use Shopper\Core\Enum\CollectionType;
+use Shopper\Core\Enum\ProductType;
 use Shopper\Livewire\SlideOvers\CollectionProductsList;
 use Tests\Core\Stubs\Collection;
 use Tests\Core\Stubs\Product;
@@ -135,5 +137,19 @@ describe(CollectionProductsList::class, function (): void {
         $this->user->revokePermissionTo('collections.edit');
 
         $component->refresh()->assertActionHidden(TestAction::make('add')->table()->bulk());
+    });
+
+    it('shows the product type label and color', function (): void {
+        $collection = Collection::factory(['type' => CollectionType::Manual])->create();
+        $product = Product::factory()->virtual()->create(['is_visible' => true, 'published_at' => now()->subDay()]);
+
+        Livewire::test(CollectionProductsList::class, ['collection' => $collection])
+            ->loadTable()
+            ->assertTableColumnFormattedStateSet('type', ProductType::Virtual->getLabel(), $product)
+            ->assertTableColumnExists(
+                'type',
+                fn (TextColumn $column): bool => $column->getColor($column->getState()) === ProductType::Virtual->getColor(),
+                $product,
+            );
     });
 })->group('livewire', 'slide-overs', 'collections');

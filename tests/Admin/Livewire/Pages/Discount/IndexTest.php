@@ -159,4 +159,18 @@ describe(Index::class, function (): void {
             ->assertCanSeeTableRecords([$running])
             ->assertCanNotSeeTableRecords([$usedUp, $disabled]);
     });
+
+    it('shows the type, target and eligibility labels instead of raw values', function (): void {
+        $discount = Discount::factory()->create([
+            'type' => DiscountType::FixedAmount,
+            'apply_to' => DiscountApplyTo::Products,
+            'eligibility' => DiscountEligibility::Customers,
+        ]);
+
+        Livewire::test(Index::class)
+            ->loadTable()
+            ->assertTableColumnFormattedStateSet('type', DiscountType::FixedAmount->getLabel(), $discount)
+            ->assertTableColumnFormattedStateSet('apply_to', DiscountApplyTo::Products->getLabel(), $discount)
+            ->assertTableColumnFormattedStateSet('eligibility', DiscountEligibility::Customers->getLabel(), $discount);
+    });
 })->group('livewire', 'discounts');

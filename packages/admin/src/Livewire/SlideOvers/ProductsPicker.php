@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Laravelcm\LivewireSlideOvers\SlideOverComponent;
 use Livewire\Attributes\Locked;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
+use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Contracts\Product;
 use Shopper\Traits\HandlesAuthorizationExceptions;
 
@@ -97,6 +98,9 @@ class ProductsPicker extends SlideOverComponent implements HasActions, HasSchema
                     ->searchable(),
                 TextColumn::make('type')
                     ->label(__('shopper::forms.label.type'))
+                    ->icon(fn (ProductType $state): string => $state->getIcon())
+                    ->color(fn (ProductType $state): string => $state->getColor())
+                    ->formatStateUsing(fn (ProductType $state): string => $state->getLabel())
                     ->badge(),
                 TextColumn::make('sku')
                     ->label(__('shopper::forms.label.sku')),
