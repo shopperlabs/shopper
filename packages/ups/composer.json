@@ -4,9 +4,9 @@
   "license": "MIT",
   "require": {
     "php": "^8.3",
-    "illuminate/http": "^12.68|^13.27",
-    "illuminate/log": "^12.68|^13.27",
-    "illuminate/support": "^12.68|^13.27",
+    "illuminate/http": "^12.71|^13.40",
+    "illuminate/log": "^12.71|^13.40",
+    "illuminate/support": "^12.71|^13.40",
     "shopper/core": "self.version",
     "shopper/shipping": "self.version"
   },
