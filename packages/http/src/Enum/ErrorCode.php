@@ -44,6 +44,7 @@ enum ErrorCode: string
     case PromotionLimitReached = 'promotion_limit_reached';
 
     case ShippingMethodRequired = 'shipping_method_required';
+    case ShippingAddressRequired = 'shipping_address_required';
     case ShippingOptionUnavailable = 'shipping_option_unavailable';
     case ShippingPriceChanged = 'shipping_price_changed';
     case ShippingProviderUnavailable = 'shipping_provider_unavailable';

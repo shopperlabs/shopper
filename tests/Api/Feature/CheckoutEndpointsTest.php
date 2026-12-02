@@ -296,12 +296,7 @@ it('opens a payment session through the payment driver', function (): void {
 
     $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
     $method->zones()->attach($this->zone);
-
-    $this->cart->update([
-        'payment_method_id' => $method->id,
-        'shipping_option_id' => "main-carrier:{$this->option->public_id}",
-        'shipping_amount' => 700,
-    ]);
+    readyCart($this->cart, $this->option, $method);
 
     $this->postJson("/store/carts/{$this->cart->public_id}/payment-session")
         ->assertCreated()
@@ -961,6 +956,7 @@ it('refuses to open a payment session for a delivery the cart cannot honour', fu
         'shipping_option_id' => null,
         'shipping_amount' => null,
     ]), 'shipping_method_required'],
+    'no shipping address' => [fn (CarrierOption $option, Cart $cart): mixed => $cart->addresses()->delete(), 'shipping_address_required'],
 ]);
 
 it('opens the payment session at the lower shipping price the carrier now quotes', function (): void {
@@ -1055,6 +1051,18 @@ it('requires a shipping method to complete a shippable cart', function (): void 
         ->assertUnprocessable()
         ->assertJsonPath('errors.0.code', 'shipping_method_required')
         ->assertJsonPath('errors.0.source.pointer', '/data/attributes/shipping_method');
+});
+
+it('requires a shipping address to complete a shippable cart', function (): void {
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+    $this->cart->addresses()->delete();
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', 'shipping_address_required')
+        ->assertJsonPath('errors.0.source.pointer', '/data/attributes/shipping_address');
+
+    expect($this->cart->refresh()->isCompleted())->toBeFalse();
 });
 
 it('completes a cart of virtual products without any shipping method', function (): void {

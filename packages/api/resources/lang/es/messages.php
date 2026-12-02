@@ -21,6 +21,7 @@ return [
 
     'shipping' => [
         'method_required' => 'Selecciona un método de envío antes de finalizar la compra.',
+        'address_required' => 'Añade una dirección de envío antes de finalizar la compra.',
         'option_not_available' => 'Esta opción de envío no está disponible para el carrito.',
         'option_gone' => 'La opción de envío seleccionada ya no está disponible.',
         'price_changed' => 'El precio del envío cambió desde su selección. Vuelve a seleccionar el método de envío para confirmar el nuevo precio.',

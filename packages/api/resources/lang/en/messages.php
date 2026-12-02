@@ -21,6 +21,7 @@ return [
 
     'shipping' => [
         'method_required' => 'Set a shipping method on the cart before checking out.',
+        'address_required' => 'Set a shipping address on the cart before checking out.',
         'option_not_available' => 'This shipping option is not available for the cart.',
         'option_gone' => 'The selected shipping option is no longer available.',
         'price_changed' => 'The shipping price changed since it was selected. Set the shipping method again to confirm the new price.',

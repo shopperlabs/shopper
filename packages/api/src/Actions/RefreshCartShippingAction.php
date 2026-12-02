@@ -37,6 +37,12 @@ final readonly class RefreshCartShippingAction
             ]);
         }
 
+        if (! $cart->shippingAddress()) {
+            throw ApiValidationException::withCode(ErrorCode::ShippingAddressRequired, [
+                'shipping_address' => __('shopper-api::messages.shipping.address_required'),
+            ]);
+        }
+
         $quotes = $cart->zone
             ? $this->shippingOptions->execute($cart)
             : ['options' => collect(), 'unavailable_carriers' => []];
