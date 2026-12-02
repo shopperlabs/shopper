@@ -108,7 +108,7 @@ final class KitInitCommand extends Command
                 url: '',
                 shopperConstraint: '^3.0',
                 phpConstraint: '^8.3',
-                laravelConstraint: '^12.68|^13.27',
+                laravelConstraint: '^12.71|^13.40',
                 exportPaths: ['resources/views', 'resources/css', 'resources/js', 'routes'],
                 stack: $stack,
             );

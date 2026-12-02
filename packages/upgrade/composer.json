@@ -4,14 +4,14 @@
   "license": "MIT",
   "require": {
     "php": "^8.3",
-    "illuminate/console": "^12.68|^13.27",
-    "illuminate/database": "^12.68|^13.27",
-    "illuminate/support": "^12.68|^13.27",
+    "illuminate/console": "^12.71|^13.40",
+    "illuminate/database": "^12.71|^13.40",
+    "illuminate/support": "^12.71|^13.40",
     "laravel/prompts": "^0.3.16",
     "rector/rector": "^2.4",
     "spatie/laravel-package-tools": "^1.9",
     "spatie/laravel-permission": "^7.0",
-    "symfony/process": "^7.0|^8.0"
+    "symfony/process": "^7.4.5|^8.0.5"
   },
   "suggest": {
     "shopper/core": "Required for the shopper_table() and zero_decimal_currencies() helpers used by upgrade commands."

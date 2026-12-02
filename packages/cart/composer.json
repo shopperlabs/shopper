@@ -4,14 +4,14 @@
   "license": "MIT",
   "require": {
     "php": "^8.3",
-    "illuminate/cache": "^12.68|^13.27",
-    "illuminate/console": "^12.68|^13.27",
-    "illuminate/contracts": "^12.68|^13.27",
-    "illuminate/database": "^12.68|^13.27",
-    "illuminate/events": "^12.68|^13.27",
-    "illuminate/pipeline": "^12.68|^13.27",
-    "illuminate/session": "^12.68|^13.27",
-    "illuminate/support": "^12.68|^13.27",
+    "illuminate/cache": "^12.71|^13.40",
+    "illuminate/console": "^12.71|^13.40",
+    "illuminate/contracts": "^12.71|^13.40",
+    "illuminate/database": "^12.71|^13.40",
+    "illuminate/events": "^12.71|^13.40",
+    "illuminate/pipeline": "^12.71|^13.40",
+    "illuminate/session": "^12.71|^13.40",
+    "illuminate/support": "^12.71|^13.40",
     "shopper/core": "self.version"
   },
   "autoload": {
