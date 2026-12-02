@@ -1084,6 +1084,22 @@ it('rejects the completion of an empty cart', function (): void {
         ->assertJsonPath('errors.0.source.pointer', '/data/attributes/cart');
 });
 
+it('completes a free cart as paid with an online method and no payment session', function (): void {
+    $this->option->update(['price' => 0]);
+    orderDiscount(['value' => 100]);
+    cardCheckout($this->cart, $this->zone, $this->option);
+    $this->postJson("/store/carts/{$this->cart->public_id}/promotion", ['code' => 'SAVE20'])->assertOk();
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/payment-session")
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', 'cart_nothing_to_collect');
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.price_amount', 0)
+        ->assertJsonPath('data.attributes.payment_status', 'paid');
+});
+
 it('records the initiated payment on the order', function (): void {
     $driver = new FakePaymentDriver;
     Payment::extend('fake', fn (): FakePaymentDriver => $driver);

@@ -16,6 +16,7 @@ use Shopper\Cart\Exceptions\QuantityRuleViolationException;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Pipelines\CartPipelineContext;
 use Shopper\Core\Contracts\PaymentSessionGateway;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Exceptions\CampaignBudgetExceededException;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Http\Enum\ErrorCode;
@@ -103,7 +104,10 @@ final readonly class CompleteCartAction
             $order = $this->createOrderFromCart->execute(
                 $cart,
                 fn (CartPipelineContext $context) => $this->guardPaymentSession($cart, $context->total),
-                fn (Order $order) => $this->recordInitiatedPayment($cart, $order),
+                function (Order $order) use ($cart): void {
+                    $this->recordInitiatedPayment($cart, $order);
+                    $this->settleFreeOrder($order);
+                },
                 fn (): bool => $cart->payment_session === $session && $isCollected() !== false,
             );
         } catch (CartCompletedException) {
@@ -227,7 +231,7 @@ final readonly class CompleteCartAction
         $session = $cart->payment_session;
 
         if (! $session || ! isset($session['amount'])) {
-            if (($cart->paymentMethod->driver ?? 'manual') !== 'manual') {
+            if ($total > 0 && ($cart->paymentMethod->driver ?? 'manual') !== 'manual') {
                 throw ApiValidationException::withCode(ErrorCode::PaymentSessionRequired, [
                     'payment_session' => __('shopper-api::messages.payment.session_required'),
                 ]);
@@ -247,6 +251,13 @@ final readonly class CompleteCartAction
             throw ApiValidationException::withCode(ErrorCode::PaymentSessionMismatch, [
                 'payment_session' => __('shopper-api::messages.payment.session_mismatch'),
             ]);
+        }
+    }
+
+    private function settleFreeOrder(Order $order): void
+    {
+        if ($order->price_amount <= 0) {
+            $order->transitionPaymentTo(PaymentStatus::Paid);
         }
     }
 
