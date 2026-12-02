@@ -1735,6 +1735,19 @@ it('hides the order email from the unauthenticated lookup', function (): void {
         ->assertJsonPath('data.attributes.email', null);
 });
 
+it('hides a guest order email from an authenticated customer', function (): void {
+    $this->cart->update(['email' => 'guest@example.com']);
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+
+    $orderId = $this->postJson("/store/carts/{$this->cart->public_id}/complete")->json('data.id');
+
+    Sanctum::actingAs(User::factory()->create(), ['store']);
+
+    $this->getJson("/store/orders/{$orderId}")
+        ->assertOk()
+        ->assertJsonPath('data.attributes.email', null);
+});
+
 it('exposes the order email to the authenticated owner', function (): void {
     $customer = User::factory()->create(['email' => 'owner@example.com']);
     $this->cart->update(['customer_id' => $customer->id, 'email' => null]);

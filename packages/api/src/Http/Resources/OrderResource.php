@@ -65,7 +65,9 @@ class OrderResource extends JsonApiResource
             'price_amount' => $this->price_amount,
             'currency_code' => $this->currency_code,
             // the buyer email is only exposed to the authenticated owner.
-            'email' => $request->user('sanctum') ? $this->email : null,
+            'email' => $this->customer_id !== null && $this->customer_id === $request->user('sanctum')?->getAuthIdentifier()
+                ? $this->email
+                : null,
             'created_at' => $this->created_at->toIso8601String(),
         ];
     }
