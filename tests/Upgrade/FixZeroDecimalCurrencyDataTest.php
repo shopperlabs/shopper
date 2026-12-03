@@ -2,17 +2,22 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLineAdjustment;
 use Shopper\Cart\Models\CartLineTaxLine;
+use Shopper\Core\Enum\Rule;
 use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
+use Shopper\Core\Models\Collection;
+use Shopper\Core\Models\CollectionRule;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderItem;
+use Shopper\Core\Models\OrderTaxLine;
 use Shopper\Core\Models\Price;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Zone;
@@ -73,18 +78,47 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
             ->and($price->cost_amount)->toBe(300);
     });
 
-    it('divides `orders` and `order_items` amounts by 100 for zero-decimal currencies', function (): void {
+    it('divides `orders`, `order_items` and their `order_tax_lines` amounts by 100 for zero-decimal currencies', function (): void {
         $order = Order::factory()->create([
             'currency_code' => 'XAF',
             'price_amount' => 60000,
             'tax_amount' => 5000,
         ]);
 
-        OrderItem::factory()->create([
+        $item = OrderItem::factory()->create([
             'order_id' => $order->id,
             'unit_price_amount' => 60000,
             'tax_amount' => 5000,
             'discount_amount' => 1000,
+        ]);
+
+        $itemTaxLine = OrderTaxLine::query()->create([
+            'taxable_type' => $item->getMorphClass(),
+            'taxable_id' => $item->id,
+            'code' => 'VAT',
+            'name' => 'VAT 19.25%',
+            'rate' => 19.25,
+            'amount' => 11550,
+        ]);
+
+        $shippingTaxLine = OrderTaxLine::query()->create([
+            'taxable_type' => $order->getMorphClass(),
+            'taxable_id' => $order->id,
+            'code' => 'VAT',
+            'name' => 'VAT 19.25%',
+            'rate' => 19.25,
+            'amount' => 385,
+        ]);
+
+        $usdTaxLine = OrderTaxLine::query()->create([
+            'taxable_type' => (new OrderItem)->getMorphClass(),
+            'taxable_id' => OrderItem::factory()->create([
+                'order_id' => Order::factory()->create(['currency_code' => 'USD'])->id,
+            ])->id,
+            'code' => 'VAT',
+            'name' => 'VAT 19.25%',
+            'rate' => 19.25,
+            'amount' => 1925,
         ]);
 
         $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
@@ -99,7 +133,36 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
 
         expect($fixedItem->unit_price_amount)->toBe(600)
             ->and($fixedItem->tax_amount)->toBe(50)
-            ->and($fixedItem->discount_amount)->toBe(10);
+            ->and($fixedItem->discount_amount)->toBe(10)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($itemTaxLine->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($shippingTaxLine->id)->amount)->toBe(385)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($usdTaxLine->id)->amount)->toBe(1925);
+    });
+
+    it('divides item `order_tax_lines` stored under a morph alias of the app', function (): void {
+        $morphMap = Relation::morphMap();
+        Relation::morphMap(['order_item' => OrderItem::class]);
+
+        $item = OrderItem::factory()->create([
+            'order_id' => Order::factory()->create(['currency_code' => 'XAF'])->id,
+        ]);
+
+        $taxLine = OrderTaxLine::query()->create([
+            'taxable_type' => $item->getMorphClass(),
+            'taxable_id' => $item->id,
+            'code' => 'VAT',
+            'name' => 'VAT 19.25%',
+            'rate' => 19.25,
+            'amount' => 11550,
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        Relation::morphMap($morphMap, merge: false);
+
+        expect($taxLine->taxable_type)->toBe('order_item')
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($taxLine->id)->amount)->toBe(116);
     });
 
     it('divides `carrier_options` price by 100 for zones with zero-decimal currency', function (): void {
@@ -167,6 +230,53 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
 
         expect(DB::table(shopper_table('discounts'))->where('zone_id', $zone->id)->value('value'))
             ->toBe(5000);
+    });
+
+    it('divides zone-less fixed `discounts` and price `collection_rules` by 100 when the store currency is zero-decimal', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null]);
+        $percentage = Discount::factory()->create(['type' => 'percentage', 'value' => 20, 'zone_id' => null]);
+        $usdDiscount = Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 500000,
+            'zone_id' => Zone::factory()->create(['currency_id' => $this->usd->id])->id,
+        ]);
+        $collection = Collection::factory()->create();
+        $priceRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::ProductPrice, 'value' => '1500000']);
+        $compareRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::CompareAtPrice, 'value' => '2000050']);
+        $stockRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::InventoryStock, 'value' => '500']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('discounts'))->find($percentage->id)->value)->toBe(20)
+            ->and(DB::table(shopper_table('discounts'))->find($usdDiscount->id)->value)->toBe(500000)
+            ->and(DB::table(shopper_table('collection_rules'))->find($priceRule->id)->value)->toBe('15000')
+            ->and(DB::table(shopper_table('collection_rules'))->find($compareRule->id)->value)->toBe('20001')
+            ->and(DB::table(shopper_table('collection_rules'))->find($stockRule->id)->value)->toBe('500');
+    });
+
+    it('keeps zone-less `discounts` and `collection_rules` when the store currency has decimals', function (): void {
+        $xafDiscount = Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 500000,
+            'zone_id' => Zone::factory()->create(['currency_id' => $this->xaf->id])->id,
+        ]);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null]);
+        $rule = CollectionRule::factory()->create([
+            'collection_id' => Collection::factory()->create()->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '1500000',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($xafDiscount->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(500000)
+            ->and(DB::table(shopper_table('collection_rules'))->find($rule->id)->value)->toBe('1500000');
     });
 
     it('does not touch percentage discounts', function (): void {

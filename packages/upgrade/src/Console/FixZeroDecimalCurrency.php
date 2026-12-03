@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Shopper\Upgrade\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Shopper\Core\Enum\DiscountType;
+use Shopper\Core\Enum\Rule;
+use Shopper\Core\Models\OrderItem;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 use function Laravel\Prompts\confirm;
@@ -125,6 +129,10 @@ final class FixZeroDecimalCurrency extends Command
             'order_items' => DB::table(shopper_table('order_items'))
                 ->whereIn('order_id', $this->orderIdsForCurrencies($currencyCodes))
                 ->count(),
+            'order_tax_lines' => DB::table(shopper_table('order_tax_lines'))
+                ->where('taxable_type', Relation::getMorphAlias(OrderItem::class))
+                ->whereIn('taxable_id', $this->orderItemIdsForCurrencies($currencyCodes))
+                ->count(),
             'carrier_options' => DB::table(shopper_table('carrier_options'))
                 ->whereIn('zone_id', $zoneIds)
                 ->count(),
@@ -137,11 +145,10 @@ final class FixZeroDecimalCurrency extends Command
             'cart_line_adjustments' => DB::table(shopper_table('cart_line_adjustments'))
                 ->whereIn('cart_line_id', $this->cartLineIdsForCurrencies($currencyCodes))
                 ->count(),
-            'discounts' => DB::table(shopper_table('discounts'))
-                ->where('type', 'fixed_amount')
-                ->whereNotNull('zone_id')
-                ->whereIn('zone_id', $zoneIds)
-                ->count(),
+            'discounts' => $this->fixedAmountDiscounts($currencies)->count(),
+            'collection_rules' => $currencies->has(shopper_currency())
+                ? $this->priceCollectionRules()->count()
+                : 0,
         ];
     }
 
@@ -179,6 +186,13 @@ final class FixZeroDecimalCurrency extends Command
                 'discount_amount' => DB::raw('ROUND(discount_amount / 100.0)'),
             ]);
 
+        $this->results['order_tax_lines'] = DB::table(shopper_table('order_tax_lines'))
+            ->where('taxable_type', Relation::getMorphAlias(OrderItem::class))
+            ->whereIn('taxable_id', $this->orderItemIdsForCurrencies($currencyCodes))
+            ->update([
+                'amount' => DB::raw('ROUND(amount / 100.0)'),
+            ]);
+
         $this->results['carrier_options'] = DB::table(shopper_table('carrier_options'))
             ->whereIn('zone_id', $zoneIds)
             ->update([
@@ -203,13 +217,37 @@ final class FixZeroDecimalCurrency extends Command
                 'amount' => DB::raw('ROUND(amount / 100.0)'),
             ]);
 
-        $this->results['discounts'] = DB::table(shopper_table('discounts'))
-            ->where('type', 'fixed_amount')
-            ->whereNotNull('zone_id')
-            ->whereIn('zone_id', $zoneIds)
+        $this->results['discounts'] = $this->fixedAmountDiscounts($currencies)
             ->update([
                 'value' => DB::raw('ROUND(value / 100.0)'),
             ]);
+
+        $this->results['collection_rules'] = $currencies->has(shopper_currency())
+            ? $this->priceCollectionRules()
+                ->get(['id', 'value'])
+                ->each(fn (object $rule): int => DB::table(shopper_table('collection_rules'))
+                    ->where('id', $rule->id)
+                    ->update(['value' => (string) round((int) $rule->value / 100)]))
+                ->count()
+            : 0;
+    }
+
+    /**
+     * @param  Collection<string, int>  $currencies
+     */
+    private function fixedAmountDiscounts(Collection $currencies): Builder
+    {
+        return DB::table(shopper_table('discounts'))
+            ->where('type', DiscountType::FixedAmount->value)
+            ->where(fn (Builder $query): Builder => $query
+                ->whereIn('zone_id', $this->zoneIdsForCurrencies($currencies->values()->all()))
+                ->when($currencies->has(shopper_currency()), fn (Builder $query): Builder => $query->orWhereNull('zone_id')));
+    }
+
+    private function priceCollectionRules(): Builder
+    {
+        return DB::table(shopper_table('collection_rules'))
+            ->whereIn('rule', [Rule::ProductPrice->value, Rule::CompareAtPrice->value]);
     }
 
     /**
@@ -219,6 +257,16 @@ final class FixZeroDecimalCurrency extends Command
     {
         return DB::table(shopper_table('orders'))
             ->whereIn('currency_code', $currencyCodes)
+            ->select('id');
+    }
+
+    /**
+     * @param  array<int, string>  $currencyCodes
+     */
+    private function orderItemIdsForCurrencies(array $currencyCodes): Builder
+    {
+        return DB::table(shopper_table('order_items'))
+            ->whereIn('order_id', $this->orderIdsForCurrencies($currencyCodes))
             ->select('id');
     }
 
