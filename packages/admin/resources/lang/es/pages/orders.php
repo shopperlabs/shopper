@@ -52,7 +52,7 @@ return [
         'capture_heading' => 'Capturar pago del pedido :number',
         'capture_notice' => 'Se cobrará al cliente el monto autorizado. Esta acción no se puede deshacer.',
         'cancel_heading' => 'Cancelar el pedido :number',
-        'cancel_notice' => 'El pedido se cancelará y sus artículos volverán al stock. No se emite ningún reembolso, reembolse al cliente por separado si es necesario. Esta acción no se puede deshacer.',
+        'cancel_notice' => 'El pedido se cancelará y sus artículos aún no enviados volverán al stock. No se emite ningún reembolso, reembolse al cliente por separado si es necesario. Esta acción no se puede deshacer.',
         'processing_heading' => 'Procesar el pedido :number',
         'processing_notice' => 'El pedido pasará a procesamiento para prepararse para el envío.',
         'paid_heading' => 'Marcar el pedido :number como pagado',

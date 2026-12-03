@@ -52,7 +52,7 @@ return [
         'capture_heading' => 'Capture payment for order :number',
         'capture_notice' => 'This will charge the customer for the authorized amount. This action cannot be undone.',
         'cancel_heading' => 'Cancel order :number',
-        'cancel_notice' => 'The order will be cancelled and its items returned to stock. No refund is issued, refund the customer separately if needed. This action cannot be undone.',
+        'cancel_notice' => 'The order will be cancelled and its items not yet shipped returned to stock. No refund is issued, refund the customer separately if needed. This action cannot be undone.',
         'processing_heading' => 'Start processing order :number',
         'processing_notice' => 'The order will move to processing so it can be prepared for shipping.',
         'paid_heading' => 'Mark order :number as paid',

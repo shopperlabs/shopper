@@ -52,7 +52,7 @@ return [
         'capture_heading' => 'Capturer le paiement de la commande :number',
         'capture_notice' => 'Le montant autorisé sera débité du client. Cette action est irréversible.',
         'cancel_heading' => 'Annuler la commande :number',
-        'cancel_notice' => 'La commande sera annulée et ses articles remis en stock. Aucun remboursement n\'est effectué, remboursez le client séparément si besoin. Cette action est irréversible.',
+        'cancel_notice' => 'La commande sera annulée et ses articles pas encore expédiés remis en stock. Aucun remboursement n\'est effectué, remboursez le client séparément si besoin. Cette action est irréversible.',
         'processing_heading' => 'Traiter la commande :number',
         'processing_notice' => 'La commande passera en traitement pour être préparée à l\'expédition.',
         'paid_heading' => 'Marquer la commande :number comme payée',

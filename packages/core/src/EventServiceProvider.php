@@ -7,6 +7,7 @@ namespace Shopper\Core;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderShipmentEventRecorded;
 use Shopper\Core\Listeners\Orders\CompleteFulfilledOrderListener;
 use Shopper\Core\Listeners\Orders\ReleaseCampaignBudgetListener;
 use Shopper\Core\Listeners\Orders\RestoreOrderStockListener;
@@ -21,6 +22,9 @@ final class EventServiceProvider extends ServiceProvider
         ],
         OrderPaid::class => [
             CompleteFulfilledOrderListener::class,
+        ],
+        OrderShipmentEventRecorded::class => [
+            RestoreOrderStockListener::class,
         ],
     ];
 }

@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
+use Shopper\Core\Actions\RecordShipmentEventAction;
 use Shopper\Core\Contracts\StockReserver;
+use Shopper\Core\Enum\FulfillmentStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
+use Shopper\Core\Enum\ShipmentStatus;
 use Shopper\Core\Enum\ShippingStatus;
 use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Listeners\Orders\RestoreOrderStockListener;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderItem;
+use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\Product;
 use Tests\Core\Stubs\User;
 
@@ -76,6 +80,121 @@ describe('StockRestorationTest', function (): void {
         event(new OrderCancelled($this->order));
 
         expect($this->product->getStock())->toBe(50);
+    });
+
+    it('keeps the stock of items that left the warehouse when the order is cancelled', function (FulfillmentStatus $status): void {
+        $shipped = Product::factory()->standard()->create();
+        $shipped->mutateStock($this->inventory->id, 20, event: 'Initial');
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'product_type' => $shipped->getMorphClass(),
+            'product_id' => $shipped->id,
+            'quantity' => 5,
+            'fulfillment_status' => $status,
+        ]);
+
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+        $this->reserver->reserve($shipped, 5, $this->order, $this->user->id);
+
+        $this->order->update(['status' => OrderStatus::Cancelled, 'cancelled_at' => now()]);
+
+        event(new OrderCancelled($this->order));
+
+        expect($this->product->getStock())->toBe(50)
+            ->and($shipped->getStock())->toBe(15);
+    })->with([FulfillmentStatus::Shipped, FulfillmentStatus::Delivered]);
+
+    it('restores the stock of a cancelled order once its shipped parcel is returned', function (): void {
+        $shipment = OrderShipping::query()->create(['order_id' => $this->order->id, 'status' => ShipmentStatus::Pending]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'order_shipping_id' => $shipment->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+
+        $shipments = new RecordShipmentEventAction;
+        $shipments->execute($shipment, ShipmentStatus::PickedUp);
+
+        $this->order->refresh()->transitionTo(OrderStatus::Cancelled);
+        event(new OrderCancelled($this->order));
+
+        expect($this->product->getStock())->toBe(42);
+
+        $shipments->execute($shipment->refresh(), ShipmentStatus::Returned);
+
+        expect($this->product->getStock())->toBe(50);
+    });
+
+    it('takes the stock back when the carrier picks up a cancelled order', function (): void {
+        $shipment = OrderShipping::query()->create(['order_id' => $this->order->id, 'status' => ShipmentStatus::Pending]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'order_shipping_id' => $shipment->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+
+        $this->order->transitionTo(OrderStatus::Cancelled);
+        event(new OrderCancelled($this->order));
+
+        expect($this->product->getStock())->toBe(50);
+
+        $shipments = new RecordShipmentEventAction;
+        $shipments->execute($shipment, ShipmentStatus::PickedUp, fromCarrier: true);
+        $shipments->execute($shipment->refresh(), ShipmentStatus::InTransit, fromCarrier: true);
+
+        expect($this->product->getStock())->toBe(42);
+
+        $shipments->execute($shipment->refresh(), ShipmentStatus::Returned, fromCarrier: true);
+
+        expect($this->product->getStock())->toBe(50);
+    });
+
+    it('leaves the stock of an order that is not cancelled to its shipments', function (): void {
+        $shipped = Product::factory()->standard()->create();
+        $shipped->mutateStock($this->inventory->id, 20, event: 'Initial');
+
+        $shipment = OrderShipping::query()->create(['order_id' => $this->order->id, 'status' => ShipmentStatus::Pending]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'order_shipping_id' => $shipment->id,
+            'product_type' => $shipped->getMorphClass(),
+            'product_id' => $shipped->id,
+            'quantity' => 5,
+        ]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        $this->reserver->reserve($shipped, 5, $this->order, $this->user->id);
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+
+        (new RecordShipmentEventAction)->execute($shipment, ShipmentStatus::PickedUp, fromCarrier: true);
+
+        expect($shipped->getStock())->toBe(15)
+            ->and($this->product->getStock())->toBe(42);
     });
 
     it('restores stock for all items in a cancelled order', function (): void {
