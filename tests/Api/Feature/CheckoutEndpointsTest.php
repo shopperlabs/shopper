@@ -542,6 +542,23 @@ it('completes the cart into an order', function (): void {
         ->and($cart->order_id)->toBe($order->id);
 });
 
+it('completes a cart whose shipping address has no first name', function (): void {
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/addresses", [
+        'shipping_address' => [...checkoutAddressPayload(), 'first_name' => null],
+    ])->assertOk();
+
+    $orderId = $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->json('data.id');
+
+    $address = Order::query()->where('public_id', $orderId)->firstOrFail()->shippingAddress;
+
+    expect($address->first_name)->toBeNull()
+        ->and($address->full_name)->toBe('Doe');
+});
+
 it('rejects checkout with a 422 when stock is drained after the line is added', function (): void {
     readyCart($this->cart, $this->option, $this->paymentMethod);
 

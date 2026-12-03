@@ -183,7 +183,7 @@ export interface OrderItem extends Entity {
  */
 export interface OrderAddress extends Entity {
   /** The first name. */
-  first_name: string
+  first_name: string | null
   /** The last name. */
   last_name: string
   /** The computed full name. */
