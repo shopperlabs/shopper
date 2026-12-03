@@ -1,6 +1,6 @@
 ---
 name: shopper-upgrade-contracts
-description: Guides migration of model contracts moved across packages (ShopperUser, Cart, CartLine), the new required methods on the PaymentDriver and Order contracts, and the Order::refund() relationship renamed to refunds(). Needed when upgrading to Shopper 3.x if the app has custom payment drivers, a custom Order or Cart model, or type-hints on the moved contracts.
+description: Guides migration of model contracts moved across packages (ShopperUser, Cart, CartLine), the new required methods on the PaymentDriver and Order contracts (promotions, shippingCarrier), and the Order::refund() relationship renamed to refunds(). Needed when upgrading to Shopper 3.x if the app has custom payment drivers, a custom Order or Cart model, or type-hints on the moved contracts.
 license: MIT
 metadata:
     author: shopperlabs
@@ -135,6 +135,37 @@ public function promotions(): HasMany
 ```
 
 Most projects extend the default `Shopper\Core\Models\Order` and inherit this automatically — no change needed in that case.
+
+## New required method: Order::shippingCarrier()
+
+An order keeps the carrier and the service its delivery was bought with, in the new `shipping_carrier_id`, `shipping_service_code` and `shipping_service_name` columns. `shipping_option_id` still points to the manual `CarrierOption`, and stays empty for a rate quoted by a carrier API (UPS, FedEx, USPS). The cart keeps the service name of the selected rate in the new `carts.shipping_service_name` column. Run the migrations.
+
+A **custom Order model** that implements `Shopper\Core\Models\Contracts\Order` from scratch must add the relationship:
+
+```php
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Shopper\Core\Models\Carrier;
+
+public function shippingCarrier(): BelongsTo
+{
+    return $this->belongsTo(Carrier::class, 'shipping_carrier_id');
+}
+```
+
+A model that extends `Shopper\Core\Models\Order` inherits it.
+
+The id of a live-carrier shipping option is now `{carrier slug}:{service code}`, like a manual option, where it was `{driver}:{service code}`. Its `carrier_code` attribute carries the carrier slug instead of the driver code (`ups-account` instead of `ups`). A storefront that built `ups:03` by hand must use the `id` returned by `GET /store/carts/{cart}/shipping-options`. Renaming a carrier in the admin no longer changes its slug, so these ids stay stable. A carrier saved without a slug uses its name in the id, and gets a slug the first time it is renamed in the admin.
+
+A storefront that calls `CartManager::setShippingMethod()` itself, instead of the Store API, should pass the service name of the selected rate as the fourth argument. Without it, an order placed with a live rate keeps the carrier and the service code, but no service name.
+
+A cart that selected a live rate before the upgrade has no service name. When its carrier slug equals the driver code (`ups:03` stays `ups:03`), completion through the Store API fills the name from the new quote, as long as the carrier still quotes that service. Otherwise the cart still holds the old id:
+
+- payment not collected yet: payment session creation and completion answer 422 `shipping_option_unavailable` and the customer picks the shipping again;
+- payment already collected: the order keeps the amount paid, but without service name, and its carrier is the one whose slug equals the old driver code (or, among the zone carriers without slug, whose name equals it), if any. The admin shows the raw service code.
+
+Orders placed before the upgrade keep `null` in the new columns; the admin reads their carrier and service from `shippingOption` as before. The orders migration adds an indexed foreign key: on a large `orders` table, run it outside peak traffic.
+
+The admin no longer deletes a carrier that has orders. Deleting it from code sets `shipping_carrier_id` to `null` on its orders.
 
 ## Renamed relationship: Order::refund() is now Order::refunds()
 

@@ -26,6 +26,7 @@ use Shopper\Core\Contracts\StockReserver;
 use Shopper\Core\Enum\PromotionSource;
 use Shopper\Core\Exceptions\CampaignBudgetExceededException;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Core\Models\Contracts\ProductVariant;
@@ -112,7 +113,7 @@ final readonly class CreateOrderFromCartAction
                 'channel_id' => $cart->channel_id,
                 'zone_id' => $cart->zone_id,
                 'payment_method_id' => $cart->payment_method_id,
-                'shipping_option_id' => $this->resolveCarrierOptionId($cart->shipping_option_id),
+                ...$this->shippingSnapshot($cart),
                 'shipping_address_id' => $shippingAddress?->id,
                 'billing_address_id' => $billingAddress?->id,
                 'discount_id' => $primaryDiscount?->id,
@@ -215,15 +216,27 @@ final readonly class CreateOrderFromCartAction
         }, 3);
     }
 
-    private function resolveCarrierOptionId(?string $shippingOptionId): ?int
+    /**
+     * @return array{shipping_option_id: ?int, shipping_carrier_id: ?int, shipping_service_code: ?string, shipping_service_name: ?string}
+     */
+    private function shippingSnapshot(Cart $cart): array
     {
-        if (! $shippingOptionId || ! str_contains($shippingOptionId, ':')) {
-            return null;
+        if (! $cart->shipping_option_id || ! str_contains($cart->shipping_option_id, ':')) {
+            return ['shipping_option_id' => null, 'shipping_carrier_id' => null, 'shipping_service_code' => null, 'shipping_service_name' => null];
         }
 
-        [, $serviceCode] = explode(':', $shippingOptionId, 2);
+        [$carrierCode, $serviceCode] = explode(':', $cart->shipping_option_id, 2);
 
-        return CarrierOption::query()->where('public_id', $serviceCode)->value('id');
+        $option = CarrierOption::query()->where('public_id', $serviceCode)->first();
+
+        return [
+            'shipping_option_id' => $option?->id,
+            'shipping_carrier_id' => $option->carrier_id
+                ?? Carrier::query()->where('slug', $carrierCode)->value('id')
+                ?? $cart->zone?->carriers()->whereNull('slug')->where('name', $carrierCode)->value('id'),
+            'shipping_service_code' => $serviceCode,
+            'shipping_service_name' => $cart->shipping_service_name ?? $option?->name,
+        ];
     }
 
     /**

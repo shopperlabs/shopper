@@ -7,6 +7,8 @@ use Shopper\Cart\Actions\CreateOrderFromCartAction;
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Models\Cart;
 use Shopper\Core\Enum\AddressType;
+use Shopper\Core\Models\Carrier;
+use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Inventory;
@@ -72,5 +74,32 @@ describe(OrderSummary::class, function (): void {
 
         Livewire::test(OrderSummary::class, ['order' => $order])
             ->assertDontSeeText(__('shopper::pages/orders.shipping_tax'));
+    });
+
+    it('shows the carrier and service of a live-carrier rate', function (): void {
+        $carrier = Carrier::factory()->create(['name' => 'Atlas Freight', 'driver' => 'ups']);
+        $order = Order::factory()->hasItems(1)->create([
+            'currency_code' => 'USD',
+            'shipping_amount' => 1295,
+            'shipping_carrier_id' => $carrier->id,
+            'shipping_service_code' => '03',
+            'shipping_service_name' => 'Ground Saver',
+        ]);
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertSeeTextInOrder([__('shopper::pages/orders.shipping_type'), 'Atlas Freight', 'Ground Saver']);
+    });
+
+    it('shows the carrier and service of an order placed before the shipping snapshot', function (): void {
+        $option = CarrierOption::factory()
+            ->for(Carrier::factory()->state(['name' => 'Atlas Freight']))
+            ->create(['name' => 'Ground Saver']);
+        $order = Order::factory()->hasItems(1)->create([
+            'currency_code' => 'USD',
+            'shipping_option_id' => $option->id,
+        ]);
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertSeeTextInOrder([__('shopper::pages/orders.shipping_type'), 'Atlas Freight', 'Ground Saver']);
     });
 })->group('livewire', 'orders');

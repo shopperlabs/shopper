@@ -38,6 +38,9 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read ?int $zone_id
  * @property-read ?int $shipping_address_id
  * @property-read ?int $shipping_option_id
+ * @property-read ?int $shipping_carrier_id
+ * @property-read ?string $shipping_service_code
+ * @property-read ?string $shipping_service_name
  * @property-read ?int $payment_method_id
  * @property-read ?int $billing_address_id
  * @property-read ?int $customer_id
@@ -53,6 +56,7 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read ShippingStatus $shipping_status
  * @property-read array<string, mixed>|null $metadata
  * @property-read ?CarrierOption $shippingOption
+ * @property-read ?Carrier $shippingCarrier
  * @property-read ?OrderAddress $shippingAddress
  * @property-read ?OrderAddress $billingAddress
  * @property-read Collection<int, OrderRefund> $refunds
@@ -322,6 +326,14 @@ class Order extends Model implements OrderContract
     public function shippingOption(): BelongsTo
     {
         return $this->belongsTo(CarrierOption::class, 'shipping_option_id');
+    }
+
+    /**
+     * @return BelongsTo<Carrier, $this>
+     */
+    public function shippingCarrier(): BelongsTo
+    {
+        return $this->belongsTo(Carrier::class, 'shipping_carrier_id');
     }
 
     protected static function booted(): void

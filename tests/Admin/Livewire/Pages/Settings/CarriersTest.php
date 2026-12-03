@@ -6,6 +6,7 @@ use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
+use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderShipping;
 use Shopper\Livewire\Pages\Settings\Carriers;
 use Tests\Core\Stubs\User;
@@ -40,6 +41,29 @@ describe(Carriers::class, function (): void {
 
         expect(Carrier::query()->find($carrier->id))->not->toBeNull()
             ->and($shipment->fresh()->carrier_id)->toBe($carrier->id);
+    });
+
+    it('refuses to delete a carrier that orders were bought with, trashed ones included', function (): void {
+        $carrier = Carrier::factory()->create();
+        Order::factory()->create(['shipping_carrier_id' => $carrier->id])->delete();
+
+        Livewire::test(Carriers::class)
+            ->assertActionDisabled(TestAction::make('delete')->table($carrier))
+            ->callAction(TestAction::make('delete')->table($carrier));
+
+        expect(Carrier::query()->find($carrier->id))->not->toBeNull();
+    });
+
+    it('keeps the slug of a renamed carrier', function (): void {
+        $carrier = Carrier::factory()->create(['name' => 'UPS', 'slug' => 'ups-account', 'driver' => 'manual']);
+
+        Livewire::test(Carriers::class)
+            ->callAction(TestAction::make('edit')->table($carrier), ['name' => 'UPS Worldwide'])
+            ->assertHasNoFormErrors();
+
+        expect($carrier->fresh())
+            ->name->toBe('UPS Worldwide')
+            ->slug->toBe('ups-account');
     });
 
     it('keeps the driver of a carrier whose shipments are tracked through it', function (): void {

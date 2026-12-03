@@ -39,7 +39,7 @@ final class CarrierRateService
         $driver = $this->resolveDriver($carrier);
 
         if ($driver?->isConfigured()) {
-            return $this->getApiRates($driver, $from, $to, $packages);
+            return $this->forCarrier($carrier, $this->getApiRates($driver, $from, $to, $packages));
         }
 
         return $this->getManualRates($carrier, $zone);
@@ -147,7 +147,7 @@ final class CarrierRateService
                 }
 
                 try {
-                    return $this->getCachedApiRates($carrier, $driver, $from, $to, $packages);
+                    return $this->forCarrier($carrier, $this->getCachedApiRates($carrier, $driver, $from, $to, $packages));
                 } catch (Throwable $exception) {
                     Log::warning('Shipping rates unavailable for carrier.', [
                         'carrier' => $carrier->name,
@@ -221,6 +221,19 @@ final class CarrierRateService
                 ->map(fn (ShippingRate $rate): array => get_object_vars($rate))
                 ->all(),
         ))->map(fn (array $rate): ShippingRate => new ShippingRate(...$rate));
+    }
+
+    /**
+     * @param  Collection<int, ShippingRate>  $rates
+     * @return Collection<int, ShippingRate>
+     */
+    private function forCarrier(Carrier $carrier, Collection $rates): Collection
+    {
+        return $rates->map(fn (ShippingRate $rate): ShippingRate => new ShippingRate(...[
+            ...get_object_vars($rate),
+            'serviceName' => mb_substr($rate->serviceName, 0, 255),
+            'carrierCode' => $carrier->slug ?? $carrier->name,
+        ]));
     }
 
     /**

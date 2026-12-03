@@ -216,18 +216,19 @@ final readonly class CartManager
      * `{carrier_code}:{service_code}` quoted by the shipping options endpoint
      * and the amount is the server-resolved price.
      */
-    public function setShippingMethod(Cart $cart, string $optionId, int $amount): void
+    public function setShippingMethod(Cart $cart, string $optionId, int $amount, ?string $serviceName = null): void
     {
         $this->guardCompleted($cart);
 
         $this->changeTotal(
             $cart,
-            function () use ($cart, $optionId, $amount): void {
+            function () use ($cart, $optionId, $amount, $serviceName): void {
                 $this->invalidateTotals($cart);
 
                 $cart->update([
                     'shipping_option_id' => $optionId,
                     'shipping_amount' => $amount,
+                    'shipping_service_name' => $serviceName ?? ($cart->shipping_option_id === $optionId ? $cart->shipping_service_name : null),
                 ]);
             },
             fn (): bool => $cart->shipping_option_id !== $optionId || (int) $cart->shipping_amount !== $amount,
@@ -246,6 +247,7 @@ final readonly class CartManager
                 $cart->update([
                     'shipping_option_id' => null,
                     'shipping_amount' => null,
+                    'shipping_service_name' => null,
                 ]);
             },
             fn (): bool => $cart->shipping_option_id !== null,
@@ -447,6 +449,7 @@ final readonly class CartManager
                     'channel_id' => $channelId,
                     'shipping_option_id' => null,
                     'shipping_amount' => null,
+                    'shipping_service_name' => null,
                     'payment_method_id' => null,
                 ]);
 
@@ -760,6 +763,7 @@ final readonly class CartManager
                 'currency_code' => $currencyCode,
                 'shipping_option_id' => null,
                 'shipping_amount' => null,
+                'shipping_service_name' => null,
             ]);
         });
     }
@@ -838,7 +842,7 @@ final readonly class CartManager
             }
 
             if ($source->lines->isNotEmpty()) {
-                $target->update(['shipping_option_id' => null, 'shipping_amount' => null]);
+                $target->update(['shipping_option_id' => null, 'shipping_amount' => null, 'shipping_service_name' => null]);
             }
 
             $source->delete();
@@ -1219,7 +1223,7 @@ final readonly class CartManager
 
     private function syncCheckoutState(Cart $cart): void
     {
-        $columns = ['payment_session', 'payment_reference', 'completed_at', 'payment_method_id', 'shipping_option_id', 'shipping_amount', 'zone_id', 'channel_id', 'currency_code', 'customer_id'];
+        $columns = ['payment_session', 'payment_reference', 'completed_at', 'payment_method_id', 'shipping_option_id', 'shipping_amount', 'shipping_service_name', 'zone_id', 'channel_id', 'currency_code', 'customer_id'];
 
         $current = $cart->newQuery()->whereKey($cart->getKey())->first([$cart->getKeyName(), ...$columns]);
 
