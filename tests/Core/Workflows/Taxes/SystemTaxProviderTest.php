@@ -79,6 +79,92 @@ describe('SystemTaxProvider', function (): void {
             ->and($taxLines[0]->amount)->toBe(850);
     });
 
+    it('splits an inclusive price between a combinable province rate and the country rate', function (): void {
+        $canada = Country::query()->where('cca2', 'CA')->first();
+        $us = Country::query()->where('cca2', 'US')->first();
+
+        $usZone = TaxZone::factory()->create(['country_id' => $us->id, 'is_tax_inclusive' => true]);
+        TaxRate::factory()->create(['name' => 'US', 'rate' => 6.0, 'tax_zone_id' => $usZone->id]);
+
+        $canadaZone = TaxZone::factory()->create(['country_id' => $canada->id, 'is_tax_inclusive' => true]);
+        $britishColumbia = TaxZone::factory()->create([
+            'country_id' => $canada->id,
+            'province_code' => 'CA-BC',
+            'is_tax_inclusive' => true,
+        ]);
+
+        TaxRate::factory()->create(['name' => 'GST', 'rate' => 5.0, 'tax_zone_id' => $canadaZone->id]);
+        TaxRate::factory()->combinable()->create(['name' => 'PST', 'rate' => 7.0, 'tax_zone_id' => $britishColumbia->id]);
+
+        $taxLines = (new SystemTaxProvider)->getTaxLines(
+            new TaxableItemStub(amount: 11200),
+            new TaxCalculationContext(countryCode: 'CA', provinceCode: 'CA-BC', resolvedZone: $britishColumbia),
+        );
+
+        expect(collect($taxLines)->map(fn ($line): array => [$line->name, $line->amount])->all())
+            ->toBe([['PST', 700], ['GST', 500]]);
+    });
+
+    it('keeps the province rate alone when it is not combinable', function (): void {
+        $canada = Country::query()->where('cca2', 'CA')->first();
+
+        $canadaZone = TaxZone::factory()->create(['country_id' => $canada->id, 'is_tax_inclusive' => false]);
+        $ontario = TaxZone::factory()->create([
+            'country_id' => $canada->id,
+            'province_code' => 'CA-ON',
+            'is_tax_inclusive' => false,
+        ]);
+
+        TaxRate::factory()->create(['name' => 'GST', 'rate' => 5.0, 'tax_zone_id' => $canadaZone->id]);
+        TaxRate::factory()->create(['name' => 'HST', 'rate' => 13.0, 'tax_zone_id' => $ontario->id]);
+
+        $taxLines = (new SystemTaxProvider)->getTaxLines(
+            new TaxableItemStub(amount: 10000),
+            new TaxCalculationContext(countryCode: 'CA', provinceCode: 'CA-ON', resolvedZone: $ontario),
+        );
+
+        expect($taxLines)->toHaveCount(1)
+            ->and($taxLines[0]->name)->toBe('HST')
+            ->and($taxLines[0]->amount)->toBe(1300);
+    });
+
+    it('keeps the combinable province rate alone when the country zone has no rate', function (): void {
+        $us = Country::query()->where('cca2', 'US')->first();
+
+        TaxZone::factory()->create(['country_id' => $us->id, 'is_tax_inclusive' => false]);
+        $california = TaxZone::factory()->create([
+            'country_id' => $us->id,
+            'province_code' => 'US-CA',
+            'is_tax_inclusive' => false,
+        ]);
+
+        TaxRate::factory()->combinable()->create(['name' => 'CA Sales Tax', 'rate' => 7.25, 'tax_zone_id' => $california->id]);
+
+        $taxLines = (new SystemTaxProvider)->getTaxLines(
+            new TaxableItemStub(amount: 10000),
+            new TaxCalculationContext(countryCode: 'US', provinceCode: 'US-CA', resolvedZone: $california),
+        );
+
+        expect($taxLines)->toHaveCount(1)
+            ->and($taxLines[0]->amount)->toBe(725);
+    });
+
+    it('does not stack a combinable rate of a country zone on itself', function (): void {
+        $canada = Country::query()->where('cca2', 'CA')->first();
+
+        $canadaZone = TaxZone::factory()->create(['country_id' => $canada->id, 'is_tax_inclusive' => false]);
+
+        TaxRate::factory()->combinable()->create(['name' => 'GST', 'rate' => 5.0, 'tax_zone_id' => $canadaZone->id]);
+
+        $taxLines = (new SystemTaxProvider)->getTaxLines(
+            new TaxableItemStub(amount: 10000),
+            new TaxCalculationContext(countryCode: 'CA', resolvedZone: $canadaZone),
+        );
+
+        expect($taxLines)->toHaveCount(1)
+            ->and($taxLines[0]->amount)->toBe(500);
+    });
+
     it('returns empty when resolved zone is null', function (): void {
         $provider = new SystemTaxProvider;
         $context = new TaxCalculationContext(countryCode: 'XX');
@@ -280,6 +366,28 @@ describe('TaxCalculator', function (): void {
         expect($taxLines)->toHaveCount(1)
             ->and($taxLines[0]->name)->toBe('MwSt 19%')
             ->and($taxLines[0]->amount)->toBe(798);
+    });
+
+    it('adds the country rate to a combinable province rate', function (): void {
+        $canada = Country::query()->where('cca2', 'CA')->first();
+
+        $canadaZone = TaxZone::factory()->create(['country_id' => $canada->id, 'is_tax_inclusive' => false]);
+        $britishColumbia = TaxZone::factory()->create([
+            'country_id' => $canada->id,
+            'province_code' => 'CA-BC',
+            'is_tax_inclusive' => false,
+        ]);
+
+        TaxRate::factory()->create(['name' => 'GST', 'rate' => 5.0, 'tax_zone_id' => $canadaZone->id]);
+        TaxRate::factory()->combinable()->create(['name' => 'PST', 'rate' => 7.0, 'tax_zone_id' => $britishColumbia->id]);
+
+        $taxLines = resolve(TaxCalculator::class)->calculate(
+            new TaxableItemStub(amount: 10000),
+            new TaxCalculationContext(countryCode: 'CA', provinceCode: 'CA-BC'),
+        );
+
+        expect(collect($taxLines)->map(fn ($line): array => [$line->name, $line->amount])->all())
+            ->toBe([['PST', 700], ['GST', 500]]);
     });
 
     it('resolves province zone over country zone', function (): void {

@@ -38,21 +38,30 @@ final class SystemTaxProvider implements TaxCalculationProvider
             return [];
         }
 
-        $amount = $this->calculateTaxAmount(
-            $item->getTaxableTotal(),
-            $taxRate->rate,
-            $taxZone->is_tax_inclusive,
-        );
+        $taxRates = [$taxRate];
+        $countryZone = $taxRate->is_combinable && $taxZone->province_code !== null
+            ? resolve(TaxCalculator::class)->resolveZone(new TaxCalculationContext($context->countryCode))
+            : null;
+        $countryRate = $countryZone ? $this->resolveApplicableTaxRate($countryZone, $item) : null;
 
-        return [
-            new TaxLine(
-                taxRateId: $taxRate->id,
-                name: $taxRate->name,
-                code: $taxRate->code,
-                rate: $taxRate->rate,
-                amount: $amount,
+        if ($countryRate) {
+            $taxRates[] = $countryRate;
+        }
+
+        $combinedRate = array_sum(array_map(fn (TaxRate $rate): float => $rate->rate, $taxRates));
+
+        return array_map(fn (TaxRate $rate): TaxLine => new TaxLine(
+            taxRateId: $rate->id,
+            name: $rate->name,
+            code: $rate->code,
+            rate: $rate->rate,
+            amount: $this->calculateTaxAmount(
+                $item->getTaxableTotal(),
+                $rate->rate,
+                $combinedRate,
+                $taxZone->is_tax_inclusive,
             ),
-        ];
+        ), $taxRates);
     }
 
     private function resolveApplicableTaxRate(TaxZone $taxZone, TaxableItem $item): ?TaxRate
@@ -85,10 +94,10 @@ final class SystemTaxProvider implements TaxCalculationProvider
         };
     }
 
-    private function calculateTaxAmount(int $totalPrice, float $rate, bool $isInclusive): int
+    private function calculateTaxAmount(int $totalPrice, float $rate, float $combinedRate, bool $isInclusive): int
     {
         if ($isInclusive) {
-            return (int) round($totalPrice - ($totalPrice / (1 + $rate / 100)));
+            return (int) round($totalPrice * $rate / (100 + $combinedRate));
         }
 
         return (int) round($totalPrice * $rate / 100);
