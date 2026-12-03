@@ -21,6 +21,7 @@ return [
 
     'shipping' => [
         'method_required' => 'Choisissez un mode de livraison avant de valider la commande.',
+        'address_required' => 'Ajoutez une adresse de livraison avant de valider la commande.',
         'option_not_available' => 'Cette option de livraison n\'est pas disponible pour le panier.',
         'option_gone' => 'L\'option de livraison sélectionnée n\'est plus disponible.',
         'price_changed' => 'Le prix de la livraison a changé depuis sa sélection. Choisissez à nouveau le mode de livraison pour confirmer le nouveau prix.',

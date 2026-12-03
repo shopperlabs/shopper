@@ -21,6 +21,7 @@ return [
 
     'shipping' => [
         'method_required' => 'Välj ett fraktsätt för varukorgen innan köpet slutförs.',
+        'address_required' => 'Ange en leveransadress för varukorgen innan köpet slutförs.',
         'option_not_available' => 'Detta fraktalternativ är inte tillgängligt för varukorgen.',
         'option_gone' => 'Det valda fraktalternativet är inte längre tillgängligt.',
         'price_changed' => 'Fraktpriset har ändrats sedan det valdes. Välj fraktsätt igen för att bekräfta det nya priset.',
