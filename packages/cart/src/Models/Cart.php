@@ -38,6 +38,7 @@ use Shopper\Core\Traits\HasModelContract;
  * @property-read ?int $order_id
  * @property-read ?string $shipping_option_id
  * @property-read ?int $shipping_amount
+ * @property-read ?string $shipping_service_name
  * @property-read ?array<string, mixed> $payment_session
  * @property-read ?string $payment_reference
  * @property-read CarbonInterface $created_at

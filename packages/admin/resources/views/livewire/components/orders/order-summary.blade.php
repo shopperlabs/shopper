@@ -63,7 +63,7 @@
                     </span>
                 </div>
 
-                @if ($shippingOption)
+                @if ($shippingServiceName)
                     <div class="flex items-start justify-between text-sm">
                         <span class="text-sh-fg-muted">
                             {{ __('shopper::pages/orders.shipping_type') }}
@@ -73,13 +73,15 @@
                                 <img
                                     class="h-6 w-auto rounded object-contain"
                                     src="{{ $carrierLogoUrl }}"
-                                    alt="{{ $shippingOption->carrier?->name }}"
+                                    alt="{{ $carrier?->name }}"
                                 />
                             @endif
 
                             <span class="text-sh-fg">
-                                {{ $shippingOption->carrier?->name }} &mdash;
-                                <span class="text-sh-fg-muted">{{ $shippingOption->name }}</span>
+                                @if ($carrier)
+                                    {{ $carrier->name }} &mdash;
+                                @endif
+                                <span class="text-sh-fg-muted">{{ $shippingServiceName }}</span>
                             </span>
                         </div>
                     </div>

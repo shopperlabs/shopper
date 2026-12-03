@@ -26,10 +26,10 @@ class OrderSummary extends Component
     #[On('order.updated')]
     public function render(): View
     {
-        $this->order->loadMissing(['shippingOption.carrier', 'paymentMethod', 'items', 'taxLines', 'zone.countries']);
+        $this->order->loadMissing(['shippingOption', 'shippingCarrier', 'paymentMethod', 'items', 'taxLines', 'zone.countries']);
 
         $shippingOption = $this->order->shippingOption;
-        $carrier = $shippingOption?->carrier;
+        $carrier = $this->order->shippingCarrier ?? $shippingOption?->carrier;
         $paymentMethod = $this->order->paymentMethod;
         $subtotal = $this->order->total();
         $shippingPrice = $this->order->shipping_amount ?? $shippingOption?->price ?? 0; // @phpstan-ignore nullsafe.neverNull
@@ -45,7 +45,8 @@ class OrderSummary extends Component
         return view('shopper::livewire.components.orders.order-summary', [
             'subtotal' => $subtotal,
             'shippingPrice' => $shippingPrice,
-            'shippingOption' => $shippingOption,
+            'carrier' => $carrier,
+            'shippingServiceName' => $this->order->shipping_service_name ?? $shippingOption->name ?? $this->order->shipping_service_code,
             'taxAmount' => $taxAmount,
             'shippingTax' => $this->order->taxLines->isEmpty() ? null : (int) $this->order->taxLines->sum('amount'),
             'isTaxInclusive' => $isTaxInclusive,

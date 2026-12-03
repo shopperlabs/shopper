@@ -42,7 +42,7 @@ final readonly class SetCartShippingMethodAction
                 ]);
             }
 
-            $this->cartManager->setShippingMethod($cart, $option->id(), $option->rate->amount);
+            $this->cartManager->setShippingMethod($cart, $option->id(), $option->rate->amount, $option->rate->serviceName);
         });
     }
 }

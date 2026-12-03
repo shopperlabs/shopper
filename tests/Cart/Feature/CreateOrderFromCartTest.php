@@ -32,6 +32,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductVariant;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
+use Shopper\Core\Models\Zone;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Cart\TestCase::class);
@@ -840,7 +841,7 @@ describe(CreateOrderFromCartAction::class, function (): void {
 it('copies the checkout selections from the cart onto the order', function (): void {
     $method = PaymentMethod::factory()->create();
     $carrier = Carrier::factory()->create(['slug' => 'main-carrier', 'is_enabled' => true]);
-    $option = CarrierOption::factory()->create(['carrier_id' => $carrier->id, 'price' => 950]);
+    $option = CarrierOption::factory()->create(['carrier_id' => $carrier->id, 'name' => 'Standard', 'price' => 950]);
 
     $this->cartManager->add($this->cart, $this->product);
     $this->cart->update([
@@ -854,19 +855,48 @@ it('copies the checkout selections from the cart onto the order', function (): v
     expect($order->payment_method_id)->toBe($method->id)
         ->and($order->shipping_amount)->toBe(950)
         ->and($order->shipping_option_id)->toBe($option->id)
+        ->and($order->shipping_carrier_id)->toBe($carrier->id)
+        ->and($order->shipping_service_code)->toBe($option->public_id)
+        ->and($order->shipping_service_name)->toBe('Standard')
         ->and($order->price_amount)->toBe(25 + 950);
 });
 
-it('leaves `shipping_option_id` empty for live-carrier rates and still freezes the amount', function (): void {
+it('keeps the carrier and service of a live-carrier rate on the order', function (): void {
+    $carrier = Carrier::factory()->create(['slug' => 'ups-account', 'driver' => 'ups', 'is_enabled' => true]);
+
     $this->cartManager->add($this->cart, $this->product);
-    $this->cart->update([
-        'shipping_option_id' => 'ups:express-03',
-        'shipping_amount' => 1295,
-    ]);
+    $this->cart->update(['zone_id' => Zone::factory()->create()->id]);
+    $this->cartManager->setShippingMethod($this->cart, 'ups-account:03', 1200, 'UPS Ground');
+    $this->cartManager->setShippingMethod($this->cart, 'ups-account:03', 1295);
 
     $order = $this->action->execute($this->cart->refresh());
 
     expect($order->shipping_option_id)->toBeNull()
+        ->and($order->shipping_carrier_id)->toBe($carrier->id)
+        ->and($order->shipping_service_code)->toBe('03')
+        ->and($order->shipping_service_name)->toBe('UPS Ground')
         ->and($order->shipping_amount)->toBe(1295)
         ->and($order->price_amount)->toBe(25 + 1295);
+});
+
+it('keeps the carrier of a live-carrier rate quoted for a carrier without slug', function (): void {
+    $zone = Zone::factory()->create();
+    $carrier = Carrier::factory()->create(['name' => 'Atlas', 'driver' => 'ups', 'is_enabled' => true]);
+    $zone->carriers()->attach($carrier);
+
+    $this->cartManager->add($this->cart, $this->product);
+    $this->cart->update(['zone_id' => $zone->id]);
+    $this->cartManager->setShippingMethod($this->cart, 'Atlas:03', 1295, 'UPS Ground');
+
+    expect($this->action->execute($this->cart->refresh())->shipping_carrier_id)->toBe($carrier->id);
+});
+
+it('drops the service name of a live-carrier rate once another option is picked', function (): void {
+    $option = CarrierOption::factory()->create(['name' => 'Standard', 'price' => 950]);
+
+    $this->cartManager->add($this->cart, $this->product);
+    $this->cartManager->setShippingMethod($this->cart, 'ups-account:03', 1295, 'UPS Ground');
+    $this->cartManager->setShippingMethod($this->cart, "main-carrier:{$option->public_id}", 950);
+
+    expect($this->action->execute($this->cart->refresh())->shipping_service_name)->toBe('Standard');
 });

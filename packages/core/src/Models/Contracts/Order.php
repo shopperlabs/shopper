@@ -74,5 +74,7 @@ interface Order
 
     public function shippingOption(): BelongsTo;
 
+    public function shippingCarrier(): BelongsTo;
+
     public function taxLines(): MorphMany;
 }

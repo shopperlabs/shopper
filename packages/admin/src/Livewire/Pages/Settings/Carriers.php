@@ -25,6 +25,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
@@ -78,7 +80,11 @@ class Carriers extends Component implements HasActions, HasSchemas, HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(Carrier::query()->withExists(['options', 'shipments'])->latest())
+            ->query(
+                Carrier::query()
+                    ->withExists(['options', 'shipments', 'orders' => fn (Builder $query): Builder => $query->withoutGlobalScope(SoftDeletingScope::class)])
+                    ->latest()
+            )
             ->columns([
                 ImageColumn::make('logo')
                     ->label(__('shopper::forms.label.logo'))
@@ -118,7 +124,7 @@ class Carriers extends Component implements HasActions, HasSchemas, HasTable
                     ->label(__('shopper::forms.actions.delete'))
                     ->icon(Untitledui::Trash03)
                     ->authorize('system.settings')
-                    ->disabled(fn (Carrier $record): bool => $record->options_exists || $record->shipments_exists)
+                    ->disabled(fn (Carrier $record): bool => $record->options_exists || $record->shipments_exists || $record->orders_exists)
                     ->iconButton(),
             ])
             ->emptyStateIcon(Untitledui::Truck)
@@ -142,7 +148,7 @@ class Carriers extends Component implements HasActions, HasSchemas, HasTable
                 ->placeholder('UPS, FedEx, DHL...')
                 ->required()
                 ->live(onBlur: true)
-                ->afterStateUpdated(fn (Set $set, ?string $state): mixed => $set('slug', $state)),
+                ->afterStateUpdated(fn (Set $set, ?string $state, ?Carrier $record): mixed => $record?->slug ? null : $set('slug', $state)),
             Hidden::make('slug'),
             Select::make('driver')
                 ->label(__('shopper::forms.label.driver'))

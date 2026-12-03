@@ -196,6 +196,120 @@ it('quotes live carrier rates once the cart has a shipping address', function ()
     expect($driver->calls)->toBe(1);
 });
 
+it('keys a live rate by the carrier slug and keeps its carrier and service on the order', function (): void {
+    $inventory = Inventory::factory()->create(['is_default' => true, 'country_id' => $this->country->id]);
+    $this->product->mutateStock($inventory->id, 10);
+    $carrier = registerFakeCarrier($this->zone, new FakeShippingDriver([
+        new ShippingRate(
+            serviceCode: 'express',
+            serviceName: 'Fake Express',
+            amount: 1295,
+            currency: 'USD',
+            carrierCode: 'fake',
+        ),
+    ]));
+    addShippingAddress($this->cart, $this->country);
+    $payment = new FakePaymentDriver;
+    $payment->retrievedStatus = 'captured';
+    Payment::extend('fake', fn (): FakePaymentDriver => $payment);
+    $method = PaymentMethod::factory()->create(['is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $this->cart->update(['email' => 'john@example.com', 'payment_method_id' => $method->id]);
+
+    $this->getJson("/store/carts/{$this->cart->public_id}/shipping-options")
+        ->assertOk()
+        ->assertJsonPath('data.1.id', 'fake-carrier:express')
+        ->assertJsonPath('data.1.attributes.carrier_name', 'Fake Carrier');
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/shipping-method", ['option_id' => 'fake-carrier:express'])
+        ->assertOk();
+
+    resolve(CartManager::class)->setPaymentSession($this->cart->refresh(), [
+        'driver' => 'fake',
+        'reference' => 'fake_intent_1',
+        'amount' => 3795,
+        'currency' => 'USD',
+    ]);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.shipping_amount', 1295);
+
+    $order = Order::query()->sole();
+
+    expect($order->shipping_carrier_id)->toBe($carrier->id)
+        ->and($order->shipping_service_code)->toBe('express')
+        ->and($order->shipping_service_name)->toBe('Fake Express');
+});
+
+it('records the service name of a live rate picked before the cart kept it, at the price paid', function (): void {
+    $inventory = Inventory::factory()->create(['is_default' => true, 'country_id' => $this->country->id]);
+    $this->product->mutateStock($inventory->id, 10);
+    registerFakeCarrier($this->zone, new FakeShippingDriver([
+        new ShippingRate(
+            serviceCode: 'express',
+            serviceName: 'Fake Express',
+            amount: 1350,
+            currency: 'USD',
+            carrierCode: 'fake',
+        ),
+    ]));
+    addShippingAddress($this->cart, $this->country);
+    $payment = new FakePaymentDriver;
+    $payment->retrievedStatus = 'captured';
+    Payment::extend('fake', fn (): FakePaymentDriver => $payment);
+    $method = PaymentMethod::factory()->create(['is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $this->cart->update([
+        'email' => 'john@example.com',
+        'shipping_option_id' => 'fake-carrier:express',
+        'shipping_amount' => 1295,
+        'payment_method_id' => $method->id,
+    ]);
+    resolve(CartManager::class)->setPaymentSession($this->cart, [
+        'driver' => 'fake',
+        'reference' => 'fake_intent_1',
+        'amount' => 3795,
+        'currency' => 'USD',
+    ]);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.shipping_amount', 1295)
+        ->assertJsonPath('data.attributes.price_amount', 3795);
+
+    expect(Order::query()->sole()->shipping_service_name)->toBe('Fake Express')
+        ->and($payment->cancellations)->toBe(0);
+});
+
+it('gives each carrier on the same driver its own live option id', function (): void {
+    Inventory::factory()->create(['is_default' => true, 'country_id' => $this->country->id]);
+    registerFakeCarrier($this->zone, new FakeShippingDriver([
+        new ShippingRate(
+            serviceCode: 'express',
+            serviceName: 'Fake Express',
+            amount: 1295,
+            currency: 'USD',
+            carrierCode: 'fake',
+        ),
+    ]));
+    $this->zone->carriers()->attach(Carrier::factory()->create([
+        'name' => 'Fake Second Account',
+        'slug' => 'fake-second-account',
+        'driver' => 'fake',
+        'is_enabled' => true,
+    ]));
+    addShippingAddress($this->cart, $this->country);
+
+    $carrierNames = collect($this->getJson("/store/carts/{$this->cart->public_id}/shipping-options")
+        ->assertOk()
+        ->json('data'))
+        ->pluck('attributes.carrier_name', 'id');
+
+    expect($carrierNames->get('fake-carrier:express'))->toBe('Fake Carrier')
+        ->and($carrierNames->get('fake-second-account:express'))->toBe('Fake Second Account');
+});
+
 it('never calls carrier APIs while the cart has no shipping address', function (): void {
     Inventory::factory()->create(['is_default' => true, 'country_id' => $this->country->id]);
 
