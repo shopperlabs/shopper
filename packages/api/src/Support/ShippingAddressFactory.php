@@ -40,7 +40,7 @@ final class ShippingAddressFactory
 
     public function fromInventory(Inventory $inventory): ?Address
     {
-        $country = $inventory->country->cca2;
+        $country = $inventory->country?->cca2;
 
         if (! $country || ! $inventory->street_address) {
             return null;
@@ -71,6 +71,7 @@ final class ShippingAddressFactory
             ->with('country')
             ->orderByDesc('is_default')
             ->orderBy('priority')
+            ->orderBy('id')
             ->first();
 
         return $inventory ? $this->fromInventory($inventory) : null;

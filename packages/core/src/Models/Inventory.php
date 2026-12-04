@@ -19,7 +19,7 @@ use Shopper\Core\Traits\HasModelContract;
 /**
  * @property-read int $id
  * @property-read ?string $public_id
- * @property-read int $country_id
+ * @property-read ?int $country_id
  * @property-read string $name
  * @property-read string $code
  * @property-read string $email
@@ -36,7 +36,7 @@ use Shopper\Core\Traits\HasModelContract;
  * @property-read float $longitude
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
- * @property-read Country $country
+ * @property-read ?Country $country
  * @property-read \Illuminate\Database\Eloquent\Collection<int, InventoryHistory> $histories
  */
 class Inventory extends Model implements InventoryContract
