@@ -135,7 +135,7 @@ Run the Shopper upgrade command to rename permissions in the database:
 php artisan shopper:upgrade:permissions
 ```
 
-This command updates all permission names in the Spatie permissions table from underscore to dot notation.
+This command updates all permission names in the Spatie permissions table from underscore to dot notation. It also creates the `campaigns.*` permissions, which have no 2.x equivalent, and gives each one to the roles that hold the matching `discounts.*` permission.
 
 ### Step 5: Search and replace
 

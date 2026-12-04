@@ -12,11 +12,11 @@ function permissionsTable(): string
     return config('permission.table_names.permissions', 'permissions');
 }
 
-function seedLegacyPermission(string $name, string $group): void
+function seedLegacyPermission(string $name, string $group, string $guard = 'web'): void
 {
     DB::table(permissionsTable())->insert([
         'name' => $name,
-        'guard_name' => 'web',
+        'guard_name' => $guard,
         'group_name' => $group,
         'can_be_removed' => false,
         'created_at' => now(),
@@ -62,23 +62,93 @@ describe('shopper:upgrade:permissions', function (): void {
         expect($staff->fresh()->can('orders.read'))->toBeTrue();
     });
 
+    it('adds the campaign permissions to the roles that manage discounts', function (): void {
+        seedLegacyPermission('browse_discounts', 'discounts');
+        seedLegacyPermission('add_discounts', 'discounts');
+        seedLegacyPermission('read_orders', 'orders');
+
+        $marketing = config('permission.models.role')::query()->create(['name' => 'marketing', 'guard_name' => 'web']);
+        $marketing->givePermissionTo('browse_discounts', 'add_discounts');
+
+        $support = config('permission.models.role')::query()->create(['name' => 'support', 'guard_name' => 'web']);
+        $support->givePermissionTo('read_orders');
+
+        $marketer = User::factory()->create();
+        $marketer->assignRole($marketing);
+
+        $agent = User::factory()->create();
+        $agent->assignRole($support);
+
+        $this->artisan('shopper:upgrade:permissions', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(permissionsTable())->where('name', 'like', 'campaigns.%')->where('group_name', 'sales')->count())->toBe(5)
+            ->and($marketer->fresh()->hasPermissionTo('campaigns.browse'))->toBeTrue()
+            ->and($marketer->fresh()->hasPermissionTo('campaigns.create'))->toBeTrue()
+            ->and($marketer->fresh()->hasPermissionTo('campaigns.delete'))->toBeFalse()
+            ->and($agent->fresh()->hasPermissionTo('campaigns.browse'))->toBeFalse();
+    });
+
+    it('adds the campaign permissions under the discount guard of a store already migrated', function (): void {
+        seedLegacyPermission('discounts.browse', 'sales', 'admin');
+
+        $marketing = config('permission.models.role')::query()->create(['name' => 'marketing', 'guard_name' => 'admin']);
+        $marketing->givePermissionTo('discounts.browse');
+
+        DB::table(shopper_table('settings'))->insert([
+            'key' => 'permissions_dot_notation_applied',
+            'value' => json_encode(now()->toIso8601String()),
+        ]);
+
+        $this->artisan('shopper:upgrade:permissions', ['--force' => true])
+            ->assertSuccessful();
+
+        expect($marketing->fresh()->hasPermissionTo('campaigns.browse'))->toBeTrue()
+            ->and(DB::table(permissionsTable())->where('name', 'campaigns.edit')->value('guard_name'))->toBe('web');
+    });
+
+    it('adds the campaign permissions without `--force` once the renames are done', function (): void {
+        seedLegacyPermission('discounts.browse', 'sales');
+        seedLegacyPermission('browse_brands', 'brands');
+
+        DB::table(shopper_table('settings'))->insert([
+            'key' => 'permissions_dot_notation_applied',
+            'value' => json_encode(now()->toIso8601String()),
+        ]);
+
+        $this->artisan('shopper:upgrade:permissions')
+            ->expectsConfirmation('Migrate these permissions to 3.x?', 'yes')
+            ->assertSuccessful();
+
+        expect(DB::table(permissionsTable())->where('name', 'like', 'campaigns.%')->count())->toBe(5)
+            ->and(DB::table(permissionsTable())->where('name', 'browse_brands')->exists())->toBeTrue();
+    });
+
     it('does not modify data with `--dry-run`', function (): void {
         seedLegacyPermission('browse_orders', 'orders');
 
         $this->artisan('shopper:upgrade:permissions', ['--dry-run' => true])
+            ->expectsOutputToContain('campaigns.browse')
             ->assertSuccessful();
 
         expect(DB::table(permissionsTable())->where('name', 'browse_orders')->exists())->toBeTrue()
-            ->and(DB::table(permissionsTable())->where('name', 'orders.browse')->exists())->toBeFalse();
+            ->and(DB::table(permissionsTable())->where('name', 'orders.browse')->exists())->toBeFalse()
+            ->and(DB::table(permissionsTable())->where('name', 'campaigns.browse')->exists())->toBeFalse();
     });
 
     it('skips when no underscore permissions exist', function (): void {
         seedLegacyPermission('orders.browse', 'sales');
 
+        foreach (['browse', 'read', 'edit', 'create', 'delete'] as $action) {
+            seedLegacyPermission("campaigns.{$action}", 'sales');
+        }
+
         $this->artisan('shopper:upgrade:permissions', ['--force' => true])
+            ->expectsOutputToContain('Nothing to migrate')
             ->assertSuccessful();
 
-        expect(DB::table(permissionsTable())->where('name', 'orders.browse')->value('group_name'))->toBe('sales');
+        expect(DB::table(permissionsTable())->where('name', 'orders.browse')->value('group_name'))->toBe('sales')
+            ->and(DB::table(shopper_table('settings'))->where('key', 'permissions_dot_notation_applied')->exists())->toBeFalse();
     });
 
     it('does not run twice without `--force`', function (): void {
@@ -109,7 +179,7 @@ describe('shopper:upgrade:permissions', function (): void {
         seedLegacyPermission('browse_brands', 'brands');
 
         $this->artisan('shopper:upgrade:permissions')
-            ->expectsConfirmation('Rename these permissions to dot notation?', 'no')
+            ->expectsConfirmation('Migrate these permissions to 3.x?', 'no')
             ->assertSuccessful();
 
         expect(DB::table(permissionsTable())->where('name', 'browse_brands')->exists())->toBeTrue()
