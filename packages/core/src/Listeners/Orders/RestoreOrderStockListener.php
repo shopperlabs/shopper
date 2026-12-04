@@ -6,46 +6,65 @@ namespace Shopper\Core\Listeners\Orders;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
+use Shopper\Core\Enum\FulfillmentStatus;
 use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Events\Orders\OrderShipmentEventRecorded;
 use Shopper\Core\Models\Contracts\Stockable;
+use Shopper\Core\Models\InventoryHistory;
 
 final class RestoreOrderStockListener implements ShouldQueue
 {
-    /**
-     * Each reservation row is stamped `released_at` in the same transaction
-     * as its compensation, under a row lock: a queue retry after a partial
-     * run only compensates the rows the previous attempt never stamped, so
-     * the restock can never be applied twice.
-     */
-    public function handle(OrderCancelled $event): void
+    public function handle(OrderCancelled|OrderShipmentEventRecorded $event): void
     {
-        $order = $event->order->load('items.product');
+        DB::transaction(function () use ($event): void {
+            $order = $event->order->newQueryWithoutScopes()->lockForUpdate()->findOrFail($event->order->getKey());
 
-        foreach ($order->items as $item) {
-            if (! $item->product instanceof Stockable) {
-                continue;
-            }
+            foreach ($order->items()->with('product')->orderBy('product_type')->orderBy('product_id')->get() as $item) {
+                if (! $item->product instanceof Stockable) {
+                    continue;
+                }
 
-            DB::transaction(function () use ($order, $item): void {
-                $reservations = $item->product->inventoryHistories()
+                [$released, $held] = $item->product->inventoryHistories()
                     ->where('reference_type', $order->getMorphClass())
                     ->where('reference_id', $order->getKey())
                     ->where('quantity', '<', 0)
-                    ->whereNull('released_at')
-                    ->lockForUpdate()
-                    ->get();
+                    ->get()
+                    ->partition(fn (InventoryHistory $reservation): bool => $reservation->released_at !== null);
 
-                foreach ($reservations as $reservation) {
-                    $item->product->mutateStock(
+                if (! in_array($item->fulfillment_status, [FulfillmentStatus::Shipped, FulfillmentStatus::Delivered], true)) {
+                    foreach ($held as $reservation) {
+                        $item->product->mutateStock(
+                            inventoryId: $reservation->inventory_id,
+                            quantity: abs($reservation->quantity),
+                            event: __('shopper-core::status.stock.cancelled'),
+                            reference: $order,
+                        );
+
+                        $reservation->updateQuietly(['released_at' => now()]);
+                    }
+
+                    continue;
+                }
+
+                if ($held->isNotEmpty()) {
+                    continue;
+                }
+
+                foreach ($released as $reservation) {
+                    $item->product->decreaseStock(
                         inventoryId: $reservation->inventory_id,
                         quantity: abs($reservation->quantity),
-                        event: __('shopper-core::status.stock.cancelled'),
+                        event: __('shopper-core::status.stock.reserved'),
                         reference: $order,
                     );
-
-                    $reservation->updateQuietly(['released_at' => now()]);
                 }
-            });
-        }
+            }
+        });
+    }
+
+    public function shouldQueue(OrderCancelled|OrderShipmentEventRecorded $event): bool
+    {
+        return $event instanceof OrderCancelled
+            || ($event->statusChanged && $event->order->cancelled_at !== null);
     }
 }

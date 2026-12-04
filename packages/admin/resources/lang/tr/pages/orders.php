@@ -52,7 +52,7 @@ return [
         'capture_heading' => ':number siparişi için ödemeyi tahsil et',
         'capture_notice' => 'Bu, müşteriye yetkilendirilen tutar için ücret yansıtılacaktır. Bu işlem geri alınamaz.',
         'cancel_heading' => ':number numaralı siparişi iptal et',
-        'cancel_notice' => 'Sipariş iptal edilecek ve ürünleri stoğa geri eklenecek. Geri ödeme yapılmaz, gerekirse müşteriye ayrıca geri ödeme yapın. Bu işlem geri alınamaz.',
+        'cancel_notice' => 'Sipariş iptal edilecek ve henüz kargoya verilmemiş ürünleri stoğa geri eklenecek. Geri ödeme yapılmaz, gerekirse müşteriye ayrıca geri ödeme yapın. Bu işlem geri alınamaz.',
         'processing_heading' => ':number numaralı siparişi işleme al',
         'processing_notice' => 'Sipariş, gönderime hazırlanmak üzere işleme alınacak.',
         'paid_heading' => ':number numaralı siparişi ödendi olarak işaretle',
