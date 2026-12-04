@@ -37,6 +37,7 @@ final readonly class Manifest
      * @param  list<string>  $postInstall
      * @param  list<string>  $screenshots
      * @param  list<string>  $stack
+     * @param  list<string>  $autoloadFiles
      */
     public function __construct(
         public string $name,
@@ -55,6 +56,7 @@ final readonly class Manifest
         public string $docs = '',
         public array $screenshots = [],
         public array $stack = [],
+        public array $autoloadFiles = [],
     ) {}
 
     public static function fromYaml(string $yamlContent): self
@@ -80,7 +82,7 @@ final readonly class Manifest
             shopperConstraint: (string) ($data['shopper'] ?? '*'),
             phpConstraint: (string) ($data['php'] ?? '*'),
             laravelConstraint: (string) ($data['laravel'] ?? '*'),
-            exportPaths: array_values(array_map(strval(...), (array) $data['export_paths'])),
+            exportPaths: array_values(array_map(fn (mixed $path): string => mb_trim((string) $path, '/'), (array) $data['export_paths'])),
             dependencies: self::parseDependencies($data['dependencies'] ?? []),
             devDependencies: self::parseDependencies($data['dev_dependencies'] ?? []),
             postInstall: array_values(array_map(strval(...), (array) ($data['post_install'] ?? []))),
@@ -88,6 +90,7 @@ final readonly class Manifest
             docs: (string) ($data['docs'] ?? ''),
             screenshots: array_values(array_filter((array) ($data['screenshots'] ?? []), is_string(...))),
             stack: array_values(array_filter((array) ($data['stack'] ?? []), is_string(...))),
+            autoloadFiles: array_values(array_map(strval(...), (array) ($data['autoload_files'] ?? []))),
         );
     }
 
@@ -113,6 +116,14 @@ final readonly class Manifest
     public function withDependencies(array $dependencies, array $devDependencies): self
     {
         return new self(...[...get_object_vars($this), 'dependencies' => $dependencies, 'devDependencies' => $devDependencies]);
+    }
+
+    /**
+     * @param  list<string>  $autoloadFiles
+     */
+    public function withAutoloadFiles(array $autoloadFiles): self
+    {
+        return new self(...[...get_object_vars($this), 'autoloadFiles' => $autoloadFiles]);
     }
 
     /** @return list<string> */
@@ -145,6 +156,7 @@ final readonly class Manifest
         $lists = [
             'screenshots' => $this->screenshots,
             'export_paths' => $this->exportPaths,
+            'autoload_files' => $this->autoloadFiles,
             'dependencies' => $this->dependencies,
             'dev_dependencies' => $this->devDependencies,
             'post_install' => $this->postInstall,
