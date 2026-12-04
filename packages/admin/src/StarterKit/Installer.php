@@ -13,6 +13,7 @@ use RuntimeException;
 use Shopper\StarterKit\Concerns\HasConsoleTask;
 use Shopper\StarterKit\Exceptions\InvalidManifestException;
 use Shopper\StarterKit\Exceptions\ManifestNotFoundException;
+use stdClass;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -65,6 +66,7 @@ final class Installer
             ->loadManifest()
             ->validateRequirements()
             ->copyFiles()
+            ->registerAutoloadFiles()
             ->installDependencies()
             ->runPostInstall()
             ->writeState()
@@ -123,21 +125,18 @@ final class Installer
         }
 
         $composerJsonPath = base_path('composer.json');
-        $composerJson = json_decode($this->files->get($composerJsonPath), true);
+        $composerJson = $this->readComposerJson($composerJsonPath);
 
-        if (! is_array($composerJson)) {
+        if ($composerJson === null) {
             $this->abort('Could not parse composer.json. Please ensure it contains valid JSON.');
         }
 
-        $composerJson['repositories'][] = [
-            'type' => 'vcs',
-            'url' => $this->repositoryUrl,
+        $composerJson->repositories = [
+            ...(array) ($composerJson->repositories ?? []),
+            ['type' => 'vcs', 'url' => $this->repositoryUrl],
         ];
 
-        $this->files->put(
-            $composerJsonPath,
-            json_encode($composerJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT),
-        );
+        $this->writeComposerJson($composerJsonPath, $composerJson);
 
         return $this;
     }
@@ -214,6 +213,46 @@ final class Installer
             } else {
                 $this->copySingleFile($sourcePath, $targetPath, $exportPath);
             }
+        }
+
+        return $this;
+    }
+
+    private function registerAutoloadFiles(): self
+    {
+        if ($this->manifest === null || $this->manifest->autoloadFiles === []) {
+            return $this;
+        }
+
+        $composerJsonPath = mb_rtrim($this->basePath, '/').'/composer.json';
+        $composerJson = $this->readComposerJson($composerJsonPath);
+        $registered = (array) ($composerJson->autoload->files ?? []);
+        $unregistered = array_values(array_diff($this->manifest->autoloadFiles, $registered));
+        $installed = array_values(array_filter(
+            $unregistered,
+            fn (string $file): bool => isset($this->installedFiles[$file]),
+        ));
+        $skipped = $composerJson === null ? $unregistered : array_diff($unregistered, $installed);
+
+        if ($skipped !== []) {
+            warning('  Add ['.implode(', ', $skipped).'] to the autoload files of your composer.json, then run composer dump-autoload.');
+        }
+
+        if ($composerJson === null || $installed === []) {
+            return $this;
+        }
+
+        $composerJson->autoload = (object) ($composerJson->autoload ?? []);
+        $composerJson->autoload->files = [...$registered, ...$installed];
+
+        $this->writeComposerJson($composerJsonPath, $composerJson);
+
+        $process = new Process(['composer', 'dump-autoload', '--no-interaction', '--no-scripts'], $this->basePath);
+        $process->setTimeout(300);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            warning('  Could not regenerate the Composer autoloader: '.$process->getErrorOutput());
         }
 
         return $this;
@@ -344,36 +383,24 @@ final class Installer
         }
 
         $composerJsonPath = base_path('composer.json');
+        $composerJson = $this->readComposerJson($composerJsonPath);
 
-        if (! $this->files->exists($composerJsonPath)) {
+        if (! isset($composerJson->repositories)) {
             return $this;
         }
 
-        $composerJson = json_decode($this->files->get($composerJsonPath), true);
-
-        if (! is_array($composerJson)) {
-            return $this;
-        }
-
-        if (! isset($composerJson['repositories'])) {
-            return $this;
-        }
-
-        $composerJson['repositories'] = array_values(
-            array_filter(
-                $composerJson['repositories'],
-                fn (array $repository): bool => ($repository['url'] ?? '') !== $this->repositoryUrl,
-            ),
+        $repositories = array_filter(
+            (array) $composerJson->repositories,
+            fn (mixed $repository): bool => ($repository->url ?? null) !== $this->repositoryUrl,
         );
 
-        if ($composerJson['repositories'] === []) {
-            unset($composerJson['repositories']);
+        if ($repositories === []) {
+            unset($composerJson->repositories);
+        } else {
+            $composerJson->repositories = is_array($composerJson->repositories) ? array_values($repositories) : (object) $repositories;
         }
 
-        $this->files->put(
-            $composerJsonPath,
-            json_encode($composerJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT),
-        );
+        $this->writeComposerJson($composerJsonPath, $composerJson);
 
         return $this;
     }
@@ -389,12 +416,24 @@ final class Installer
         return $this;
     }
 
+    private function readComposerJson(string $path): ?stdClass
+    {
+        $composerJson = $this->files->exists($path) ? json_decode($this->files->get($path)) : null;
+
+        return $composerJson instanceof stdClass ? $composerJson : null;
+    }
+
+    private function writeComposerJson(string $path, stdClass $composerJson): void
+    {
+        $this->files->put($path, json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+    }
+
     private function copyDirectory(string $sourcePath, string $targetPath, string $exportPath): void
     {
         $sourceFiles = $this->files->allFiles($sourcePath);
 
         foreach ($sourceFiles as $file) {
-            $relativePath = $exportPath.'/'.mb_ltrim($file->getRelativePathname(), '/');
+            $relativePath = $exportPath.'/'.str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
             $fileTargetPath = mb_rtrim($this->basePath, '/').'/'.$relativePath;
 
             $this->copySingleFile($file->getPathname(), $fileTargetPath, $relativePath);
@@ -451,7 +490,10 @@ final class Installer
 
     private function hasPathTraversal(string $path): bool
     {
-        return str_contains($path, '..') || str_starts_with($path, '/');
+        return str_contains($path, '..')
+            || str_contains($path, ':')
+            || str_starts_with($path, '/')
+            || str_starts_with($path, '\\');
     }
 
     private function isOnPackagist(): bool

@@ -52,6 +52,7 @@ final class Exporter
             ->clearExportPath()
             ->copyFiles()
             ->versionDependencies()
+            ->collectAutoloadFiles()
             ->exportManifest()
             ->exportComposerJson();
     }
@@ -193,6 +194,22 @@ final class Exporter
         return $this;
     }
 
+    private function collectAutoloadFiles(): self
+    {
+        $composerJson = $this->readProjectComposerJson();
+
+        if ($composerJson === null) {
+            return $this;
+        }
+
+        $this->manifest = $this->manifest->withAutoloadFiles(array_values(array_filter(
+            (array) ($composerJson['autoload']['files'] ?? []),
+            fn (string $file): bool => $this->isExported($file),
+        )));
+
+        return $this;
+    }
+
     private function exportManifest(): self
     {
         $this->task('Writing shopper-kit.yaml', function (): void {
@@ -275,6 +292,17 @@ final class Exporter
     private function taskOutput(): \Symfony\Component\Console\Output\OutputInterface
     {
         return $this->command->getOutput();
+    }
+
+    private function isExported(string $file): bool
+    {
+        foreach ($this->manifest->exportPaths as $exportPath) {
+            if ($file === $exportPath || str_starts_with($file, $exportPath.'/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isForbidden(string $path): bool

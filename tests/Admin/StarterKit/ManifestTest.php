@@ -34,6 +34,9 @@ it('parses a valid YAML manifest', function (): void {
     dev_dependencies:
       pestphp/pest: "^3.0"
 
+    autoload_files:
+      - app/helpers.php
+
     post_install:
       - php artisan migrate
       - php artisan storage:link
@@ -57,7 +60,19 @@ it('parses a valid YAML manifest', function (): void {
         ->exportPaths->toBe(['resources/views', 'resources/css', 'routes/storefront.php'])
         ->dependencies->toBe(['livewire/livewire' => '^3.0'])
         ->devDependencies->toBe(['pestphp/pest' => '^3.0'])
+        ->autoloadFiles->toBe(['app/helpers.php'])
         ->postInstall->toBe(['php artisan migrate', 'php artisan storage:link']);
+});
+
+it('trims the slashes around export paths', function (): void {
+    $manifest = Manifest::fromYaml(<<<'YAML'
+    name: "Kit"
+    export_paths:
+      - /app/
+      - resources/views/
+    YAML);
+
+    expect($manifest->exportPaths)->toBe(['app', 'resources/views']);
 });
 
 it('parses a minimal YAML manifest with defaults', function (): void {
@@ -85,6 +100,7 @@ it('parses a minimal YAML manifest with defaults', function (): void {
         ->exportPaths->toBe(['resources/views'])
         ->dependencies->toBe([])
         ->devDependencies->toBe([])
+        ->autoloadFiles->toBe([])
         ->postInstall->toBe([]);
 });
 
