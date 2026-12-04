@@ -68,7 +68,7 @@ final class Login extends Component implements HasSchemas
                     ->hintAction(
                         Action::make('resetPassword')
                             ->label(__('shopper::pages/auth.login.forgot_password'))
-                            ->url(route('shopper.password.request'))
+                            ->url(fn (): string => route('shopper.password.request'))
                             ->extraAttributes(['wire:navigate' => true])
                             ->visible(fn (): bool => config('shopper.auth.password_reset', true))
                     )
