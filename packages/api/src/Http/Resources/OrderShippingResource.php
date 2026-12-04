@@ -28,7 +28,7 @@ class OrderShippingResource extends JsonApiResource
             'carrier_name' => $this->carrier?->name,
             'tracking_number' => $this->tracking_number,
             'tracking_url' => $this->tracking_url,
-            'shipped_at' => $this->shipped_at->toIso8601String(),
+            'shipped_at' => $this->shipped_at?->toIso8601String(),
             'received_at' => $this->received_at?->toIso8601String(),
             'returned_at' => $this->returned_at?->toIso8601String(),
         ];
