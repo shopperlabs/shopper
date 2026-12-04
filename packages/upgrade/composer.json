@@ -14,7 +14,7 @@
     "symfony/process": "^7.4.5|^8.0.5"
   },
   "suggest": {
-    "shopper/core": "Required for the shopper_table() and zero_decimal_currencies() helpers used by upgrade commands."
+    "shopper/core": "Required by the upgrade commands, which read and fix the Shopper core tables."
   },
   "autoload": {
     "psr-4": {
