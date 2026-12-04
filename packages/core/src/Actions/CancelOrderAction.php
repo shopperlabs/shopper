@@ -26,7 +26,7 @@ final readonly class CancelOrderAction
         }
 
         if (
-            in_array($order->payment_status, [PaymentStatus::Pending, PaymentStatus::Authorized], true)
+            in_array($order->payment_status, PaymentStatus::uncollected(), true)
             && ! $this->payments->releaseOrder($order)
         ) {
             return false;

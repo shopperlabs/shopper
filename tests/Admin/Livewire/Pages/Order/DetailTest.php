@@ -257,7 +257,7 @@ describe(Detail::class, function (): void {
         Event::assertNotDispatched(Orders\OrderCancelled::class);
     })->with([ShippingStatus::Delivered, ShippingStatus::Returned]);
 
-    it('keeps an order open when its payment provider did not release the payment', function (string $action): void {
+    it('keeps an order open when its payment provider did not release the payment', function (string $action, ShippingStatus $shippingStatus, string $refusal): void {
         Event::fake();
 
         $gateway = new FakePaymentSessionGateway;
@@ -267,20 +267,25 @@ describe(Detail::class, function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::Processing,
             'payment_status' => PaymentStatus::Authorized,
-            'shipping_status' => ShippingStatus::Unfulfilled,
+            'shipping_status' => $shippingStatus,
         ]);
 
         Livewire::test(Detail::class, ['order' => $order])
             ->callAction($action)
-            ->assertNotified(__('shopper::pages/orders.notifications.cancel_refused'));
+            ->assertNotified(__('shopper::pages/orders.notifications.'.$refusal));
 
         expect($order->refresh()->status)->toBe(OrderStatus::Processing)
             ->and($order->cancelled_at)->toBeNull();
 
         Event::assertNotDispatched(Orders\OrderCancelled::class);
-    })->with(['cancelOrder', 'archive']);
+        Event::assertNotDispatched(Orders\OrderArchived::class);
+    })->with([
+        'cancel' => ['cancelOrder', ShippingStatus::Unfulfilled, 'cancel_refused'],
+        'archive' => ['archive', ShippingStatus::Unfulfilled, 'archive_refused'],
+        'archive with an item delivered' => ['archive', ShippingStatus::PartiallyDelivered, 'archive_refused'],
+    ]);
 
-    it('carries on when the order was cancelled while its payment was being released', function (string $action, OrderStatus $status): void {
+    it('carries on when the order was cancelled while its payment was being released', function (string $action, OrderStatus $status, string $refusal): void {
         $gateway = new FakePaymentSessionGateway;
         $gateway->onReleaseOrder = fn (Order $order): int => Order::query()
             ->whereKey($order->id)
@@ -295,31 +300,35 @@ describe(Detail::class, function (): void {
 
         Livewire::test(Detail::class, ['order' => $order])
             ->callAction($action)
-            ->assertNotNotified(__('shopper::pages/orders.notifications.cancel_refused'));
+            ->assertNotNotified(__('shopper::pages/orders.notifications.'.$refusal));
 
         expect($order->refresh()->status)->toBe($status);
     })->with([
-        'cancel' => ['cancelOrder', OrderStatus::Cancelled],
-        'archive' => ['archive', OrderStatus::Archived],
+        'cancel' => ['cancelOrder', OrderStatus::Cancelled, 'cancel_refused'],
+        'archive' => ['archive', OrderStatus::Archived, 'archive_refused'],
     ]);
 
-    it('keeps an order open when its payment provider cannot be reached', function (): void {
+    it('keeps an order open when its payment provider cannot be reached', function (string $action, OrderStatus $status, ShippingStatus $shippingStatus, string $refusal): void {
         $gateway = new FakePaymentSessionGateway;
         $this->app->instance(PaymentSessionGateway::class, $gateway);
 
         $order = Order::factory()->hasItems(1)->create([
-            'status' => OrderStatus::New,
+            'status' => $status,
             'payment_status' => PaymentStatus::Pending,
-            'shipping_status' => ShippingStatus::Unfulfilled,
+            'shipping_status' => $shippingStatus,
         ]);
         $gateway->unavailableOrders = [$order->id];
 
         Livewire::test(Detail::class, ['order' => $order])
-            ->callAction('archive')
-            ->assertNotified(__('shopper::pages/orders.notifications.cancel_unavailable'));
+            ->callAction($action)
+            ->assertNotified(__('shopper::pages/orders.notifications.'.$refusal));
 
-        expect($order->refresh()->status)->toBe(OrderStatus::New);
-    });
+        expect($order->refresh()->status)->toBe($status);
+    })->with([
+        'cancel' => ['cancelOrder', OrderStatus::New, ShippingStatus::Unfulfilled, 'cancel_unavailable'],
+        'archive' => ['archive', OrderStatus::New, ShippingStatus::Unfulfilled, 'archive_unavailable'],
+        'archive with an item delivered' => ['archive', OrderStatus::Processing, ShippingStatus::PartiallyDelivered, 'archive_unavailable'],
+    ]);
 
     it('cancels a paid order without asking its payment provider to release it', function (): void {
         $gateway = new FakePaymentSessionGateway;

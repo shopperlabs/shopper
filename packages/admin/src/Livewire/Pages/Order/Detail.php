@@ -19,10 +19,10 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
 use Shopper\Components\Form\MoneyInput;
+use Shopper\Core\Actions\ArchiveOrderAction;
 use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
-use Shopper\Core\Events\Orders\OrderArchived;
 use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
@@ -323,19 +323,30 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->color('danger')
             ->icon(Untitledui::Archive)
             ->authorize('orders.edit')
-            ->visible(! $this->order->isCompleted() && ! $this->order->isPaid() && ! $this->order->isArchived())
+            ->visible(resolve(ArchiveOrderAction::class)->canArchive($this->order))
             ->requiresConfirmation()
             ->modalHeading(__('shopper::pages/orders.modals.archived_number', ['number' => $this->order->number]))
             ->modalDescription(__('shopper::pages/orders.modals.archived_notice'))
             ->modalSubmitActionLabel(__('shopper::forms.actions.confirm'))
             ->action(function (Action $action): void {
-                if ($this->order->canBeCancelled()) {
-                    $this->cancel($action);
+                try {
+                    $refusal = resolve(ArchiveOrderAction::class)->execute($this->order)
+                        ? null
+                        : __('shopper::pages/orders.notifications.archive_refused');
+                } catch (PaymentProviderUnavailableException) {
+                    $refusal = __('shopper::pages/orders.notifications.archive_unavailable');
                 }
 
-                $this->order->transitionTo(OrderStatus::Archived);
+                if ($refusal !== null) {
+                    Notification::make()
+                        ->title($refusal)
+                        ->danger()
+                        ->send();
 
-                event(new OrderArchived($this->order));
+                    $action->halt();
+
+                    return;
+                }
 
                 Notification::make()
                     ->title(__('shopper::notifications.orders.archived'))

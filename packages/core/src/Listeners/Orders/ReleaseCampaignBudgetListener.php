@@ -6,6 +6,7 @@ namespace Shopper\Core\Listeners\Orders;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Shopper\Core\Actions\ReleaseCampaignBudget;
+use Shopper\Core\Events\Orders\OrderArchived;
 use Shopper\Core\Events\Orders\OrderCancelled;
 
 final class ReleaseCampaignBudgetListener implements ShouldQueue
@@ -14,8 +15,11 @@ final class ReleaseCampaignBudgetListener implements ShouldQueue
         private readonly ReleaseCampaignBudget $releaseCampaignBudget,
     ) {}
 
-    public function handle(OrderCancelled $event): void
+    public function handle(OrderArchived|OrderCancelled $event): void
     {
-        $this->releaseCampaignBudget->releaseOrder($event->order->getKey(), actor: 'order-cancelled');
+        $this->releaseCampaignBudget->releaseOrder(
+            $event->order->getKey(),
+            actor: $event instanceof OrderArchived ? 'order-archived' : 'order-cancelled',
+        );
     }
 }

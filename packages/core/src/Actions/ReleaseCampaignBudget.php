@@ -12,7 +12,7 @@ use Shopper\Core\Models\CampaignBudgetMovement;
 final class ReleaseCampaignBudget
 {
     /**
-     * Give a campaign budget back when its order is cancelled or refunded, so a
+     * Give a campaign budget back when its order is cancelled, archived or refunded, so a
      * voided redemption no longer counts against the cap. The exact reserved
      * amount is returned (read from the original reservation movement), the
      * counters are floored at zero, and a Release movement makes the operation

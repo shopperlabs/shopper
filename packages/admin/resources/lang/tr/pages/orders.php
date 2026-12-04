@@ -48,7 +48,7 @@ return [
 
     'modals' => [
         'archived_number' => 'Arşivlenen sipariş :number',
-        'archived_notice' => 'Sipariş arşivlenecek. Henüz iptal edilmemiş ve hiçbir ürünü teslim edilmemiş veya iade edilmemiş bir sipariş önce iptal edilir ve henüz kargoya verilmemiş ürünleri stoğa geri eklenir. Bu işlem geri alınamaz.',
+        'archived_notice' => 'Sipariş arşivlenecek. Henüz tahsil edilmemiş ödeme serbest bırakılır, henüz kargoya verilmemiş veya iade edilmiş ürünler stoğa geri eklenir. Henüz iptal edilmemiş ve hiçbir ürünü teslim edilmemiş veya iade edilmemiş bir sipariş önce iptal edilir. Bu işlem geri alınamaz.',
         'capture_heading' => ':number siparişi için ödemeyi tahsil et',
         'capture_notice' => 'Bu, müşteriye yetkilendirilen tutar için ücret yansıtılacaktır. Bu işlem geri alınamaz.',
         'cancel_heading' => ':number numaralı siparişi iptal et',
@@ -109,6 +109,8 @@ return [
         'cancelled' => 'Sipariş başarıyla iptal edildi!',
         'cancel_refused' => 'Sipariş iptal edilmedi: ödemesi tahsil edilmiş ya da durumu değişmiş olabilir. Son durumu görmek için siparişi yenileyin.',
         'cancel_unavailable' => 'Ödeme sağlayıcısına ulaşılamıyor, bu yüzden sipariş iptal edilmedi. Birkaç dakika sonra tekrar deneyin.',
+        'archive_refused' => 'Sipariş arşivlenmedi: ödemesi tahsil edilmiş ya da durumu değişmiş olabilir. Son durumu görmek için siparişi yenileyin.',
+        'archive_unavailable' => 'Ödeme sağlayıcısına ulaşılamıyor, bu yüzden sipariş arşivlenmedi. Birkaç dakika sonra tekrar deneyin.',
         'note_added' => 'Notunuz bu siparişe eklendi.',
         'processing' => 'Sipariş şimdi işleniyor!',
         'paid' => 'Sipariş ödendi olarak işaretlendi!',
