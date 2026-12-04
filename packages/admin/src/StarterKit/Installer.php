@@ -38,6 +38,16 @@ final class Installer
         'node_modules',
     ];
 
+    /** @var list<string> */
+    private const array VITE_CONFIG_FILES = [
+        'vite.config.js',
+        'vite.config.mjs',
+        'vite.config.ts',
+        'vite.config.cjs',
+        'vite.config.mts',
+        'vite.config.cts',
+    ];
+
     private ?string $repositoryUrl = null;
 
     private ?Manifest $manifest = null;
@@ -215,6 +225,8 @@ final class Installer
                 $this->copySingleFile($sourcePath, $targetPath, $exportPath);
             }
         }
+
+        $this->removeOtherViteConfigs();
 
         return $this;
     }
@@ -429,12 +441,46 @@ final class Installer
 
         $this->files->copy($sourcePath, $targetPath);
 
-        $this->installedFiles[$relativePath] = KitState::hashFile($targetPath);
+        $this->installedFiles[$this->normalizePath($relativePath)] = KitState::hashFile($targetPath);
+    }
+
+    private function removeOtherViteConfigs(): void
+    {
+        $kitIndex = collect(self::VITE_CONFIG_FILES)->search(fn (string $file): bool => isset($this->installedFiles[$file]));
+
+        if ($kitIndex === false) {
+            return;
+        }
+
+        $kitConfig = self::VITE_CONFIG_FILES[$kitIndex];
+
+        foreach (self::VITE_CONFIG_FILES as $index => $file) {
+            $path = mb_rtrim($this->basePath, '/').'/'.$file;
+
+            if (isset($this->installedFiles[$file]) || ! $this->files->exists($path)) {
+                continue;
+            }
+
+            if (! $this->force && ! confirm("  The kit installs [{$kitConfig}] and Vite loads a single config file. Delete [{$file}]?", default: false)) {
+                if ($index < $kitIndex) {
+                    warning("  Vite will load [{$file}] instead of [{$kitConfig}].");
+                }
+
+                continue;
+            }
+
+            $this->files->delete($path);
+        }
+    }
+
+    private function normalizePath(string $path): string
+    {
+        return implode('/', array_filter(explode('/', str_replace('\\', '/', $path)), fn (string $segment): bool => ! in_array($segment, ['', '.'], true)));
     }
 
     private function isBlacklisted(string $path): bool
     {
-        $normalized = mb_ltrim($path, '/');
+        $normalized = mb_strtolower($this->normalizePath($path));
 
         foreach (self::BLACKLISTED_PATHS as $blacklisted) {
             if ($normalized === $blacklisted || str_starts_with($normalized, $blacklisted.'/')) {
