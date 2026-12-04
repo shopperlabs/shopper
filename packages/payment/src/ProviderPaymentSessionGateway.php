@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shopper\Payment;
 
 use Shopper\Core\Contracts\PaymentSessionGateway;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Payment\Contracts\PaymentDriver;
@@ -31,7 +32,7 @@ final readonly class ProviderPaymentSessionGateway implements PaymentSessionGate
             return null;
         }
 
-        return $this->retrieveCollected($driver, $session['reference']);
+        return $this->retrieve($driver, $session['reference'])->isCollected();
     }
 
     public function release(array $session): bool
@@ -42,29 +43,8 @@ final readonly class ProviderPaymentSessionGateway implements PaymentSessionGate
 
         $driver = $this->driver($session);
 
-        if (! $driver->supportsRetrieval() || $this->retrieveCollected($driver, $session['reference'])) {
-            return false;
-        }
-
-        try {
-            if ($driver->cancelPayment($session['reference'])->success) {
-                return true;
-            }
-        } catch (Throwable $exception) {
-            report($exception);
-        }
-
-        try {
-            $result = $driver->retrievePayment($session['reference']);
-        } catch (Throwable $exception) {
-            throw new PaymentProviderUnavailableException($exception);
-        }
-
-        return match (true) {
-            $result->isCollected() => false,
-            in_array($result->status, ['canceled', 'failed', 'refunded'], true) => true,
-            default => throw new PaymentProviderUnavailableException,
-        };
+        return $driver->supportsRetrieval()
+            && $this->cancelUncollected($driver, $session['reference'], voidAuthorization: false);
     }
 
     public function refund(array $session): bool
@@ -116,12 +96,22 @@ final readonly class ProviderPaymentSessionGateway implements PaymentSessionGate
 
         $session = ['driver' => $transaction->driver, 'reference' => $transaction->reference];
 
-        if ($this->unmanaged($session) || $this->driver($session)->supportsRetrieval()) {
-            return $this->release($session);
+        if ($this->unmanaged($session)) {
+            return true;
+        }
+
+        $driver = $this->driver($session);
+
+        if ($driver->supportsRetrieval()) {
+            return $this->cancelUncollected(
+                $driver,
+                $transaction->reference,
+                voidAuthorization: $order->payment_status === PaymentStatus::Authorized,
+            );
         }
 
         try {
-            return $this->driver($session)->cancelPayment($transaction->reference)->success;
+            return $driver->cancelPayment($transaction->reference)->success;
         } catch (Throwable $exception) {
             report($exception);
 
@@ -149,10 +139,44 @@ final readonly class ProviderPaymentSessionGateway implements PaymentSessionGate
         }
     }
 
-    private function retrieveCollected(PaymentDriver $driver, string $reference): bool
+    private function cancelUncollected(PaymentDriver $driver, string $reference, bool $voidAuthorization): bool
+    {
+        $payment = $this->retrieve($driver, $reference);
+
+        if ($payment->status === 'canceled') {
+            return true;
+        }
+
+        if ($this->mustKeep($payment, $voidAuthorization)) {
+            return false;
+        }
+
+        try {
+            if ($driver->cancelPayment($reference)->success) {
+                return true;
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        $payment = $this->retrieve($driver, $reference);
+
+        return match (true) {
+            $this->mustKeep($payment, $voidAuthorization) => false,
+            in_array($payment->status, ['canceled', 'failed', 'refunded'], true) => true,
+            default => throw new PaymentProviderUnavailableException,
+        };
+    }
+
+    private function mustKeep(PaymentResult $payment, bool $voidAuthorization): bool
+    {
+        return $payment->isCollected() && ! ($voidAuthorization && $payment->status === 'authorized');
+    }
+
+    private function retrieve(PaymentDriver $driver, string $reference): PaymentResult
     {
         try {
-            return $driver->retrievePayment($reference)->isCollected();
+            return $driver->retrievePayment($reference);
         } catch (Throwable $exception) {
             throw new PaymentProviderUnavailableException($exception);
         }

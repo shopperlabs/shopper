@@ -6,9 +6,7 @@ namespace Shopper\Core\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
-use Shopper\Core\Contracts\PaymentSessionGateway;
-use Shopper\Core\Enum\OrderStatus;
-use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order as OrderContract;
 use Shopper\Core\Models\Order;
@@ -22,7 +20,7 @@ final class ReclaimPendingOrdersCommand extends Command
 
     protected $description = 'Cancel unpaid pending orders past the configured window so their reserved stock returns to sale';
 
-    public function handle(PaymentSessionGateway $payments): int
+    public function handle(CancelOrderAction $cancelOrder): int
     {
         $hours = $this->option('hours') !== null
             ? (int) $this->option('hours')
@@ -42,28 +40,16 @@ final class ReclaimPendingOrdersCommand extends Command
             ->whereHas('paymentMethod', function ($query): void {
                 $query->whereNotNull('driver')->where('driver', '<>', 'manual');
             })
-            ->chunkById(100, function (Collection $orders) use (&$reclaimed, $payments): void {
+            ->chunkById(100, function (Collection $orders) use (&$reclaimed, $cancelOrder): void {
                 /** @var Order $order */
                 foreach ($orders as $order) {
-                    if (! $order->canBeCancelled() || ! $order->canTransitionTo(OrderStatus::Cancelled)) {
-                        continue;
-                    }
-
                     try {
-                        if (! $payments->releaseOrder($order)) {
-                            continue;
+                        if ($cancelOrder->execute($order)) {
+                            $reclaimed++;
                         }
                     } catch (PaymentProviderUnavailableException $exception) {
                         report($exception);
-
-                        continue;
                     }
-
-                    $order->transitionTo(OrderStatus::Cancelled);
-
-                    event(new OrderCancelled($order));
-
-                    $reclaimed++;
                 }
             });
 

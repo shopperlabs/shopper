@@ -3,13 +3,19 @@
 declare(strict_types=1);
 
 use Livewire\Livewire;
+use Shopper\Core\Contracts\PaymentSessionGateway;
+use Shopper\Core\Contracts\StockReserver;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
 use Shopper\Core\Events\Orders;
+use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Order;
+use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\PaymentMethod;
+use Shopper\Core\Models\Product;
 use Shopper\Livewire\Pages\Order\Detail;
+use Tests\Cart\Stubs\FakePaymentSessionGateway;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Admin\TestCase::class);
@@ -43,6 +49,7 @@ describe(Detail::class, function (): void {
 
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
             'shipping_status' => ShippingStatus::Unfulfilled,
         ]);
 
@@ -55,6 +62,7 @@ describe(Detail::class, function (): void {
     it('update order status to cancelled', function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
             'shipping_status' => ShippingStatus::Unfulfilled,
         ]);
 
@@ -157,6 +165,7 @@ describe(Detail::class, function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::New,
             'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
         ]);
 
         Livewire::test(Detail::class, ['order' => $order])
@@ -169,6 +178,7 @@ describe(Detail::class, function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::New,
             'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
         ]);
 
         Livewire::test(Detail::class, ['order' => $order])
@@ -177,6 +187,155 @@ describe(Detail::class, function (): void {
         $order->refresh();
 
         expect($order->status)->toBe(OrderStatus::Archived);
+    });
+
+    it('cancels an open order before archiving it, so its stock goes back to the warehouse', function (): void {
+        $inventory = Inventory::factory()->create(['is_default' => true, 'priority' => 0]);
+        $product = Product::factory()->standard()->create();
+        $product->mutateStock($inventory->id, 50, event: 'Initial');
+
+        $order = Order::factory()->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'product_type' => $product->getMorphClass(),
+            'product_id' => $product->id,
+            'quantity' => 8,
+        ]);
+
+        resolve(StockReserver::class)->reserve($product, 8, $order, $this->user->id);
+
+        expect($product->getStock())->toBe(42);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('archive');
+
+        $order->refresh();
+
+        expect($product->getStock())->toBe(50)
+            ->and($order->status)->toBe(OrderStatus::Archived)
+            ->and($order->cancelled_at)->not->toBeNull();
+    });
+
+    it('archives a cancelled order without cancelling it again', function (): void {
+        Event::fake();
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::Cancelled,
+            'payment_status' => PaymentStatus::Voided,
+            'cancelled_at' => now(),
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('archive');
+
+        expect($order->refresh()->status)->toBe(OrderStatus::Archived);
+
+        Event::assertNotDispatched(Orders\OrderCancelled::class);
+    });
+
+    it('archives an unpaid order with an item delivered or returned without cancelling it', function (ShippingStatus $shippingStatus): void {
+        Event::fake();
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => $shippingStatus,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('archive');
+
+        expect($order->refresh()->status)->toBe(OrderStatus::Archived)
+            ->and($order->cancelled_at)->toBeNull();
+
+        Event::assertDispatched(Orders\OrderArchived::class);
+        Event::assertNotDispatched(Orders\OrderCancelled::class);
+    })->with([ShippingStatus::Delivered, ShippingStatus::Returned]);
+
+    it('keeps an order open when its payment provider did not release the payment', function (string $action): void {
+        Event::fake();
+
+        $gateway = new FakePaymentSessionGateway;
+        $gateway->paid = true;
+        $this->app->instance(PaymentSessionGateway::class, $gateway);
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Authorized,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction($action)
+            ->assertNotified(__('shopper::pages/orders.notifications.cancel_refused'));
+
+        expect($order->refresh()->status)->toBe(OrderStatus::Processing)
+            ->and($order->cancelled_at)->toBeNull();
+
+        Event::assertNotDispatched(Orders\OrderCancelled::class);
+    })->with(['cancelOrder', 'archive']);
+
+    it('carries on when the order was cancelled while its payment was being released', function (string $action, OrderStatus $status): void {
+        $gateway = new FakePaymentSessionGateway;
+        $gateway->onReleaseOrder = fn (Order $order): int => Order::query()
+            ->whereKey($order->id)
+            ->update(['status' => OrderStatus::Cancelled, 'cancelled_at' => now()]);
+        $this->app->instance(PaymentSessionGateway::class, $gateway);
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Authorized,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction($action)
+            ->assertNotNotified(__('shopper::pages/orders.notifications.cancel_refused'));
+
+        expect($order->refresh()->status)->toBe($status);
+    })->with([
+        'cancel' => ['cancelOrder', OrderStatus::Cancelled],
+        'archive' => ['archive', OrderStatus::Archived],
+    ]);
+
+    it('keeps an order open when its payment provider cannot be reached', function (): void {
+        $gateway = new FakePaymentSessionGateway;
+        $this->app->instance(PaymentSessionGateway::class, $gateway);
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+        $gateway->unavailableOrders = [$order->id];
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('archive')
+            ->assertNotified(__('shopper::pages/orders.notifications.cancel_unavailable'));
+
+        expect($order->refresh()->status)->toBe(OrderStatus::New);
+    });
+
+    it('cancels a paid order without asking its payment provider to release it', function (): void {
+        $gateway = new FakePaymentSessionGateway;
+        $gateway->paid = true;
+        $this->app->instance(PaymentSessionGateway::class, $gateway);
+
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Paid,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('cancelOrder');
+
+        expect($order->refresh()->status)->toBe(OrderStatus::Cancelled);
     });
 
     it('archive action is hidden for completed orders', function (): void {
