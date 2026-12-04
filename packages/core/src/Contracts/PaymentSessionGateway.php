@@ -40,8 +40,8 @@ interface PaymentSessionGateway
     public function refund(array $session): bool;
 
     /**
-     * Release the payment of an order still awaiting it: false when the
-     * payment was, or may have been, collected.
+     * Release the payment of an order not paid yet, voiding its authorization:
+     * false when the payment was, or may have been, collected.
      *
      * @throws PaymentProviderUnavailableException
      */

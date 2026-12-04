@@ -52,6 +52,14 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
     }
 
     /**
+     * @return array<int, self>
+     */
+    public static function uncollected(): array
+    {
+        return [self::Pending, self::Authorized];
+    }
+
+    /**
      * @return array<string, array<int, self>>
      */
     public static function transitions(): array

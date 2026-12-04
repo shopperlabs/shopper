@@ -19,11 +19,12 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
 use Shopper\Components\Form\MoneyInput;
+use Shopper\Core\Actions\ArchiveOrderAction;
+use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
-use Shopper\Core\Events\Orders\OrderArchived;
-use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Events\Orders\OrderCompleted;
+use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Livewire\Pages\AbstractPageComponent;
 use Shopper\Payment\Enum\RefundReason;
@@ -73,13 +74,10 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->modalHeading(__('shopper::pages/orders.modals.cancel_heading', ['number' => $this->order->number]))
             ->modalDescription(__('shopper::pages/orders.modals.cancel_notice'))
             ->modalSubmitActionLabel(__('shopper::forms.actions.confirm'))
-            ->action(function (): void {
-                $this->order->transitionTo(OrderStatus::Cancelled);
+            ->action(function (Action $action): void {
+                $this->cancel($action);
 
-                $this->order->refresh();
                 $this->dispatch('order.updated');
-
-                event(new OrderCancelled($this->order));
 
                 Notification::make()
                     ->title(__('shopper::pages/orders.notifications.cancelled'))
@@ -325,15 +323,30 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->color('danger')
             ->icon(Untitledui::Archive)
             ->authorize('orders.edit')
-            ->visible(! $this->order->isCompleted() && ! $this->order->isPaid() && ! $this->order->isArchived())
+            ->visible(resolve(ArchiveOrderAction::class)->canArchive($this->order))
             ->requiresConfirmation()
             ->modalHeading(__('shopper::pages/orders.modals.archived_number', ['number' => $this->order->number]))
             ->modalDescription(__('shopper::pages/orders.modals.archived_notice'))
             ->modalSubmitActionLabel(__('shopper::forms.actions.confirm'))
-            ->action(function (): void {
-                $this->order->transitionTo(OrderStatus::Archived);
+            ->action(function (Action $action): void {
+                try {
+                    $refusal = resolve(ArchiveOrderAction::class)->execute($this->order)
+                        ? null
+                        : __('shopper::pages/orders.notifications.archive_refused');
+                } catch (PaymentProviderUnavailableException) {
+                    $refusal = __('shopper::pages/orders.notifications.archive_unavailable');
+                }
 
-                event(new OrderArchived($this->order));
+                if ($refusal !== null) {
+                    Notification::make()
+                        ->title($refusal)
+                        ->danger()
+                        ->send();
+
+                    $action->halt();
+
+                    return;
+                }
 
                 Notification::make()
                     ->title(__('shopper::notifications.orders.archived'))
@@ -358,5 +371,27 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
                 ->first(),
         ])
             ->title(__('shopper::pages/orders.show_title', ['number' => $this->order->number]));
+    }
+
+    private function cancel(Action $action): void
+    {
+        try {
+            if (resolve(CancelOrderAction::class)->execute($this->order)
+                || $this->order->refresh()->status === OrderStatus::Cancelled
+            ) {
+                return;
+            }
+
+            $refusal = __('shopper::pages/orders.notifications.cancel_refused');
+        } catch (PaymentProviderUnavailableException) {
+            $refusal = __('shopper::pages/orders.notifications.cancel_unavailable');
+        }
+
+        Notification::make()
+            ->title($refusal)
+            ->danger()
+            ->send();
+
+        $action->halt();
     }
 }

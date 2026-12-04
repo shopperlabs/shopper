@@ -48,7 +48,7 @@ return [
 
     'modals' => [
         'archived_number' => 'Pedido archivado :number',
-        'archived_notice' => '¿Estás seguro de que deseas archivar este pedido? Esta acción cambiará los ingresos que has obtenido hasta ahora en tu tienda.',
+        'archived_notice' => 'El pedido se archivará. Un pago aún no cobrado se libera, y los artículos aún no enviados o devueltos vuelven al stock. Un pedido aún no cancelado, sin ningún artículo entregado ni devuelto, se cancela primero. Esta acción no se puede deshacer.',
         'capture_heading' => 'Capturar pago del pedido :number',
         'capture_notice' => 'Se cobrará al cliente el monto autorizado. Esta acción no se puede deshacer.',
         'cancel_heading' => 'Cancelar el pedido :number',
@@ -110,6 +110,10 @@ return [
         'shipment_empty' => 'Estos artículos ya están en otro envío. Actualiza el pedido e inténtalo de nuevo.',
         'archived' => '¡El pedido se ha archivado exitosamente!',
         'cancelled' => '¡El pedido se ha cancelado exitosamente!',
+        'cancel_refused' => 'El pedido no se ha cancelado: es posible que su pago se haya cobrado o que su estado haya cambiado. Actualiza el pedido para ver en qué punto está.',
+        'cancel_unavailable' => 'No se puede contactar con el proveedor de pago, así que el pedido no se ha cancelado. Inténtalo de nuevo en unos minutos.',
+        'archive_refused' => 'El pedido no se ha archivado: es posible que su pago se haya cobrado o que su estado haya cambiado. Actualiza el pedido para ver en qué punto está.',
+        'archive_unavailable' => 'No se puede contactar con el proveedor de pago, así que el pedido no se ha archivado. Inténtalo de nuevo en unos minutos.',
         'note_added' => 'Tu nota se ha añadido a este pedido.',
         'processing' => '¡El pedido está siendo procesado!',
         'paid' => '¡El pedido está marcado como pagado!',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Exceptions;
 use Shopper\Core\Contracts\PaymentSessionGateway;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Order;
 use Shopper\Payment\Enum\TransactionType;
@@ -49,7 +50,7 @@ it('refuses to release a session paid between the check and the cancellation', f
 });
 
 it('releases a session the provider can no longer collect once the cancellation failed', function (string $status): void {
-    $this->driver->retrievedStatuses = [$status, $status];
+    $this->driver->retrievedStatuses = ['pending', $status];
     $this->driver->throwOnCancel = true;
 
     expect($this->gateway->release($this->session))->toBeTrue();
@@ -151,7 +152,7 @@ function initiatedPayment(Order $order, string $reference = 'pi_order'): void
 
 describe('releaseOrder', function (): void {
     beforeEach(function (): void {
-        $this->order = Order::factory()->create();
+        $this->order = Order::factory()->create(['payment_status' => PaymentStatus::Pending]);
     });
 
     it('releases an order without a provider payment', function (): void {
@@ -174,6 +175,39 @@ describe('releaseOrder', function (): void {
         expect($this->gateway->releaseOrder($this->order))->toBeFalse()
             ->and($this->driver->cancellations)->toBe(0);
     })->with(['authorized', 'captured', 'processing']);
+
+    it('voids the authorization of an authorized order', function (): void {
+        $this->order->update(['payment_status' => PaymentStatus::Authorized]);
+        initiatedPayment($this->order);
+        $this->driver->retrievedStatus = 'authorized';
+
+        expect($this->gateway->releaseOrder($this->order))->toBeTrue()
+            ->and($this->driver->cancellations)->toBe(1);
+
+        Exceptions::fake();
+        $this->driver->throwOnCancel = true;
+
+        expect(fn () => $this->gateway->releaseOrder($this->order))->toThrow(PaymentProviderUnavailableException::class);
+        Exceptions::assertReportedCount(1);
+    });
+
+    it('releases an authorized order whose authorization the provider already cancelled', function (): void {
+        $this->order->update(['payment_status' => PaymentStatus::Authorized]);
+        initiatedPayment($this->order);
+        $this->driver->retrievedStatus = 'canceled';
+
+        expect($this->gateway->releaseOrder($this->order))->toBeTrue()
+            ->and($this->driver->cancellations)->toBe(0);
+    });
+
+    it('keeps an authorized order whose payment was captured or is processing', function (string $status): void {
+        $this->order->update(['payment_status' => PaymentStatus::Authorized]);
+        initiatedPayment($this->order);
+        $this->driver->retrievedStatus = $status;
+
+        expect($this->gateway->releaseOrder($this->order))->toBeFalse()
+            ->and($this->driver->cancellations)->toBe(0);
+    })->with(['captured', 'processing']);
 
     it('releases the order of a driver without retrieval only once its intent is cancelled', function (): void {
         initiatedPayment($this->order);

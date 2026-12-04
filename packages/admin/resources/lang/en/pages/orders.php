@@ -48,7 +48,7 @@ return [
 
     'modals' => [
         'archived_number' => 'Archived order :number',
-        'archived_notice' => 'Are you sure you want to archived this order? This action will change the income you have earned so far in your store.',
+        'archived_notice' => 'The order will be archived. A payment not yet collected is released, and the items not yet shipped or sent back go back to stock. An order not yet cancelled, with no item delivered or returned, is cancelled first. This action cannot be undone.',
         'capture_heading' => 'Capture payment for order :number',
         'capture_notice' => 'This will charge the customer for the authorized amount. This action cannot be undone.',
         'cancel_heading' => 'Cancel order :number',
@@ -110,6 +110,10 @@ return [
         'shipment_empty' => 'These items are already on another shipment. Refresh the order and try again.',
         'archived' => 'The orders has successfully archived !',
         'cancelled' => 'The order has successfully cancelled !',
+        'cancel_refused' => 'The order was not cancelled: its payment may have been collected, or its status changed. Refresh the order to see where it stands.',
+        'cancel_unavailable' => 'The payment provider cannot be reached, so the order was not cancelled. Try again in a few minutes.',
+        'archive_refused' => 'The order was not archived: its payment may have been collected, or its status changed. Refresh the order to see where it stands.',
+        'archive_unavailable' => 'The payment provider cannot be reached, so the order was not archived. Try again in a few minutes.',
         'note_added' => 'Your note has been added to this order.',
         'processing' => 'The order is now being processed!',
         'paid' => 'The order is marked as paid!',

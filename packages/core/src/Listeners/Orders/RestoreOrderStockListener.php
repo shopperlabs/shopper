@@ -7,6 +7,7 @@ namespace Shopper\Core\Listeners\Orders;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Enum\FulfillmentStatus;
+use Shopper\Core\Events\Orders\OrderArchived;
 use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Events\Orders\OrderShipmentEventRecorded;
 use Shopper\Core\Models\Contracts\Stockable;
@@ -14,7 +15,7 @@ use Shopper\Core\Models\InventoryHistory;
 
 final class RestoreOrderStockListener implements ShouldQueue
 {
-    public function handle(OrderCancelled|OrderShipmentEventRecorded $event): void
+    public function handle(OrderArchived|OrderCancelled|OrderShipmentEventRecorded $event): void
     {
         DB::transaction(function () use ($event): void {
             $order = $event->order->newQueryWithoutScopes()->lockForUpdate()->findOrFail($event->order->getKey());
@@ -62,9 +63,9 @@ final class RestoreOrderStockListener implements ShouldQueue
         });
     }
 
-    public function shouldQueue(OrderCancelled|OrderShipmentEventRecorded $event): bool
+    public function shouldQueue(OrderArchived|OrderCancelled|OrderShipmentEventRecorded $event): bool
     {
-        return $event instanceof OrderCancelled
-            || ($event->statusChanged && $event->order->cancelled_at !== null);
+        return ! $event instanceof OrderShipmentEventRecorded
+            || ($event->statusChanged && ($event->order->cancelled_at !== null || $event->order->isArchived()));
     }
 }

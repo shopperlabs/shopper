@@ -48,7 +48,7 @@ return [
 
     'modals' => [
         'archived_number' => 'Arkiverad order :number',
-        'archived_notice' => 'Är du säker på att du vill arkivera denna order? Denna åtgärd kommer inte att påverka intäkter som hittills intjänats i din butik.',
+        'archived_notice' => 'Ordern arkiveras. En betalning som ännu inte debiterats släpps, och artiklar som ännu inte skickats eller som returnerats återförs till lagret. En order som inte är avbruten och där ingen artikel har levererats eller returnerats avbryts först. Denna åtgärd kan inte ångras.',
         'capture_heading' => 'Bokför betalning för order :number',
         'capture_notice' => 'Detta kommer att debitera kunden det auktoriserade beloppet. Denna åtgärd kan inte ångras.',
         'cancel_heading' => 'Avbryt order :number',
@@ -110,6 +110,10 @@ return [
         'shipment_empty' => 'Dessa artiklar finns redan i en annan leverans. Uppdatera ordern och försök igen.',
         'archived' => 'Beställningarna har arkiverats!',
         'cancelled' => 'Beställningen har avbrutits!',
+        'cancel_refused' => 'Ordern avbröts inte: betalningen kan ha debiterats, eller så har dess status ändrats. Uppdatera ordern för att se hur det står till.',
+        'cancel_unavailable' => 'Betalningsleverantören går inte att nå, så ordern avbröts inte. Försök igen om några minuter.',
+        'archive_refused' => 'Ordern arkiverades inte: betalningen kan ha debiterats, eller så har dess status ändrats. Uppdatera ordern för att se hur det står till.',
+        'archive_unavailable' => 'Betalningsleverantören går inte att nå, så ordern arkiverades inte. Försök igen om några minuter.',
         'note_added' => 'Anteckningen har lagts till på denna order.',
         'processing' => 'Ordern bearbetas nu!',
         'paid' => 'Ordern är markerad som betald!',

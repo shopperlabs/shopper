@@ -9,6 +9,7 @@ use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShipmentStatus;
 use Shopper\Core\Enum\ShippingStatus;
+use Shopper\Core\Events\Orders\OrderArchived;
 use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Listeners\Orders\RestoreOrderStockListener;
 use Shopper\Core\Models\Inventory;
@@ -165,6 +166,67 @@ describe('StockRestorationTest', function (): void {
         $shipments->execute($shipment->refresh(), ShipmentStatus::Returned, fromCarrier: true);
 
         expect($this->product->getStock())->toBe(50);
+    });
+
+    it('restores the stock of the items an archived order has not shipped or got back', function (FulfillmentStatus $status, ShippingStatus $shippingStatus, int $stock): void {
+        $handled = Product::factory()->standard()->create();
+        $handled->mutateStock($this->inventory->id, 20, event: 'Initial');
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'product_type' => $handled->getMorphClass(),
+            'product_id' => $handled->id,
+            'quantity' => 5,
+            'fulfillment_status' => $status,
+        ]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        $this->reserver->reserve($handled, 5, $this->order, $this->user->id);
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+
+        $this->order->update(['shipping_status' => $shippingStatus]);
+        $this->order->transitionTo(OrderStatus::Archived);
+        event(new OrderArchived($this->order));
+
+        expect($this->product->getStock())->toBe(50)
+            ->and($handled->getStock())->toBe($stock)
+            ->and($this->order->cancelled_at)->toBeNull();
+    })->with([
+        'an item delivered' => [FulfillmentStatus::Delivered, ShippingStatus::PartiallyDelivered, 15],
+        'an item returned' => [FulfillmentStatus::Cancelled, ShippingStatus::PartiallyReturned, 20],
+    ]);
+
+    it('takes the stock back when the carrier picks up an archived order', function (): void {
+        $shipment = OrderShipping::query()->create(['order_id' => $this->order->id, 'status' => ShipmentStatus::Pending]);
+
+        OrderItem::factory()->create([
+            'order_id' => $this->order->id,
+            'order_shipping_id' => $shipment->id,
+            'product_type' => $this->product->getMorphClass(),
+            'product_id' => $this->product->id,
+            'quantity' => 8,
+        ]);
+
+        $this->reserver->reserve($this->product, 8, $this->order, $this->user->id);
+
+        $this->order->update(['shipping_status' => ShippingStatus::PartiallyDelivered]);
+        $this->order->transitionTo(OrderStatus::Archived);
+        event(new OrderArchived($this->order));
+
+        expect($this->product->getStock())->toBe(50)
+            ->and($this->order->cancelled_at)->toBeNull();
+
+        $shipments = new RecordShipmentEventAction;
+        $shipments->execute($shipment, ShipmentStatus::PickedUp, fromCarrier: true);
+        $shipments->execute($shipment->refresh(), ShipmentStatus::InTransit, fromCarrier: true);
+
+        expect($this->product->getStock())->toBe(42);
     });
 
     it('leaves the stock of an order that is not cancelled to its shipments', function (): void {

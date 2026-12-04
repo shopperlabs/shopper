@@ -1372,7 +1372,7 @@ it('opens a fresh session when the provider reports the stored one unusable', fu
     $this->postJson($url)->assertCreated()->assertJsonPath('data.id', 'fake_intent_2');
 
     expect($driver->retrievals)->toBe(2)
-        ->and($driver->cancellations)->toBe(1)
+        ->and($driver->cancellations)->toBe(0)
         ->and($driver->initiations)->toBe(2);
 });
 

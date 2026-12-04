@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Cart\Stubs;
 
+use Closure;
 use Shopper\Core\Contracts\PaymentSessionGateway;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
@@ -18,6 +19,8 @@ final class FakePaymentSessionGateway implements PaymentSessionGateway
 
     /** @var list<int|string> */
     public array $unavailableOrders = [];
+
+    public ?Closure $onReleaseOrder = null;
 
     public function collected(array $session): ?bool
     {
@@ -42,6 +45,10 @@ final class FakePaymentSessionGateway implements PaymentSessionGateway
     {
         if (in_array($order->getKey(), $this->unavailableOrders, true)) {
             throw new PaymentProviderUnavailableException;
+        }
+
+        if ($this->onReleaseOrder !== null) {
+            ($this->onReleaseOrder)($order);
         }
 
         return ! $this->paid;

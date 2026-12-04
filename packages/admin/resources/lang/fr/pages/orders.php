@@ -48,7 +48,7 @@ return [
 
     'modals' => [
         'archived_number' => 'Archivé la commande :number',
-        'archived_notice' => 'Êtes-vous sûr de vouloir archiver cette commande ? Cette action modifiera le revenu que vous avez gagné jusqu\'à présent dans votre magasin.',
+        'archived_notice' => "La commande sera archivée. Un paiement pas encore encaissé est libéré, et les articles pas encore expédiés ou retournés sont remis en stock. Une commande non annulée, dont aucun article n'a été livré ni retourné, est d'abord annulée. Cette action est irréversible.",
         'capture_heading' => 'Capturer le paiement de la commande :number',
         'capture_notice' => 'Le montant autorisé sera débité du client. Cette action est irréversible.',
         'cancel_heading' => 'Annuler la commande :number',
@@ -110,6 +110,10 @@ return [
         'shipment_empty' => 'Ces articles sont déjà rattachés à une autre expédition. Actualisez la commande et réessayez.',
         'archived' => 'La commande a été archivée avec succès !',
         'cancelled' => 'La commande a été annulée avec succès !',
+        'cancel_refused' => "La commande n'a pas été annulée : son paiement a peut-être été encaissé, ou son statut a changé. Actualisez la commande pour voir où elle en est.",
+        'cancel_unavailable' => "Le prestataire de paiement est injoignable, la commande n'a donc pas été annulée. Réessayez dans quelques minutes.",
+        'archive_refused' => "La commande n'a pas été archivée : son paiement a peut-être été encaissé, ou son statut a changé. Actualisez la commande pour voir où elle en est.",
+        'archive_unavailable' => "Le prestataire de paiement est injoignable, la commande n'a donc pas été archivée. Réessayez dans quelques minutes.",
         'note_added' => 'Votre note a été ajoutée à cette commande.',
         'processing' => 'La commande est maintenant en cours de traitement !',
         'paid' => 'La commande est marquée comme payée !',
