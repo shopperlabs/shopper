@@ -34,9 +34,9 @@ export interface Inventory extends Entity {
   /** The longitude of the inventory location. */
   longitude: number
   /** The country ID of the inventory location. */
-  country_id: ResourceId
+  country_id: ResourceId | null
   /** The country of the inventory location. */
-  country?: Country
+  country?: Country | null
   /** The inventory histories. */
   histories?: InventoryHistory[]
 }

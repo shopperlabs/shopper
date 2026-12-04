@@ -324,6 +324,22 @@ it('never calls carrier APIs while the cart has no shipping address', function (
     expect($driver->calls)->toBe(0);
 });
 
+it('keeps manual rates and warns when the default inventory has no country', function (): void {
+    Inventory::factory()->create(['is_default' => true, 'country_id' => null]);
+
+    $driver = new FakeShippingDriver;
+    registerFakeCarrier($this->zone, $driver);
+    addShippingAddress($this->cart, $this->country);
+
+    $this->getJson("/store/carts/{$this->cart->public_id}/shipping-options")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.attributes.name', 'Standard')
+        ->assertJsonPath('meta.warnings', [__('shopper-api::messages.shipping.origin_missing')]);
+
+    expect($driver->calls)->toBe(0);
+});
+
 it('keeps manual rates and warns when a carrier API is down', function (): void {
     Inventory::factory()->create(['is_default' => true, 'country_id' => $this->country->id]);
 
