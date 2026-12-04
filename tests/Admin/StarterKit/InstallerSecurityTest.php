@@ -69,6 +69,12 @@ it('identifies blacklisted paths', function (): void {
         ->and($reflection->invoke($installer, '.git/config'))->toBeTrue()
         ->and($reflection->invoke($installer, 'node_modules'))->toBeTrue()
         ->and($reflection->invoke($installer, 'node_modules/package/index.js'))->toBeTrue()
+        ->and($reflection->invoke($installer, './.env'))->toBeTrue()
+        ->and($reflection->invoke($installer, './composer.json'))->toBeTrue()
+        ->and($reflection->invoke($installer, './/vendor/autoload.php'))->toBeTrue()
+        ->and($reflection->invoke($installer, '.ENV'))->toBeTrue()
+        ->and($reflection->invoke($installer, 'Composer.json'))->toBeTrue()
+        ->and($reflection->invoke($installer, 'vendor\autoload.php'))->toBeTrue()
         ->and($reflection->invoke($installer, 'resources/views/home.blade.php'))->toBeFalse()
         ->and($reflection->invoke($installer, 'routes/web.php'))->toBeFalse()
         ->and($reflection->invoke($installer, 'config/storefront.php'))->toBeFalse();
