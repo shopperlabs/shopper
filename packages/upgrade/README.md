@@ -29,8 +29,9 @@ It runs six steps in order and asks for confirmation before touching anything:
 1. `migrate`
 2. `shopper:upgrade:rector`, applies the 2.x to 3.x class renames to the paths given with
    `--path=app` (comma separated)
-3. `shopper:upgrade:permissions`, renames admin permissions from `read_orders` to `orders.read`
-   and regroups them
+3. `shopper:upgrade:permissions`, renames admin permissions from `read_orders` to `orders.read`,
+   regroups them and adds the `campaigns.*` permissions to the roles that hold the matching
+   `discounts.*` permission
 4. `shopper:stock:reconcile --fix`, rebuilds the stock snapshot from the inventory ledger
 5. `shopper:link --force`, links the storage and the panel assets
 6. `shopper:files:secure`, moves the files of virtual products to the private disk
