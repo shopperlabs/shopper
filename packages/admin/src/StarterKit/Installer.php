@@ -49,7 +49,12 @@ final class Installer
         'vite.config.cts',
     ];
 
+    /** @var list<string> */
+    private const array COMPOSER_FILES = ['composer.json', 'composer.lock'];
+
     private ?string $repositoryUrl = null;
+
+    private bool $kitDownloaded = false;
 
     private ?Manifest $manifest = null;
 
@@ -69,7 +74,7 @@ final class Installer
     public function install(): void
     {
         $this
-            ->backupComposerJson()
+            ->backupComposerFiles()
             ->detectRepositoryUrl()
             ->prepareRepository()
             ->requireKit()
@@ -82,16 +87,15 @@ final class Installer
             ->writeState()
             ->removeKit()
             ->removeRepository()
-            ->removeComposerJsonBackup();
+            ->removeComposerBackups();
     }
 
-    private function backupComposerJson(): self
+    private function backupComposerFiles(): self
     {
-        $source = base_path('composer.json');
-        $backup = base_path('composer.json.bak');
-
-        if ($this->files->exists($source)) {
-            $this->files->copy($source, $backup);
+        foreach (self::COMPOSER_FILES as $file) {
+            if ($this->files->exists(base_path($file))) {
+                $this->files->copy(base_path($file), base_path("{$file}.bak"));
+            }
         }
 
         return $this;
@@ -163,6 +167,8 @@ final class Installer
             },
             message: "Downloading starter kit [{$this->kitId}]...",
         );
+
+        $this->kitDownloaded = true;
 
         return $this;
     }
@@ -417,12 +423,10 @@ final class Installer
         return $this;
     }
 
-    private function removeComposerJsonBackup(): self
+    private function removeComposerBackups(): self
     {
-        $backup = base_path('composer.json.bak');
-
-        if ($this->files->exists($backup)) {
-            $this->files->delete($backup);
+        foreach (self::COMPOSER_FILES as $file) {
+            $this->files->delete(base_path("{$file}.bak"));
         }
 
         return $this;
@@ -560,15 +564,18 @@ final class Installer
         }
 
         try {
-            if (! Semver::satisfies($currentVersion, $constraint)) {
-                warning("  {$name} version [{$currentVersion}] does not satisfy the kit requirement [{$constraint}].");
-
-                if (! $this->force && ! confirm('  Continue anyway?', default: false)) {
-                    $this->abort("{$name} version mismatch.");
-                }
+            if (Semver::satisfies($currentVersion, $constraint)) {
+                return;
             }
         } catch (Throwable) {
             // If semver parsing fails, skip the check
+            return;
+        }
+
+        warning("  {$name} version [{$currentVersion}] does not satisfy the kit requirement [{$constraint}].");
+
+        if (! $this->force && ! confirm('  Continue anyway?', default: false)) {
+            $this->abort("{$name} version mismatch.");
         }
     }
 
@@ -600,18 +607,30 @@ final class Installer
 
     private function abort(string $message): never
     {
-        $this->restoreComposerJson();
+        foreach (self::COMPOSER_FILES as $file) {
+            if ($this->files->exists(base_path("{$file}.bak"))) {
+                $this->files->move(base_path("{$file}.bak"), base_path($file));
+            }
+        }
+
+        if ($this->kitDownloaded) {
+            $this->uninstallDownloadedKit();
+        }
 
         throw new RuntimeException($message);
     }
 
-    private function restoreComposerJson(): void
+    private function uninstallDownloadedKit(): void
     {
-        $backup = base_path('composer.json.bak');
+        spin(
+            callback: function (): void {
+                $process = $this->runProcess(['composer', 'install', '--no-interaction', '--no-scripts']);
 
-        if ($this->files->exists($backup)) {
-            $this->files->copy($backup, base_path('composer.json'));
-            $this->files->delete($backup);
-        }
+                if (! $process->isSuccessful()) {
+                    warning("  Could not remove starter kit package: {$process->getErrorOutput()}");
+                }
+            },
+            message: 'Removing the starter kit...',
+        );
     }
 }
