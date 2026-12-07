@@ -12,7 +12,8 @@ uses(Tests\Admin\TestCase::class);
 describe(Login::class, function (): void {
     it('can render login page', function (): void {
         $this->get(Shopper::prefix().'/login')
-            ->assertSuccessful();
+            ->assertSuccessful()
+            ->assertSee(route('shopper.password.request'), false);
     });
 
     it('can authenticate', function (): void {
