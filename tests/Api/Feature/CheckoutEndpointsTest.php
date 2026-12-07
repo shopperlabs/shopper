@@ -154,6 +154,7 @@ beforeEach(function (): void {
     $this->inventory = Inventory::factory()->create([
         'is_default' => true,
         'priority' => 0,
+        'country_id' => $this->country->id,
     ]);
 
     $this->product = Product::factory()->standard()->publish()->create();
