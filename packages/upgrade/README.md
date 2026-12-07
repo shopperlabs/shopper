@@ -44,6 +44,13 @@ zero-decimal amount (XAF, JPY...) by 100, so it only applies to a store whose am
 written before 2.7 and never fixed. A store that wrote amounts on 2.7 or later holds correct rows
 the command would divide too. It runs once and refuses to run again.
 
+A store that already ran it on 2.x or on a 3.0 RC runs it once more. That run only divides rows
+written before the first run: item tax lines and, when the store currency has no decimals, fixed
+discounts without a zone and price collection rules. It lists those discounts and rules before
+asking for confirmation. A price collection rule edited after the first run keeps its value. A
+discount updated after the first run is flagged, because a use updates it too: if someone already
+corrected its value, set it again in the admin after the run.
+
 ## Documentation
 
 Read the [upgrade guide](https://docs.shopperphp.com) for the breaking changes of 3.x and

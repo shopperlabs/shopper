@@ -150,7 +150,7 @@ The developer runs the apply command in their own terminal and answers the promp
 php artisan shopper:upgrade:fix-zero-decimal-currencies
 ```
 
-The command runs once and refuses to run again.
+The command runs once and refuses to run again. A store that already ran it on 2.x or on a 3.0 RC runs it once more: that run only divides rows written before the first run (item tax lines and, when the store currency has no decimals, zone-less fixed discounts and price collection rules), lists the discounts and rules before asking, keeps price collection rules edited after the first run, and leaves everything else untouched. A discount flagged as updated after the first run was used or edited since: if someone already corrected its value, the developer sets it again in the admin after the run. Treat that run like the first one: dry run, then the developer applies it.
 
 ### Step 8: Update seeders and factories
 
