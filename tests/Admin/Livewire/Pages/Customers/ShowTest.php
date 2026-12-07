@@ -325,7 +325,7 @@ describe(Show::class, function (): void {
         ]);
 
         Livewire::test(Show::class, ['user' => $customer->id])
-            ->callAction('anonymizeAction');
+            ->callAction('anonymize');
 
         $customer->refresh();
 
