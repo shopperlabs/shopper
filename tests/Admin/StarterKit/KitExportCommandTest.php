@@ -174,6 +174,30 @@ it('versions dependencies from the project `composer.json`', function (): void {
         ->and($exportedYaml)->toContain($realVersion);
 });
 
+it('keeps the project autoload files that the kit exports', function (): void {
+    $project = $this->tempDir.'/project';
+    $this->app->setBasePath($project);
+
+    mkdir($project.'/app/Support', 0755, true);
+    mkdir($project.'/bootstrap', 0755, true);
+    file_put_contents($project.'/app/Support/helpers.php', '<?php');
+    file_put_contents($project.'/bootstrap/helpers.php', '<?php');
+    file_put_contents($project.'/composer.json', json_encode(['autoload' => ['files' => [
+        'app/Support/helpers.php',
+        'bootstrap/helpers.php',
+        'bootstrap/local.php',
+        'app/Supportive.php',
+    ]]]));
+
+    createManifest($this->kitDir, ['export_paths' => ['app/Support', 'bootstrap/helpers.php']]);
+
+    $this->artisan('shopper:kit:export', ['path' => $this->kitDir])
+        ->assertSuccessful();
+
+    expect(Manifest::fromPath($this->kitDir.'/shopper-kit.yaml')->autoloadFiles)
+        ->toBe(['app/Support/helpers.php', 'bootstrap/helpers.php']);
+});
+
 it('keeps the listing metadata when exporting', function (): void {
     createProjectFiles(base_path());
     createManifest($this->kitDir, [

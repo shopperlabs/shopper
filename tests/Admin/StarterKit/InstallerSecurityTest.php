@@ -37,6 +37,9 @@ it('rejects paths containing path traversal sequences', function (): void {
     expect($reflection->invoke($installer, '../etc/passwd'))->toBeTrue()
         ->and($reflection->invoke($installer, 'some/../../etc/passwd'))->toBeTrue()
         ->and($reflection->invoke($installer, '/absolute/path'))->toBeTrue()
+        ->and($reflection->invoke($installer, 'C:/Windows/helpers.php'))->toBeTrue()
+        ->and($reflection->invoke($installer, './C:/helpers.php'))->toBeTrue()
+        ->and($reflection->invoke($installer, '\\\\host\\share/helpers.php'))->toBeTrue()
         ->and($reflection->invoke($installer, 'resources/views/home.blade.php'))->toBeFalse()
         ->and($reflection->invoke($installer, 'routes/storefront.php'))->toBeFalse();
 });
