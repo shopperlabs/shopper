@@ -10,6 +10,8 @@ use Tests\Core\Stubs\User;
 uses(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
+    Livewire::withoutLazyLoading();
+
     $this->user = User::factory()->create();
     $this->user->givePermissionTo('products.edit');
     $this->actingAs($this->user);
