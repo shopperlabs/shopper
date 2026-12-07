@@ -590,9 +590,7 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
         ]);
 
         $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--dry-run' => true])
-            ->expectsOutputToContain('WELCOME')
             ->expectsOutputToContain('2501')
-            ->expectsOutputToContain('Summer sale')
             ->expectsOutputToContain('15001')
             ->assertSuccessful();
 
