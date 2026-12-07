@@ -53,7 +53,7 @@ final class UpgradeCommand extends Command
         info('Step 2/6: Renaming classes with Rector');
         $this->runRector();
 
-        info('Step 3/6: Migrating permissions to dot notation');
+        info('Step 3/6: Migrating permissions to 3.x');
         $this->call('shopper:upgrade:permissions', ['--force' => true]);
 
         info('Step 4/6: Reconciling the stock snapshot against the inventory ledger');
