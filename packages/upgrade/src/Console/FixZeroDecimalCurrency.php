@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Shopper\Upgrade\Console;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\Rule;
 use Shopper\Core\Models\OrderItem;
@@ -23,6 +25,10 @@ use function Laravel\Prompts\warning;
 #[AsCommand('shopper:upgrade:fix-zero-decimal-currencies')]
 final class FixZeroDecimalCurrency extends Command
 {
+    private const string APPLIED = 'zero_decimal_fix_applied';
+
+    private const string COMPLEMENT_APPLIED = 'zero_decimal_fix_complement_applied';
+
     protected $signature = 'shopper:upgrade:fix-zero-decimal-currencies
         {--dry-run : Show what would be changed without modifying data}
         {--force : Skip confirmation prompt}';
@@ -34,11 +40,17 @@ final class FixZeroDecimalCurrency extends Command
 
     public function handle(): int
     {
-        if ($this->hasAlreadyRun()) {
+        $appliedAt = $this->appliedAt();
+
+        if ($appliedAt instanceof CarbonImmutable && $this->hasAlreadyRun()) {
             warning('This fix has already been applied. Delete the `zero_decimal_fix_applied` setting to run it again (WARNING: this will divide values again).');
 
             return self::SUCCESS;
         }
+
+        $markers = $appliedAt instanceof CarbonImmutable
+            ? [self::COMPLEMENT_APPLIED]
+            : [self::APPLIED, self::COMPLEMENT_APPLIED];
 
         $currencies = DB::table(shopper_table('currencies'))
             ->whereIn('code', zero_decimal_currencies())
@@ -47,19 +59,25 @@ final class FixZeroDecimalCurrency extends Command
         if ($currencies->isEmpty()) {
             info('No zero-decimal currencies found in your database. Nothing to fix.');
 
-            $this->markAsRunUnlessDryRun();
+            $this->markAsRunUnlessDryRun($markers);
 
             return self::SUCCESS;
         }
 
         info('Zero-decimal currencies detected: '.$currencies->keys()->implode(', '));
 
-        $counts = $this->analyze($currencies);
+        if ($appliedAt instanceof CarbonImmutable) {
+            info('The fix already ran on '.$appliedAt->toDateTimeString().'. This run divides the rows it skipped that were written before that date.');
+        }
+
+        $counts = $appliedAt instanceof CarbonImmutable
+            ? $this->analyzeComplement($currencies, $appliedAt)
+            : $this->analyze($currencies);
 
         if (array_sum($counts) === 0) {
             info('All tables are clean — no rows need fixing.');
 
-            $this->markAsRunUnlessDryRun();
+            $this->markAsRunUnlessDryRun($markers);
 
             return self::SUCCESS;
         }
@@ -71,6 +89,10 @@ final class FixZeroDecimalCurrency extends Command
                 ->values()
                 ->all(),
         );
+
+        if ($appliedAt instanceof CarbonImmutable && $currencies->has(shopper_currency())) {
+            $this->listDiscountsAndRules($appliedAt);
+        }
 
         if ($this->option('dry-run')) {
             warning('Dry run — no data was modified. Run without --dry-run to apply.');
@@ -85,9 +107,12 @@ final class FixZeroDecimalCurrency extends Command
         }
 
         spin(
-            callback: fn () => DB::transaction(function () use ($currencies): void {
-                $this->markAsRun();
-                $this->applyFixes($currencies);
+            callback: fn () => DB::transaction(function () use ($currencies, $appliedAt, $markers): void {
+                $this->markAsRun($markers);
+
+                $appliedAt instanceof CarbonImmutable
+                    ? $this->applyComplement($currencies, $appliedAt)
+                    : $this->applyFixes($currencies);
             }),
             message: 'Fixing zero-decimal currency values...',
         );
@@ -223,13 +248,151 @@ final class FixZeroDecimalCurrency extends Command
             ]);
 
         $this->results['collection_rules'] = $currencies->has(shopper_currency())
-            ? $this->priceCollectionRules()
-                ->get(['id', 'value'])
-                ->each(fn (object $rule): int => DB::table(shopper_table('collection_rules'))
-                    ->where('id', $rule->id)
-                    ->update(['value' => (string) round((int) $rule->value / 100)]))
-                ->count()
+            ? $this->divideCollectionRules($this->priceCollectionRules())
             : 0;
+    }
+
+    /**
+     * @param  Collection<string, int>  $currencies
+     * @return array<string, int>
+     */
+    private function analyzeComplement(Collection $currencies, CarbonImmutable $cutOff): array
+    {
+        return [
+            'order_tax_lines' => $this->itemTaxLinesWrittenBefore($currencies->keys()->all(), $cutOff)->count(),
+            'discounts' => $currencies->has(shopper_currency())
+                ? $this->discountsWrittenBefore($cutOff)->count()
+                : 0,
+            'collection_rules' => $currencies->has(shopper_currency())
+                ? $this->collectionRulesWrittenBefore($cutOff)->count()
+                : 0,
+        ];
+    }
+
+    /**
+     * @param  Collection<string, int>  $currencies
+     */
+    private function applyComplement(Collection $currencies, CarbonImmutable $cutOff): void
+    {
+        $this->results['order_tax_lines'] = $this->itemTaxLinesWrittenBefore($currencies->keys()->all(), $cutOff)
+            ->pluck('id')
+            ->chunk(1000)
+            ->sum(fn (Collection $ids): int => DB::table(shopper_table('order_tax_lines'))
+                ->whereIn('id', $ids)
+                ->update([
+                    'amount' => DB::raw('ROUND(amount / 100.0)'),
+                ]));
+
+        $this->results['discounts'] = $currencies->has(shopper_currency())
+            ? $this->discountsWrittenBefore($cutOff)->update([
+                'value' => DB::raw('ROUND(value / 100.0)'),
+            ])
+            : 0;
+
+        $this->results['collection_rules'] = $currencies->has(shopper_currency())
+            ? $this->divideCollectionRules($this->collectionRulesWrittenBefore($cutOff))
+            : 0;
+    }
+
+    private function listDiscountsAndRules(CarbonImmutable $cutOff): void
+    {
+        $discounts = $this->discountsWrittenBefore($cutOff)
+            ->get(['id', 'code', 'value', 'updated_at'])
+            ->map(fn (object $discount): array => [
+                (string) $discount->id,
+                (string) $discount->code,
+                (string) $discount->value,
+                $this->dividedByHundred($discount->value),
+                $discount->updated_at !== null && CarbonImmutable::parse($discount->updated_at)->gte($cutOff) ? 'yes' : 'no',
+            ]);
+
+        if ($discounts->isNotEmpty()) {
+            table(
+                headers: ['Discount', 'Code', 'Value', 'Value after', 'Updated after'],
+                rows: $discounts->all(),
+            );
+        }
+
+        if ($discounts->contains(fn (array $discount): bool => $discount[4] === 'yes')) {
+            warning('A discount updated after the first run was either used or edited since. If someone already corrected its value, set it again in the admin after this run.');
+        }
+
+        $rules = $this->collectionRulesWrittenBefore($cutOff)->get(['id', 'collection_id', 'value']);
+
+        if ($rules->isNotEmpty()) {
+            $collections = DB::table(shopper_table('collections'))
+                ->whereIn('id', $rules->pluck('collection_id'))
+                ->pluck('name', 'id');
+
+            table(
+                headers: ['Rule', 'Collection', 'Value', 'Value after'],
+                rows: $rules
+                    ->map(fn (object $rule): array => [
+                        (string) $rule->id,
+                        (string) $collections->get($rule->collection_id),
+                        (string) $rule->value,
+                        $this->dividedByHundred($rule->value),
+                    ])
+                    ->all(),
+            );
+        }
+    }
+
+    private function divideCollectionRules(Builder $rules): int
+    {
+        return $rules
+            ->get(['id', 'value'])
+            ->each(fn (object $rule): int => DB::table(shopper_table('collection_rules'))
+                ->where('id', $rule->id)
+                ->update(['value' => $this->dividedByHundred($rule->value)]))
+            ->count();
+    }
+
+    private function dividedByHundred(int|string $value): string
+    {
+        return (string) round((int) $value / 100);
+    }
+
+    /**
+     * @param  array<int, string>  $currencyCodes
+     */
+    private function itemTaxLinesWrittenBefore(array $currencyCodes, CarbonImmutable $cutOff): Builder
+    {
+        $taxLines = shopper_table('order_tax_lines');
+        $items = shopper_table('order_items');
+        $itemMorphAlias = Relation::getMorphAlias(OrderItem::class);
+
+        return DB::table($taxLines)
+            ->where('taxable_type', $itemMorphAlias)
+            ->whereIn('taxable_id', DB::table($items)
+                ->whereIn('order_id', $this->orderIdsForCurrencies($currencyCodes)->where('created_at', '<', $cutOff))
+                ->where($items.'.tax_amount', '<>', fn (Builder $query): Builder => $query
+                    ->from($taxLines)
+                    ->selectRaw('SUM(amount)')
+                    ->where('taxable_type', $itemMorphAlias)
+                    ->whereColumn($taxLines.'.taxable_id', $items.'.id'))
+                ->select('id'));
+    }
+
+    private function discountsWrittenBefore(CarbonImmutable $cutOff): Builder
+    {
+        return DB::table(shopper_table('discounts'))
+            ->where('type', DiscountType::FixedAmount->value)
+            ->whereNull('zone_id')
+            ->where(fn (Builder $query): Builder => $query
+                ->where('created_at', '<', $cutOff)
+                ->orWhereNull('created_at'));
+    }
+
+    private function collectionRulesWrittenBefore(CarbonImmutable $cutOff): Builder
+    {
+        return $this->priceCollectionRules()
+            ->where(fn (Builder $query): Builder => $query
+                ->where('created_at', '<', $cutOff)
+                ->orWhereNull('created_at'))
+            ->where(fn (Builder $query): Builder => $query
+                ->where('updated_at', '<', $cutOff)
+                ->orWhereNull('updated_at'));
     }
 
     /**
@@ -300,25 +463,56 @@ final class FixZeroDecimalCurrency extends Command
             ->select('id');
     }
 
+    private function appliedAt(): ?CarbonImmutable
+    {
+        $marker = DB::table(shopper_table('settings'))
+            ->where('key', self::APPLIED)
+            ->first(['value']);
+
+        if ($marker === null) {
+            return null;
+        }
+
+        $appliedAt = json_decode((string) $marker->value);
+
+        throw_unless(
+            is_string($appliedAt) && $appliedAt !== '',
+            RuntimeException::class,
+            'The `zero_decimal_fix_applied` setting holds no date. Set it to the date of the first run, or delete it if the fix never ran.',
+        );
+
+        return CarbonImmutable::parse($appliedAt)->setTimezone(config('app.timezone'));
+    }
+
     private function hasAlreadyRun(): bool
     {
         return DB::table(shopper_table('settings'))
-            ->where('key', 'zero_decimal_fix_applied')
+            ->where('key', self::COMPLEMENT_APPLIED)
             ->exists();
     }
 
-    private function markAsRunUnlessDryRun(): void
+    /**
+     * @param  array<int, string>  $markers
+     */
+    private function markAsRunUnlessDryRun(array $markers): void
     {
         if (! $this->option('dry-run')) {
-            $this->markAsRun();
+            $this->markAsRun($markers);
         }
     }
 
-    private function markAsRun(): void
+    /**
+     * @param  array<int, string>  $markers
+     */
+    private function markAsRun(array $markers): void
     {
-        DB::table(shopper_table('settings'))->insert([
-            'key' => 'zero_decimal_fix_applied',
-            'value' => json_encode(now()->toIso8601String()),
-        ]);
+        DB::table(shopper_table('settings'))->upsert(
+            array_map(fn (string $marker): array => [
+                'key' => $marker,
+                'value' => json_encode(now()->toIso8601String()),
+            ], $markers),
+            ['key'],
+            ['value'],
+        );
     }
 }

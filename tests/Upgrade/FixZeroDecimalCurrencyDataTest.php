@@ -24,6 +24,31 @@ use Shopper\Core\Models\Zone;
 
 uses(Tests\Upgrade\TestCase::class);
 
+function markZeroDecimalFixApplied(string $at): void
+{
+    DB::table(shopper_table('settings'))->insert([
+        'key' => 'zero_decimal_fix_applied',
+        'value' => json_encode($at),
+    ]);
+}
+
+function xafOrderItemTaxLine(string $orderedAt, int $itemTaxAmount, int $amount): OrderTaxLine
+{
+    $item = OrderItem::factory()->create([
+        'order_id' => Order::factory()->create(['currency_code' => 'XAF', 'created_at' => $orderedAt])->id,
+        'tax_amount' => $itemTaxAmount,
+    ]);
+
+    return OrderTaxLine::query()->create([
+        'taxable_type' => $item->getMorphClass(),
+        'taxable_id' => $item->id,
+        'code' => 'VAT',
+        'name' => 'VAT 19.25%',
+        'rate' => 19.25,
+        'amount' => $amount,
+    ]);
+}
+
 beforeEach(function (): void {
     setupCurrencies(['USD', 'XAF']);
 
@@ -384,6 +409,310 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
 
         expect(DB::table(shopper_table('prices'))->where('currency_id', $this->xaf->id)->value('amount'))
             ->toBe(60000);
+    });
+
+    it('divides item `order_tax_lines`, zone-less fixed `discounts` and price `collection_rules` written before the 2.x fix ran', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $taxLine = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+        $percentage = Discount::factory()->create(['type' => 'percentage', 'value' => 20, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+        $collection = Collection::factory()->create();
+        $priceRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::ProductPrice, 'value' => '1500000', 'created_at' => '2026-03-01 10:00:00', 'updated_at' => '2026-03-01 10:00:00']);
+        $compareRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::CompareAtPrice, 'value' => '2000050', 'created_at' => null, 'updated_at' => null]);
+        $stockRule = CollectionRule::factory()->create(['collection_id' => $collection->id, 'rule' => Rule::InventoryStock, 'value' => '500', 'created_at' => '2026-03-01 10:00:00', 'updated_at' => '2026-03-01 10:00:00']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('order_tax_lines'))->find($taxLine->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('discounts'))->find($percentage->id)->value)->toBe(20)
+            ->and(DB::table(shopper_table('collection_rules'))->find($priceRule->id)->value)->toBe('15000')
+            ->and(DB::table(shopper_table('collection_rules'))->find($compareRule->id)->value)->toBe('20001')
+            ->and(DB::table(shopper_table('collection_rules'))->find($stockRule->id)->value)->toBe('500')
+            ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeTrue();
+    });
+
+    it('keeps rows created after the 2.x fix ran', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $before = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $after = xafOrderItemTaxLine('2026-05-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 5000, 'zone_id' => null, 'created_at' => '2026-05-01 10:00:00']);
+        $rule = CollectionRule::factory()->create([
+            'collection_id' => Collection::factory()->create()->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '15000',
+            'created_at' => '2026-05-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('order_tax_lines'))->find($before->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($after->id)->amount)->toBe(11550)
+            ->and(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('collection_rules'))->find($rule->id)->value)->toBe('15000');
+    });
+
+    it('keeps item `order_tax_lines` that already add up to the item `tax_amount`', function (): void {
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $inflated = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $divided = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 116);
+        $firstRate = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 150, amount: 100);
+        $secondRate = OrderTaxLine::query()->create([
+            'taxable_type' => $firstRate->taxable_type,
+            'taxable_id' => $firstRate->taxable_id,
+            'code' => 'CAC',
+            'name' => 'CAC 10%',
+            'rate' => 10,
+            'amount' => 50,
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('order_tax_lines'))->find($inflated->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($divided->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($firstRate->id)->amount)->toBe(100)
+            ->and(DB::table(shopper_table('order_tax_lines'))->find($secondRate->id)->amount)->toBe(50);
+    });
+
+    it('leaves the sets the 2.x fix divided untouched when running the complement', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $zone = Zone::factory()->create(['currency_id' => $this->xaf->id]);
+        $product = Product::factory()->create();
+        $price = Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $this->xaf->id,
+            'amount' => 600,
+            'created_at' => '2026-03-01 10:00:00',
+        ]);
+        $taxLine = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $option = CarrierOption::factory()->create([
+            'zone_id' => $zone->id,
+            'carrier_id' => Carrier::factory()->create()->id,
+            'price' => 600,
+            'created_at' => '2026-03-01 10:00:00',
+        ]);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 5000, 'zone_id' => $zone->id, 'created_at' => '2026-03-01 10:00:00']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('order_tax_lines'))->find($taxLine->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('order_items'))->find($taxLine->taxable_id)->tax_amount)->toBe(116)
+            ->and(DB::table(shopper_table('prices'))->find($price->id)->amount)->toBe(600)
+            ->and(DB::table(shopper_table('carrier_options'))->find($option->id)->price)->toBe(600)
+            ->and(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000);
+    });
+
+    it('reads the cut-off from a 2.x marker value', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+01:00');
+
+        $before = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-04-10 08:29:00']);
+        $after = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 5000, 'zone_id' => null, 'created_at' => '2026-04-10 08:31:00']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($before->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('discounts'))->find($after->id)->value)->toBe(5000);
+    });
+
+    it('runs the complement only once', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000);
+    });
+
+    it('never runs the complement after a full 3.x run', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000)
+            ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeTrue();
+    });
+
+    it('runs the full fix again once its marker is deleted', function (): void {
+        $product = Product::factory()->create();
+        $price = Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $this->xaf->id,
+            'amount' => 60000,
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+
+        DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_applied')->delete();
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('prices'))->find($price->id)->amount)->toBe(6);
+    });
+
+    it('lists the discounts and rules it would divide on `--dry-run` without writing the marker', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $discount = Discount::factory()->create([
+            'code' => 'WELCOME',
+            'type' => 'fixed_amount',
+            'value' => 250050,
+            'zone_id' => null,
+            'created_at' => '2026-03-01 10:00:00',
+        ]);
+        CollectionRule::factory()->create([
+            'collection_id' => Collection::factory()->create(['name' => 'Summer sale'])->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '1500050',
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-03-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--dry-run' => true])
+            ->expectsOutputToContain('2501')
+            ->expectsOutputToContain('15001')
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(250050)
+            ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeFalse();
+    });
+
+    it('keeps price `collection_rules` edited after the 2.x fix ran', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $collection = Collection::factory()->create();
+        $edited = CollectionRule::factory()->create([
+            'collection_id' => $collection->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '15000',
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-05-01 10:00:00',
+        ]);
+        $untouched = CollectionRule::factory()->create([
+            'collection_id' => $collection->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '1500000',
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-03-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('collection_rules'))->find($edited->id)->value)->toBe('15000')
+            ->and(DB::table(shopper_table('collection_rules'))->find($untouched->id)->value)->toBe('15000');
+    });
+
+    it('warns about zone-less `discounts` updated after the 2.x fix ran', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 5000,
+            'zone_id' => null,
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-05-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--dry-run' => true])
+            ->expectsOutputToContain('updated after the first run')
+            ->assertSuccessful();
+    });
+
+    it('refuses to run when the 2.x marker holds no date', function (): void {
+        DB::table(shopper_table('settings'))->insert(['key' => 'zero_decimal_fix_applied', 'value' => null]);
+
+        $product = Product::factory()->create();
+        $price = Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $this->xaf->id,
+            'amount' => 600,
+        ]);
+
+        expect(fn () => $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->run())
+            ->toThrow(RuntimeException::class);
+
+        expect(DB::table(shopper_table('prices'))->find($price->id)->amount)->toBe(600);
+    });
+
+    it('skips zone-less `discounts` and `collection_rules` in the complement when the store currency has decimals', function (): void {
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $taxLine = xafOrderItemTaxLine('2026-03-01 10:00:00', itemTaxAmount: 116, amount: 11550);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+        $rule = CollectionRule::factory()->create([
+            'collection_id' => Collection::factory()->create()->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '1500000',
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-03-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('order_tax_lines'))->find($taxLine->id)->amount)->toBe(116)
+            ->and(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(500000)
+            ->and(DB::table(shopper_table('collection_rules'))->find($rule->id)->value)->toBe('1500000');
+    });
+
+    it('marks the complement as applied when there is nothing to divide', function (): void {
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeTrue();
+    });
+
+    it('rolls back the complement and its marker when a fix fails midway', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => null, 'created_at' => '2026-03-01 10:00:00']);
+        CollectionRule::factory()->create([
+            'collection_id' => Collection::factory()->create()->id,
+            'rule' => Rule::ProductPrice,
+            'value' => '1500000',
+            'created_at' => '2026-03-01 10:00:00',
+            'updated_at' => '2026-03-01 10:00:00',
+        ]);
+
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_starts_with($query->sql, 'update') && str_contains($query->sql, shopper_table('collection_rules'))) {
+                throw new RuntimeException('Connection lost');
+            }
+        });
+
+        expect(fn () => $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->run())
+            ->toThrow(RuntimeException::class, 'Connection lost');
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(500000)
+            ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeFalse();
     });
 })
     ->group('upgrade');
