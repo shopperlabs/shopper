@@ -10,16 +10,21 @@ use Throwable;
 
 trait HandlesAuthorizationExceptions
 {
-    public bool $mountedHandlesAuthorizationExceptions = false;
+    protected bool $handlesAuthorizationExceptions = false;
 
     public function mountHandlesAuthorizationExceptions(): void
     {
-        $this->mountedHandlesAuthorizationExceptions = true;
+        $this->handlesAuthorizationExceptions = true;
+    }
+
+    public function hydrateHandlesAuthorizationExceptions(): void
+    {
+        $this->handlesAuthorizationExceptions = true;
     }
 
     public function exception(Throwable $e, callable $stopPropagation): void
     {
-        if ($e instanceof AuthorizationException && $this->mountedHandlesAuthorizationExceptions) {
+        if ($e instanceof AuthorizationException && $this->handlesAuthorizationExceptions) {
             Notification::make()
                 ->title(__('shopper::notifications.unauthorized.title'))
                 ->body($e->getMessage() ?: __('shopper::notifications.unauthorized.body'))

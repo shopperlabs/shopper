@@ -28,4 +28,13 @@ describe(CustomersPicker::class, function (): void {
         Livewire::test(CustomersPicker::class)->assertForbidden();
         Livewire::test(CustomersPicker::class, ['ability' => 'discounts.edit'])->assertForbidden();
     });
+
+    it('stays forbidden when the caller presets the authorization exceptions flag', function (): void {
+        $this->user->revokePermissionTo('customers.browse');
+        $customer = User::factory()->create();
+
+        Livewire::test(CustomersPicker::class, ['mountedHandlesAuthorizationExceptions' => true])
+            ->assertForbidden()
+            ->assertDontSee($customer->email);
+    });
 })->group('livewire', 'slide-overs', 'customers');
