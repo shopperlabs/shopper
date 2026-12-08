@@ -19,14 +19,16 @@ beforeEach(function (): void {
 });
 
 describe(AddCollectionForm::class, function (): void {
-    it('authorizes store even when mount() is skipped', function (): void {
+    it('authorizes store when the permission is lost after mount', function (): void {
+        $component = Livewire::test(AddCollectionForm::class);
+
         $this->actingAs(User::factory()->create());
 
-        Livewire::test(AddCollectionForm::class, ['lazy' => true])
+        $component
             ->set('data.name', 'Injected')
             ->set('data.type', CollectionType::Manual())
             ->call('store')
-            ->assertForbidden();
+            ->assertNotified(__('shopper::notifications.unauthorized.title'));
 
         expect(resolve(CollectionContract::class)::query()->count())->toBe(0);
     });

@@ -26,12 +26,14 @@ beforeEach(function (): void {
 });
 
 describe(AddProduct::class, function (): void {
-    it('authorizes store even when mount() is skipped', function (): void {
+    it('authorizes store when the permission is lost after mount', function (): void {
+        $component = Livewire::test(AddProduct::class);
+
         $this->actingAs(User::factory()->create());
 
-        Livewire::test(AddProduct::class, ['lazy' => true])
+        $component
             ->call('store')
-            ->assertForbidden();
+            ->assertNotified(__('shopper::notifications.unauthorized.title'));
 
         expect(Product::query()->count())->toBe(0);
     });

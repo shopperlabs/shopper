@@ -29,12 +29,14 @@ describe(ImportCsv::class, function (): void {
             ->assertForbidden();
     });
 
-    it('authorizes store even when mount() is skipped', function (): void {
+    it('authorizes store when the permission is lost after mount', function (): void {
+        $component = Livewire::test(ImportCsv::class);
+
         $this->actingAs(User::factory()->create());
 
-        Livewire::test(ImportCsv::class, ['lazy' => true])
+        $component
             ->call('store')
-            ->assertForbidden();
+            ->assertNotified(__('shopper::notifications.unauthorized.title'));
 
         expect(ProductImport::query()->count())->toBe(0);
     });
