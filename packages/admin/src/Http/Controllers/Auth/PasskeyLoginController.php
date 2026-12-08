@@ -37,6 +37,7 @@ final class PasskeyLoginController
         Shopper::auth()->login($passkey->user, $request->remember());
 
         $request->session()->regenerate();
+        $request->session()->put('shopper.auth.user', $passkey->user->getAuthIdentifier());
 
         $response = app(LoginResponse::class)->toResponse($request);
 
