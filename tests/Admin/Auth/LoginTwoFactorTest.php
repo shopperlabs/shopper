@@ -151,7 +151,7 @@ describe('Login Two-Factor Authentication', function (): void {
             }
 
             if ($retrievals === 2) {
-                $lockedOnReload = Cache::lock('shopper.2fa.recovery.'.$userId)->isLocked();
+                $lockedOnReload = ! Cache::lock('shopper.2fa.recovery.'.$userId)->get();
             }
         });
 
