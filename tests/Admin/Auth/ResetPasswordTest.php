@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
+use Shopper\Facades\Shopper;
 use Shopper\Livewire\Pages\Auth\ResetPassword;
+use Tests\Core\Stubs\User;
 
 uses(Tests\Admin\TestCase::class);
 
@@ -36,5 +39,22 @@ describe(ResetPassword::class, function (): void {
             ->set('data.password', 'Password123!')
             ->call('resetPassword')
             ->assertHasErrors(['data.email' => 'email']);
+    });
+
+    it('keeps the session it opens once the user turns on two factor', function (): void {
+        config()->set('shopper.auth.2fa_enabled', true);
+
+        $user = User::factory()->create();
+
+        Livewire::test(ResetPassword::class, ['token' => Password::broker()->createToken($user)])
+            ->set('data.email', $user->email)
+            ->set('data.password', 'NewPassword123!')
+            ->set('data.password_confirmation', 'NewPassword123!')
+            ->call('resetPassword')
+            ->assertRedirect(route('shopper.login'));
+
+        Shopper::auth()->user()->forceFill(['store_two_factor_secret' => encrypt('secret')])->save();
+
+        $this->get(route('shopper.forbidden'))->assertOk();
     });
 })->group('livewire', 'auth');

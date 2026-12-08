@@ -87,6 +87,7 @@ describe('Passkey login', function (): void {
             ->assertJson(['redirect' => route('shopper.dashboard')]);
 
         $this->assertAuthenticatedAs($this->user, config('shopper.auth.guard'));
+        $this->get(route('shopper.forbidden'))->assertOk();
     });
 
     it('rejects a login credential without a pending challenge', function (): void {

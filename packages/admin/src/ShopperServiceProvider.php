@@ -23,6 +23,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -153,6 +154,11 @@ final class ShopperServiceProvider extends PackageServiceProvider
         $this->app->register(ComponentsServiceProvider::class);
 
         $this->app['events']->listen(OrderCreated::class, EnsureCustomerRole::class);
+        $this->app['events']->listen(Login::class, function (Login $event): void {
+            if ($event->guard === config('shopper.auth.guard')) {
+                session()->forget('shopper.auth.user');
+            }
+        });
 
         if (config('shopper.admin.notifications.database.enabled')) {
             $this->app->register(EventServiceProvider::class);

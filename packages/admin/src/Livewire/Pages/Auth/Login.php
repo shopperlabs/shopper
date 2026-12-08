@@ -220,6 +220,7 @@ final class Login extends Component implements HasSchemas
         Shopper::auth()->login($user, $remember);
 
         session()->regenerate();
+        session()->put('shopper.auth.user', $user->getAuthIdentifier());
 
         return app(LoginResponse::class);
     }
