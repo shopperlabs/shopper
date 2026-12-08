@@ -89,7 +89,6 @@
         {{ $slot }}
 
         @livewire(\Filament\Notifications\Livewire\Notifications::class)
-        @livewire('slide-over-panel')
 
         @filamentScripts
 
