@@ -16,6 +16,7 @@ use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -110,6 +111,12 @@ final class ShopperServiceProvider extends PackageServiceProvider
 
         $this->app->register(SidebarServiceProvider::class);
         $this->app->register(ComponentsServiceProvider::class);
+
+        $this->app['events']->listen(Login::class, function (Login $event): void {
+            if ($event->guard === config('shopper.auth.guard')) {
+                session()->forget('shopper.auth.user');
+            }
+        });
 
         $this->app->scoped('shopper', fn (): ShopperPanel => new ShopperPanel);
 

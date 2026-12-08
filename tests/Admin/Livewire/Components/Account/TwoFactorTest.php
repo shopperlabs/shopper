@@ -47,6 +47,16 @@ describe(TwoFactor::class, function (): void {
         Event::assertDispatched(TwoFactorAuthenticationEnabled::class);
     });
 
+    it('keeps the panel session of a user who turns on two factor', function (): void {
+        config()->set('shopper.auth.2fa_enabled', true);
+        session()->put('auth.password_confirmed_at', time());
+
+        Livewire::test(TwoFactor::class)
+            ->call('enableTwoFactorAuthentication', app(Shopper\Actions\Auth\EnableTwoFactorAuthentication::class));
+
+        $this->get(route('shopper.forbidden'))->assertOk();
+    });
+
     it('shows enabled state when user has two factor secret', function (): void {
         $this->user->forceFill([
             'store_two_factor_secret' => encrypt('secret'),

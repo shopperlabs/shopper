@@ -163,6 +163,77 @@ describe('Login Two-Factor Authentication', function (): void {
         $this->assertGuest(config('shopper.auth.guard'));
     });
 
+    it('signs out a two factor user whose session was opened outside the panel login', function (): void {
+        Shopper::auth()->login($this->user);
+
+        $this->get(route('shopper.forbidden'))->assertRedirect(route('shopper.login'));
+
+        $this->assertGuest(config('shopper.auth.guard'));
+    });
+
+    it('keeps the remember token of a two factor user signed out of the panel', function (): void {
+        $this->user->forceFill(['remember_token' => 'remember-token'])->save();
+
+        Shopper::auth()->login($this->user);
+
+        $this->get(route('shopper.forbidden'))->assertRedirect(route('shopper.login'));
+
+        expect($this->user->fresh()->getRememberToken())->toBe('remember-token');
+    });
+
+    it('signs out a two factor user signed in again after a logout that kept the session', function (): void {
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('twoFactorData.code', app(Google2FA::class)->getCurrentOtp($this->secret))
+            ->call('authenticate')
+            ->assertRedirect(route('shopper.dashboard'));
+
+        Shopper::auth()->logout();
+        Shopper::auth()->login($this->user);
+
+        $this->get(route('shopper.forbidden'))->assertRedirect(route('shopper.login'));
+    });
+
+    it('keeps a user without two factor signed in when the session was opened outside the panel login', function (): void {
+        Shopper::auth()->login(User::factory()->create());
+
+        $this->get(route('shopper.forbidden'))->assertOk();
+    });
+
+    it('keeps a two factor user signed in when two factor is turned off', function (): void {
+        config()->set('shopper.auth.2fa_enabled', false);
+
+        Shopper::auth()->login($this->user);
+
+        $this->get(route('shopper.forbidden'))->assertOk();
+    });
+
+    it('signs out a two factor user who replaced the panel user of the session', function (): void {
+        Livewire::test(Login::class)
+            ->set('data.email', User::factory()->create()->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->assertRedirect(route('shopper.dashboard'));
+
+        Shopper::auth()->login($this->user);
+
+        $this->get(route('shopper.forbidden'))->assertRedirect(route('shopper.login'));
+    });
+
+    it('keeps the panel session opened through the two factor challenge', function (): void {
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('twoFactorData.code', app(Google2FA::class)->getCurrentOtp($this->secret))
+            ->call('authenticate')
+            ->assertRedirect(route('shopper.dashboard'));
+
+        $this->get(route('shopper.forbidden'))->assertOk();
+    });
+
     it('authenticates user with valid recovery code', function (): void {
         $component = Livewire::test(Login::class)
             ->set('data.email', $this->user->email)
