@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
+use Shopper\Facades\Shopper;
 use Shopper\Livewire\SlideOvers\CreateTeamMember;
 use Shopper\Models\Role;
 use Shopper\Notifications\AdminSendCredentials;
@@ -112,6 +114,14 @@ describe(CreateTeamMember::class, function (): void {
                     'email' => $newUser->email,
                 ]),
         );
+    });
+
+    it('builds the invitation link on the application url, not on the request host', function (): void {
+        config(['app.url' => 'https://shop.example']);
+        $this->app->instance('request', Request::create('http://attacker.test/livewire/update'));
+
+        expect((new AdminSendCredentials('token'))->toMail($this->user)->actionUrl)
+            ->toBe('https://shop.example/'.Shopper::prefix().'/password/reset/token?email='.urlencode($this->user->email));
     });
 
     it('warns when the invitation link was refused', function (): void {

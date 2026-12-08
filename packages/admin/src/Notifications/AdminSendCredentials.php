@@ -32,7 +32,7 @@ final class AdminSendCredentials extends Notification
             ->line(__('shopper::mails.admin.set_password'))
             ->action(
                 __('shopper::mails.admin.set_password_action'),
-                route('shopper.password.reset', ['token' => $this->token, 'email' => $notifiable->email])
+                AdminResetPassword::resetUrl($this->token, $notifiable->email)
             )
             ->line(__('shopper::mails.admin.link_expiry', [
                 'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
