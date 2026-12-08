@@ -26,7 +26,7 @@ describe(AddCollectionForm::class, function (): void {
             ->set('data.name', 'Injected')
             ->set('data.type', CollectionType::Manual())
             ->call('store')
-            ->assertForbidden();
+            ->assertNotified(__('shopper::notifications.unauthorized.title'));
 
         expect(resolve(CollectionContract::class)::query()->count())->toBe(0);
     });
