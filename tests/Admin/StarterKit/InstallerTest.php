@@ -188,3 +188,52 @@ it('leaves the project `composer.json` as it was once the kit repository is remo
 
     JSON,
 ]);
+
+function writeStarterKitRequiringPhp(string $basePath, string $constraint): void
+{
+    mkdir($basePath.'/vendor/test/kit', 0755, true);
+    file_put_contents($basePath.'/vendor/test/kit/shopper-kit.yaml', "name: \"Test Kit\"\nexport_paths: [app]\nphp: \"{$constraint}\"");
+}
+
+it('stops the install when the developer refuses a kit version requirement the project does not meet', function (): void {
+    writeStarterKitRequiringPhp($this->tempDir, '>=99.0');
+    file_put_contents($this->tempDir.'/composer.json', $composerJson = '{"require": {}}');
+    file_put_contents($this->tempDir.'/composer.lock', $composerLock = '{"packages": []}');
+
+    Prompt::fake([Key::ENTER]);
+
+    $installer = starterKitInstaller($this->tempDir, force: false);
+    runInstallerSteps($installer, 'backupComposerFiles', 'loadManifest');
+    file_put_contents($this->tempDir.'/composer.json', '{"require": {"test/kit": "dev-main"}}');
+    file_put_contents($this->tempDir.'/composer.lock', '{"packages": [{"name": "test/kit"}]}');
+
+    expect(fn () => runInstallerSteps($installer, 'validateRequirements'))
+        ->toThrow(RuntimeException::class, 'PHP version mismatch.')
+        ->and(file_get_contents($this->tempDir.'/composer.json'))->toBe($composerJson)
+        ->and(file_get_contents($this->tempDir.'/composer.lock'))->toBe($composerLock)
+        ->and($this->tempDir.'/composer.json.bak')->not->toBeFile()
+        ->and($this->tempDir.'/composer.lock.bak')->not->toBeFile();
+});
+
+it('keeps installing a kit whose version requirement is not met when the developer confirms or forces it', function (bool $force, array $keys): void {
+    writeStarterKitRequiringPhp($this->tempDir, '>=99.0');
+
+    Prompt::fake($keys);
+
+    runInstallerSteps(starterKitInstaller($this->tempDir, $force), 'loadManifest', 'validateRequirements');
+
+    Prompt::assertOutputContains('does not satisfy the kit requirement [>=99.0]');
+})->with([
+    'confirmed' => [false, ['y', Key::ENTER]],
+    'forced' => [true, []],
+]);
+
+it('skips a kit version requirement it cannot parse', function (): void {
+    writeStarterKitRequiringPhp($this->tempDir, 'not-a-constraint');
+
+    Prompt::fake();
+
+    runInstallerSteps(starterKitInstaller($this->tempDir, force: false), 'loadManifest', 'validateRequirements');
+
+    Prompt::assertOutputDoesntContain('does not satisfy');
+});
