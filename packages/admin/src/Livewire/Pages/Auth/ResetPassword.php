@@ -99,6 +99,7 @@ final class ResetPassword extends Component implements HasSchemas
                 }
 
                 Shopper::auth()->login($user);
+                session()->put('shopper.auth.user', $user->getAuthIdentifier());
             }
         );
 

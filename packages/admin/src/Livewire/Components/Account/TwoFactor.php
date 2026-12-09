@@ -44,6 +44,8 @@ class TwoFactor extends Component implements HasActions, HasSchemas
 
         $enable($this->user);
 
+        session()->put('shopper.auth.user', shopper()->auth()->id());
+
         $this->showingQrCode = true;
         $this->showingRecoveryCodes = true;
 

@@ -6,6 +6,7 @@ namespace Shopper\Http\Middleware;
 
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Shopper\Contracts\HasStoreAuthentication;
 
 class Authenticate extends Middleware
 {
@@ -21,6 +22,20 @@ class Authenticate extends Middleware
         $guard = $this->auth->guard($guardName);
 
         if (! $guard->check()) {
+            $this->unauthenticated($request, $guards);
+        }
+
+        $user = $guard->user();
+
+        if (config('shopper.auth.2fa_enabled')
+            && $user instanceof HasStoreAuthentication
+            && $user->getStoreAuthenticationSecret()
+            && $request->session()->get('shopper.auth.user') !== $user->getAuthIdentifier()) {
+            $guard->logoutCurrentDevice();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             $this->unauthenticated($request, $guards);
         }
 
