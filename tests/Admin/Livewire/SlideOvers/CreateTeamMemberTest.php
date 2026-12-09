@@ -14,10 +14,11 @@ uses(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();
-    $this->user->givePermissionTo('view_users', 'access_setting');
-    $this->actingAs($this->user);
-
     $this->role = Role::query()->where('name', 'manager')->first();
+    $this->role->givePermissionTo('access_dashboard');
+
+    $this->user->givePermissionTo('view_users', 'access_setting', 'access_dashboard');
+    $this->actingAs($this->user);
 });
 
 describe(CreateTeamMember::class, function (): void {
@@ -80,6 +81,19 @@ describe(CreateTeamMember::class, function (): void {
             ])
             ->call('store')
             ->assertHasFormErrors(['email' => 'email']);
+    });
+
+    it('validates email uniqueness', function (): void {
+        Livewire::test(CreateTeamMember::class)
+            ->fillForm([
+                'email' => $this->user->email,
+                'password' => 'password123',
+                'first_name' => 'John',
+                'last_name' => 'Doe',
+                'role_id' => $this->role->id,
+            ])
+            ->call('store')
+            ->assertHasFormErrors(['email' => 'unique']);
     });
 
     it('hashes password before storing', function (): void {

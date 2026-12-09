@@ -16,7 +16,6 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -70,6 +69,7 @@ class CreateTeamMember extends SlideOverComponent implements HasActions, HasSche
                         TextInput::make('email')
                             ->label(__('shopper::forms.label.email'))
                             ->email()
+                            ->unique(config('auth.providers.users.model'), 'email')
                             ->required(),
                         TextInput::make('password')
                             ->label(__('shopper::forms.label.password'))
@@ -108,11 +108,10 @@ class CreateTeamMember extends SlideOverComponent implements HasActions, HasSche
                             ->label(__('shopper::pages/settings/staff.choose_role'))
                             ->options(
                                 Role::query()
+                                    ->with('permissions')
                                     ->where('name', '<>', config('shopper.admin.roles.user'))
-                                    ->unless(
-                                        $this->actingUserIsAdmin(),
-                                        fn (Builder $query): Builder => $query->where('name', '<>', config('shopper.admin.roles.admin'))
-                                    )
+                                    ->get()
+                                    ->filter(fn (Role $role): bool => $this->canAssignRole($role))
                                     ->pluck('display_name', 'id')
                             )
                             ->required(),
@@ -132,9 +131,9 @@ class CreateTeamMember extends SlideOverComponent implements HasActions, HasSche
         $userModel = config('auth.providers.users.model');
 
         /** @var Role $role */
-        $role = Role::findById((int) $data['role_id']);
+        $role = Role::query()->with('permissions')->findOrFail($data['role_id']);
 
-        $this->authorizeTeamManagement($role);
+        $this->authorizeRoleAssignment($role);
 
         /** @var ShopperUser $user */
         $user = $userModel::query()->create([
@@ -149,7 +148,7 @@ class CreateTeamMember extends SlideOverComponent implements HasActions, HasSche
             'email_verified_at' => now()->toDateTimeString(),
         ]);
 
-        $user->assignRole([$role->name]);
+        $user->assignRole($role);
 
         $this->dispatch('teamUpdate');
 
