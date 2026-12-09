@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
+use Shopper\Facades\Shopper;
 use Shopper\Livewire\Pages\Auth\Login;
 use Tests\Core\Stubs\User;
 
@@ -65,6 +68,98 @@ describe('Login Two-Factor Authentication', function (): void {
             ->call('authenticate')
             ->assertHasErrors(['twoFactorData.code']);
 
+        $this->assertGuest(config('shopper.auth.guard'));
+    });
+
+    it('rejects a two factor code that was already used', function (): void {
+        $code = app(Google2FA::class)->getCurrentOtp($this->secret);
+
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('twoFactorData.code', $code)
+            ->call('authenticate')
+            ->assertRedirect(route('shopper.dashboard'));
+
+        Shopper::auth()->logout();
+        $this->travel(60)->seconds();
+
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('twoFactorData.code', $code)
+            ->call('authenticate')
+            ->assertHasErrors(['twoFactorData.code']);
+
+        $this->assertGuest(config('shopper.auth.guard'));
+    });
+
+    it('refuses a recovery code while another sign in is consuming one', function (): void {
+        $lock = Cache::lock('shopper.2fa.recovery.'.$this->user->getKey(), 10);
+        $lock->get();
+
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('useRecoveryCode', true)
+            ->set('twoFactorData.recovery_code', 'recovery-code-1')
+            ->call('authenticate')
+            ->assertHasErrors(['twoFactorData.recovery_code']);
+
+        $lock->release();
+
+        $this->assertGuest(config('shopper.auth.guard'));
+        expect(json_decode(decrypt($this->user->fresh()->store_two_factor_recovery_codes), true))
+            ->toContain('recovery-code-1');
+    });
+
+    it('accepts a valid two factor code when the cache store keeps nothing', function (): void {
+        config()->set('cache.stores.null', ['driver' => 'null']);
+        config()->set('cache.default', 'null');
+
+        Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('twoFactorData.code', app(Google2FA::class)->getCurrentOtp($this->secret))
+            ->call('authenticate')
+            ->assertRedirect(route('shopper.dashboard'));
+    });
+
+    it('rejects a recovery code consumed after the user was loaded', function (): void {
+        $component = Livewire::test(Login::class)
+            ->set('data.email', $this->user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate')
+            ->set('useRecoveryCode', true)
+            ->set('twoFactorData.recovery_code', 'recovery-code-1');
+
+        $userId = $this->user->getKey();
+        $retrievals = 0;
+        $lockedOnReload = false;
+
+        Event::listen('eloquent.retrieved: '.User::class, function () use ($userId, &$retrievals, &$lockedOnReload): void {
+            $retrievals++;
+
+            if ($retrievals === 1) {
+                User::query()->whereKey($userId)->update([
+                    'store_two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-2'])),
+                ]);
+            }
+
+            if ($retrievals === 2) {
+                $lockedOnReload = ! Cache::lock('shopper.2fa.recovery.'.$userId)->get();
+            }
+        });
+
+        $component
+            ->call('authenticate')
+            ->assertHasErrors(['twoFactorData.recovery_code']);
+
+        expect($lockedOnReload)->toBeTrue();
         $this->assertGuest(config('shopper.auth.guard'));
     });
 

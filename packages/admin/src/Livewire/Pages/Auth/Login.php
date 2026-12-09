@@ -13,6 +13,8 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -177,17 +179,26 @@ final class Login extends Component implements HasSchemas
                 ]);
             }
 
-            /** @var ?string $validCode */
-            $validCode = collect($user->getStoreAuthenticationRecoveryCodes())
-                ->first(fn (string $code): bool => hash_equals($data['recovery_code'], $code));
+            /** @var HasStoreAuthenticationRecovery&Model $user */
+            $consumed = Cache::lock('shopper.2fa.recovery.'.$user->getKey(), 10)->get(function () use ($user, $data): bool {
+                /** @var ?string $validCode */
+                $validCode = collect($user->refresh()->getStoreAuthenticationRecoveryCodes())
+                    ->first(fn (string $code): bool => hash_equals($data['recovery_code'], $code));
 
-            if ($validCode === null) {
+                if ($validCode === null) {
+                    return false;
+                }
+
+                $user->replaceStoreAuthenticationRecoveryCode($validCode);
+
+                return true;
+            });
+
+            if (! $consumed) {
                 throw ValidationException::withMessages([
                     'twoFactorData.recovery_code' => __('shopper::pages/auth.two_factor.invalid_recovery_code'),
                 ]);
             }
-
-            $user->replaceStoreAuthenticationRecoveryCode($validCode);
         } else {
             $isValid = app(TwoFactorAuthenticationProvider::class)->verify(
                 decrypt($user->store_two_factor_secret),
