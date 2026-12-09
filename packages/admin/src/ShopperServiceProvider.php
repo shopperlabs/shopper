@@ -19,6 +19,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 use Shopper\Concerns\TwoFactorAuthenticationProvider;
@@ -27,6 +28,7 @@ use Shopper\Contracts\TwoFactorAuthenticationProvider as TwoFactorAuthentication
 use Shopper\Core\Traits\HasRegisterConfigAndMigrationFiles;
 use Shopper\Facades\Shopper;
 use Shopper\Http\Middleware\Authenticate;
+use Shopper\Http\Middleware\Dashboard;
 use Shopper\Http\Middleware\DispatchShopper;
 use Shopper\Http\Middleware\SetLocale;
 use Shopper\Http\Responses\LoginResponse;
@@ -172,9 +174,17 @@ final class ShopperServiceProvider extends PackageServiceProvider
     {
         Livewire::addPersistentMiddleware([
             Authenticate::class,
+            Dashboard::class,
             DispatchShopper::class,
             SetLocale::class,
         ]);
+
+        $this->app->booted(fn () => Livewire::addPersistentMiddleware(
+            collect($this->app['router']->resolveMiddleware(config('shopper.routes.middleware', [])))
+                ->filter(fn (mixed $middleware): bool => is_string($middleware))
+                ->map(fn (string $middleware): string => Str::before($middleware, ':'))
+                ->all()
+        ));
 
         foreach (array_merge(
             $this->getLivewireComponents(),

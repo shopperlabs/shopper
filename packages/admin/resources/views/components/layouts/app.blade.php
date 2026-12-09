@@ -32,4 +32,8 @@
             </div>
         </div>
     </div>
+
+    @unless (request()->routeIs('shopper.forbidden'))
+        <livewire:slide-over-panel />
+    @endunless
 </x-shopper::layouts.base>
