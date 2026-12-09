@@ -22,6 +22,15 @@ describe(ReOrderCategories::class, function (): void {
         Livewire::test(ReOrderCategories::class)->assertForbidden();
     });
 
+    it('stays forbidden when the caller presets the authorization exceptions flag', function (): void {
+        $this->user->revokePermissionTo('edit_categories');
+        $category = Category::factory()->create(['parent_id' => null]);
+
+        Livewire::test(ReOrderCategories::class, ['mountedHandlesAuthorizationExceptions' => true])
+            ->assertForbidden()
+            ->assertDontSee($category->name);
+    });
+
     it('can render reorder categories slideover', function (): void {
         Livewire::test(ReOrderCategories::class)
             ->assertOk();
