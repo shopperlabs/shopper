@@ -14,6 +14,8 @@ use Tests\Core\Stubs\User;
 uses(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
+    Livewire::withoutLazyLoading();
+
     $this->dashboardUser = User::factory()->create();
     $this->dashboardUser->givePermissionTo('access_dashboard');
 });
