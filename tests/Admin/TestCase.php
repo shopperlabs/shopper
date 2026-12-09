@@ -44,6 +44,8 @@ abstract class TestCase extends \Tests\TestCase
 
     protected string $seeder = TestSeeder::class;
 
+    private static bool $realTimeFacadesCached = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,6 +56,28 @@ abstract class TestCase extends \Tests\TestCase
 
         // Freeze time to avoid timestamp errors
         $this->freezeTime();
+    }
+
+    protected function refreshApplication(): void
+    {
+        if (self::$realTimeFacadesCached) {
+            parent::refreshApplication();
+
+            return;
+        }
+
+        $lock = fopen(sys_get_temp_dir().'/shopper-testbench-realtime-facades.lock', 'c');
+
+        flock($lock, LOCK_EX);
+
+        try {
+            parent::refreshApplication();
+
+            self::$realTimeFacadesCached = true;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
 
     protected function fixFilamentDataStoreBinding(): void
