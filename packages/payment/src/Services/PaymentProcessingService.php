@@ -8,12 +8,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Shopper\Core\Actions\CompleteOrderIfFulfilledAction;
-use Shopper\Core\Actions\ReleaseCampaignBudget;
 use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
 use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Jobs\SyncOrderPromotionsJob;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Zone;
@@ -162,6 +162,8 @@ final class PaymentProcessingService
             resolve(Order::class)::query()->lockForUpdate()->findOrFail($order->getKey());
             $order->refresh();
 
+            SyncOrderPromotionsJob::dispatch($order->getKey());
+
             $retried = $this->findRefundByKey($order, $idempotencyKey);
 
             if ($retried instanceof PaymentTransaction) {
@@ -216,8 +218,6 @@ final class PaymentProcessingService
             }
 
             $this->syncPaymentStatus($order, TransactionType::Refund, $result);
-
-            $this->releaseCampaignBudget($order);
 
             return $result;
         });
@@ -323,20 +323,6 @@ final class PaymentProcessingService
             ->sum('amount');
 
         return $captured ?: $order->price_amount;
-    }
-
-    /**
-     * Give the campaign budget back once an order is fully refunded, so a
-     * reversed redemption stops counting against the cap. Partial refunds keep
-     * the reservation, and the release action is idempotent on retries.
-     */
-    private function releaseCampaignBudget(Order $order): void
-    {
-        if ($order->refresh()->payment_status !== PaymentStatus::Refunded) {
-            return;
-        }
-
-        resolve(ReleaseCampaignBudget::class)->releaseOrder($order->getKey(), actor: 'order-refunded');
     }
 
     private function resolveDriver(PaymentMethod $method): PaymentDriver
@@ -590,6 +576,8 @@ final class PaymentProcessingService
 
     private function processWebhookRefund(Order $order, string $driver, WebhookResult $result): void
     {
+        SyncOrderPromotionsJob::dispatch($order->getKey());
+
         $refund = $this->findWebhookRefund($order, $result);
 
         if (! $refund instanceof PaymentTransaction) {
@@ -601,12 +589,12 @@ final class PaymentProcessingService
 
             $this->syncPaymentStatus($order, TransactionType::Refund, $result->toPaymentResult());
         }
-
-        $this->releaseCampaignBudget($order);
     }
 
     private function processWebhookRefundFailure(Order $order, string $driver, WebhookResult $result): void
     {
+        SyncOrderPromotionsJob::dispatch($order->getKey());
+
         $refund = $this->findWebhookRefund($order, $result);
         $refundId = $result->refundId() ?? $refund?->reference;
 

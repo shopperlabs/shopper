@@ -41,6 +41,7 @@ return [
     'campaign_helptext' => 'Rabatter i en kampanj delar samma budget och inlösenbegränsningar.',
     'campaign_locked_helper' => 'Kampanjen kan inte ändras efter att erbjudandet har använts, så att uppföljning av kampanjbudgeten förblir konsekvent.',
     'campaign_none' => 'Ingen kampanj',
+    'campaign_currency_mismatch' => 'Zonen använder :zone och kampanjen använder :campaign. Välj en zon och en kampanj med samma valuta.',
 
     'wizard' => [
         'type' => 'Typ',

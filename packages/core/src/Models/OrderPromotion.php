@@ -18,6 +18,7 @@ use Shopper\Core\Enum\DiscountType;
  * @property-read int $value_at_apply
  * @property-read int $amount
  * @property-read string $currency_code
+ * @property-read ?CarbonInterface $released_at
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  * @property-read Order $order
@@ -54,6 +55,7 @@ class OrderPromotion extends Model
             'type' => DiscountType::class,
             'value_at_apply' => 'integer',
             'amount' => 'integer',
+            'released_at' => 'datetime',
         ];
     }
 }

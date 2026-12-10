@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shopper\Livewire\SlideOvers;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -121,11 +122,11 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
                                 })
                                 ->suffix(fn (Get $get): ?string => match ($get('type')) {
                                     DiscountType::Percentage->value => '%',
-                                    DiscountType::FixedAmount->value => $this->resolveZoneCurrency($get('zone_id')),
+                                    DiscountType::FixedAmount->value => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')),
                                     default => null,
                                 })
                                 ->money(fn (Get $get): bool => $get('type') === DiscountType::FixedAmount->value)
-                                ->currency(fn (Get $get): string => $this->resolveZoneCurrency($get('zone_id')))
+                                ->currency(fn (Get $get): string => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')))
                                 ->minValue(fn (Get $get): float => $get('type') === DiscountType::FixedAmount->value ? 0.01 : 1)
                                 ->maxValue(fn (Get $get): int => $get('type') === DiscountType::Percentage->value ? 100 : 999_999_999)
                                 ->required()
@@ -206,11 +207,11 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
                                 ->hiddenLabel()
                                 ->minValue(1)
                                 ->suffix(fn (Get $get): ?string => match ($get('min_required')) {
-                                    DiscountRequirement::Price->value => $this->resolveZoneCurrency($get('zone_id')),
+                                    DiscountRequirement::Price->value => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')),
                                     default => null,
                                 })
                                 ->money(fn (Get $get): bool => $get('min_required') === DiscountRequirement::Price->value)
-                                ->currency(fn (Get $get): string => $this->resolveZoneCurrency($get('zone_id')))
+                                ->currency(fn (Get $get): string => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')))
                                 ->required(fn (Get $get): bool => $get('min_required') !== DiscountRequirement::None->value)
                                 ->visible(fn (Get $get): bool => filled($get('min_required')) && $get('min_required') !== DiscountRequirement::None->value),
                             Grid::make()
@@ -280,7 +281,25 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
                                 ->placeholder(__('shopper::pages/discounts.campaign_none'))
                                 ->options(fn (): array => $this->campaignOptions())
                                 ->native(false)
-                                ->searchable(),
+                                ->searchable()
+                                ->live()
+                                ->rules([
+                                    fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                        if (! is_numeric($value) || ! is_numeric($get('zone_id'))) {
+                                            return;
+                                        }
+
+                                        $zoneCurrency = $this->resolveAmountCurrency($get('zone_id'), null);
+                                        $campaignCurrency = Campaign::query()->whereKey((int) $value)->value('currency_code');
+
+                                        if ($campaignCurrency !== $zoneCurrency) {
+                                            $fail(__('shopper::pages/discounts.campaign_currency_mismatch', [
+                                                'zone' => $zoneCurrency,
+                                                'campaign' => $campaignCurrency,
+                                            ]));
+                                        }
+                                    },
+                                ]),
                         ]),
                 ])
                     ->submitAction(new HtmlString(Blade::render(<<<'BLADE'
@@ -362,24 +381,26 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
         return view('shopper::livewire.slide-overs.add-promotion-form');
     }
 
-    protected function resolveZoneCurrency(mixed $zoneId): string
+    protected function resolveAmountCurrency(mixed $zoneId, mixed $campaignId): string
     {
-        if (! is_numeric($zoneId)) {
-            return shopper_currency();
+        if (is_numeric($zoneId)) {
+            $id = (int) $zoneId;
+
+            if ($this->cachedZoneId !== $id) {
+                $this->cachedZoneId = $id;
+                $this->cachedZone = Zone::query()->find($id);
+            }
+
+            if ($this->cachedZone !== null) {
+                return $this->cachedZone->currency_code;
+            }
         }
 
-        $id = (int) $zoneId;
-
-        if ($this->cachedZoneId !== $id) {
-            $this->cachedZoneId = $id;
-            $this->cachedZone = Zone::query()->find($id);
+        if (is_numeric($campaignId)) {
+            return Campaign::query()->whereKey((int) $campaignId)->value('currency_code') ?? shopper_currency();
         }
 
-        if ($this->cachedZone === null) {
-            return shopper_currency();
-        }
-
-        return $this->cachedZone->currency_code;
+        return shopper_currency();
     }
 
     /**

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Shopper\Core\Models\Currency;
+use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Order;
 use Shopper\Core\Models\Setting;
 
 pest()->project()->github('shopperlabs/shopper');
@@ -32,4 +34,16 @@ function setupCurrencies(array $currencies = ['USD'], string $defaultCurrency = 
             'locked' => true,
         ]
     );
+}
+
+function redeemDiscountOn(Order $order, ?Discount $discount): void
+{
+    $order->promotions()->create([
+        'discount_id' => $discount?->id,
+        'code' => $discount?->code,
+        'type' => 'percentage',
+        'value_at_apply' => 10,
+        'amount' => 500,
+        'currency_code' => 'USD',
+    ]);
 }

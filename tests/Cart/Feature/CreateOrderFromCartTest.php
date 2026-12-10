@@ -10,6 +10,7 @@ use Shopper\Cart\Events\CartCompleted;
 use Shopper\Cart\Exceptions\CartCompletedException;
 use Shopper\Cart\Exceptions\PriceChangedException;
 use Shopper\Cart\Models\Cart;
+use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Enum\AddressType;
 use Shopper\Core\Enum\DiscountApplyTo;
 use Shopper\Core\Enum\DiscountCondition;
@@ -677,6 +678,38 @@ describe(CreateOrderFromCartAction::class, function (): void {
         expect($secondOrder->discount_id)->toBeNull()
             ->and($discount->refresh()->total_use)->toBe(1)
             ->and(Order::query()->where('discount_id', $discount->id)->count())->toBe(1);
+    });
+
+    it('lets a customer redeem a one-use-per-customer discount again once the earlier order is cancelled', function (): void {
+        $discount = Discount::factory()->create([
+            'code' => 'ONCE',
+            'is_active' => true,
+            'type' => DiscountType::Percentage,
+            'value' => 10,
+            'total_use' => 0,
+            'usage_limit' => 1,
+            'usage_limit_per_user' => true,
+            'apply_to' => DiscountApplyTo::Order,
+            'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None,
+        ]);
+
+        $this->cartManager->add($this->cart, $this->product);
+        $this->cartManager->applyCoupon($this->cart, 'ONCE');
+
+        expect(resolve(CancelOrderAction::class)->execute($this->action->execute($this->cart->refresh())))->toBeTrue();
+
+        $secondCart = Cart::factory()->create([
+            'currency_code' => 'USD',
+            'customer_id' => $this->user->id,
+        ]);
+        $this->cartManager->add($secondCart, $this->product);
+        $this->cartManager->applyCoupon($secondCart, 'ONCE');
+
+        $secondOrder = $this->action->execute($secondCart->refresh());
+
+        expect($secondOrder->discount_id)->toBe($discount->id)
+            ->and($discount->refresh()->total_use)->toBe(1);
     });
 
     it('draws down the parent campaign budget when a campaign-backed coupon is redeemed', function (): void {

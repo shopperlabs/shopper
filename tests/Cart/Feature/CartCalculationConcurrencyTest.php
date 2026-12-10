@@ -6,6 +6,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Shopper\Cart\Actions\CreateOrderFromCartAction;
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLineAdjustment;
@@ -21,6 +22,7 @@ use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Inventory;
+use Shopper\Core\Models\OrderPromotion;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
@@ -228,3 +230,86 @@ describe('Concurrent cart calculations', function (): void {
 })
     ->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'Needs two connections on the same database.')
     ->group('cart', 'cart-calculation');
+
+describe('Concurrent checkouts', function (): void {
+    it('locks every applied discount before counting the first use', function (): void {
+        $five = Discount::factory()->create([
+            'code' => 'FIVE', 'is_active' => true, 'type' => DiscountType::Percentage, 'value' => 5,
+            'total_use' => 0, 'apply_to' => DiscountApplyTo::Order, 'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None, 'combinable' => true, 'priority' => 10, 'start_at' => now()->subDay(),
+        ]);
+        Discount::factory()->create([
+            'code' => 'TEN', 'is_active' => true, 'type' => DiscountType::Percentage, 'value' => 10,
+            'total_use' => 0, 'apply_to' => DiscountApplyTo::Order, 'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None, 'combinable' => true, 'priority' => 20, 'start_at' => now()->subDay(),
+        ]);
+
+        $this->cartManager->applyCoupon($this->cart, 'TEN');
+        $this->cartManager->applyCoupon($this->cart, 'FIVE');
+
+        $locked = null;
+
+        OrderPromotion::creating(function () use (&$locked, $five): void {
+            if ($locked !== null) {
+                return;
+            }
+
+            $competitor = DB::connection('competitor');
+
+            try {
+                $competitor->transaction(fn () => $competitor
+                    ->table($five->getTable())
+                    ->where('id', $five->id)
+                    ->lock($competitor->getDriverName() === 'pgsql' ? 'for no key update nowait' : 'for update nowait')
+                    ->first());
+
+                $locked = false;
+            } catch (QueryException $exception) {
+                throw_unless($exception->getCode() === '55P03' || in_array($exception->errorInfo[1] ?? null, [3572, 1205], true), $exception);
+
+                $locked = true;
+            }
+        });
+
+        $order = resolve(CreateOrderFromCartAction::class)->execute($this->cart->refresh());
+
+        expect($order->promotions)->toHaveCount(2)
+            ->and($locked)->toBeTrue();
+    });
+
+    it('lets another cart point at the discounts while a checkout counts their use', function (): void {
+        $waited = false;
+        $otherLineId = $this->otherCart->lines()->value('id');
+
+        $discount = Discount::factory()->create([
+            'code' => 'SAVE10', 'is_active' => true, 'type' => DiscountType::Percentage, 'value' => 10,
+            'total_use' => 0, 'apply_to' => DiscountApplyTo::Order, 'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None, 'start_at' => now()->subDay(),
+        ]);
+
+        $this->cartManager->applyCoupon($this->cart, 'SAVE10');
+
+        OrderPromotion::creating(function () use (&$waited, $discount, $otherLineId): void {
+            $competitor = DB::connection('competitor');
+            $competitor->statement("set lock_timeout = '1s'");
+
+            try {
+                $competitor->transaction(fn () => $competitor->table((new CartLineAdjustment)->getTable())->insert([
+                    'cart_line_id' => $otherLineId,
+                    'discount_id' => $discount->id,
+                    'amount' => 500,
+                ]));
+            } catch (QueryException $exception) {
+                throw_unless($exception->getCode() === '55P03', $exception);
+
+                $waited = true;
+            }
+        });
+
+        resolve(CreateOrderFromCartAction::class)->execute($this->cart->refresh());
+
+        expect($waited)->toBeFalse();
+    })->skip(fn (): bool => DB::getDriverName() !== 'pgsql', 'MySQL takes a shared lock on the discount for every foreign key check.');
+})
+    ->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'Needs two connections on the same database.')
+    ->group('cart', 'checkout');

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Shopper\Core\Enum\CampaignBudgetDirection;
 use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\CampaignBudgetMovement;
+use Shopper\Core\Models\Contracts\Order;
 
 final class ReleaseCampaignBudget
 {
@@ -79,5 +80,53 @@ final class ReleaseCampaignBudget
             ->orderBy('id')
             ->get()
             ->each(fn (Campaign $campaign) => $this->execute($campaign, $orderId, $actor));
+    }
+
+    public function syncOrder(int $orderId): void
+    {
+        CampaignBudgetMovement::query()
+            ->where('order_id', $orderId)
+            ->where('direction', CampaignBudgetDirection::Reserve->value)
+            ->orderBy('campaign_id')
+            ->pluck('campaign_id')
+            ->each(function (int $campaignId) use ($orderId): void {
+                DB::transaction(function () use ($campaignId, $orderId): void {
+                    $order = resolve(Order::class)::query()->withTrashed()->lockForUpdate()->findOrFail($orderId);
+
+                    if (! $order->releasesPromotions()) {
+                        $this->restore($campaignId, $orderId);
+
+                        return;
+                    }
+
+                    $this->execute(Campaign::query()->findOrFail($campaignId), $orderId, actor: match (true) {
+                        $order->isArchived() => 'order-archived',
+                        ! $order->isNotCancelled() => 'order-cancelled',
+                        default => 'order-refunded',
+                    });
+                });
+            });
+    }
+
+    private function restore(int $campaignId, int $orderId): void
+    {
+        $campaign = Campaign::query()->whereKey($campaignId)->lockForUpdate()->firstOrFail();
+
+        $release = CampaignBudgetMovement::query()
+            ->where('campaign_id', $campaignId)
+            ->where('order_id', $orderId)
+            ->where('direction', CampaignBudgetDirection::Release->value)
+            ->first();
+
+        if ($release === null) {
+            return;
+        }
+
+        $campaign->update([
+            'spent_amount' => $campaign->spent_amount - $release->amount,
+            'used_count' => $campaign->used_count + 1,
+        ]);
+
+        $release->delete();
     }
 }

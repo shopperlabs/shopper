@@ -10,6 +10,7 @@ use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Payment\Actions\IngestPaymentEvent;
@@ -89,6 +90,7 @@ beforeEach(function (): void {
         'payment_method_id' => $this->method->id,
         'price_amount' => 5000,
         'currency_code' => 'USD',
+        'status' => OrderStatus::Processing,
         'payment_status' => PaymentStatus::Paid,
     ]);
 
@@ -370,11 +372,22 @@ it('gives the amount back to the refundable total once the pending refund fails'
         ->toBe([TransactionStatus::Failed, TransactionStatus::Pending]);
 });
 
+function redeemPromotionsOn(Order $order): array
+{
+    $campaign = Campaign::factory()->withSpendBudget(amount: 100_000)->create();
+    resolve(ReserveCampaignBudget::class)->execute($campaign, spend: 5000, orderId: $order->id);
+
+    $discount = Discount::factory()->create(['total_use' => 1]);
+
+    redeemDiscountOn($order, $discount);
+
+    return [$campaign, $discount];
+}
+
 it('fails a refund the provider takes back after confirming it and reopens the order', function (): void {
     Event::fake([PaymentFailed::class]);
 
-    $campaign = Campaign::factory()->withSpendBudget(amount: 100_000)->create();
-    resolve(ReserveCampaignBudget::class)->execute($campaign, spend: 5000, orderId: $this->order->id);
+    [$campaign, $discount] = redeemPromotionsOn($this->order);
 
     $this->service->refund($this->order, 'pay_1', amount: 5000);
 
@@ -389,13 +402,77 @@ it('fails a refund the provider takes back after confirming it and reopens the o
     expect($refund->status)->toBe(TransactionStatus::Failed)
         ->and($refund->notes)->toBe('account_closed')
         ->and($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
-        ->and($campaign->fresh()->spent_amount)->toBe(0);
+        ->and($campaign->fresh()->spent_amount)->toBe(5000)
+        ->and($campaign->fresh()->used_count)->toBe(1)
+        ->and($discount->fresh()->total_use)->toBe(1);
 
     Event::assertDispatchedTimes(PaymentFailed::class, 1);
 
     $this->service->refund($this->order, 'pay_1', amount: 5000);
 
     expect(pendingRefundRows($this->order))->toHaveCount(2);
+});
+
+it('keeps the promotions released when the provider takes back the refund of a cancelled order', function (): void {
+    [$campaign, $discount] = redeemPromotionsOn($this->order);
+
+    $this->service->refund($this->order, 'pay_1', amount: 5000);
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 5000, 'evt_1'));
+
+    $this->order->update(['status' => OrderStatus::Cancelled]);
+
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_1', 5000, 'evt_2'));
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
+        ->and($campaign->fresh()->spent_amount)->toBe(0)
+        ->and($discount->fresh()->total_use)->toBe(0);
+});
+
+it('counts the promotions again only once the refund failure commits', function (): void {
+    [, $discount] = redeemPromotionsOn($this->order);
+
+    $this->service->refund($this->order, 'pay_1', amount: 5000);
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 5000, 'evt_1'));
+
+    DB::transaction(function () use ($discount): void {
+        $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_1', 5000, 'evt_2'));
+
+        expect($discount->fresh()->total_use)->toBe(0);
+    });
+
+    expect($discount->fresh()->total_use)->toBe(1);
+});
+
+it('keeps the promotions released when the order is cancelled before the refund failure is counted', function (): void {
+    [$campaign, $discount] = redeemPromotionsOn($this->order);
+
+    $this->service->refund($this->order, 'pay_1', amount: 5000);
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 5000, 'evt_1'));
+
+    DB::transaction(function (): void {
+        $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_1', 5000, 'evt_2'));
+
+        $this->order->update(['status' => OrderStatus::Cancelled]);
+    });
+
+    expect($campaign->fresh()->spent_amount)->toBe(0)
+        ->and($discount->fresh()->total_use)->toBe(0);
+});
+
+it('counts the promotions again when the provider sends the refund failure once more', function (): void {
+    [, $discount] = redeemPromotionsOn($this->order);
+
+    $this->service->refund($this->order, 'pay_1', amount: 5000);
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 5000, 'evt_1'));
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_1', 5000, 'evt_2'));
+
+    $this->order->promotions()->update(['released_at' => now()]);
+    Discount::query()->whereKey($discount->id)->decrement('total_use');
+
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_1', 5000, 'evt_3'));
+
+    expect($discount->fresh()->total_use)->toBe(1)
+        ->and($this->order->promotions()->whereNotNull('released_at')->exists())->toBeFalse();
 });
 
 it('keeps the order partially refunded when one of two confirmed refunds is taken back', function (): void {

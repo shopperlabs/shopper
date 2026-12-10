@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Exceptions\DiscountTermsFrozenException;
+use Shopper\Core\Exceptions\DiscountZoneFrozenException;
 use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Order;
+use Shopper\Core\Models\Zone;
 
 uses(Tests\Core\TestCase::class);
 
@@ -39,6 +42,19 @@ describe('Discount terms freeze after redemption', function (): void {
 
         expect(fn () => $discount->update(['type' => DiscountType::FixedAmount]))
             ->toThrow(DiscountTermsFrozenException::class);
+    });
+
+    it('keeps the terms frozen once every use of the discount was given back', function (): void {
+        $discount = Discount::factory()->create([
+            'type' => DiscountType::FixedAmount,
+            'value' => 10,
+            'total_use' => 0,
+        ]);
+
+        redeemDiscountOn(Order::factory()->create(), $discount);
+
+        expect(fn () => $discount->update(['value' => 20]))->toThrow(DiscountTermsFrozenException::class)
+            ->and(fn () => $discount->fresh()->update(['zone_id' => Zone::factory()->create()->id]))->toThrow(DiscountZoneFrozenException::class);
     });
 
     it('allows editing the terms while the discount has no redemptions', function (): void {

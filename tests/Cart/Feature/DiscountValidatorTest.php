@@ -247,6 +247,34 @@ describe(DiscountValidator::class, function (): void {
         expect($result->valid)->toBeTrue();
     });
 
+    it('allows a per-user discount again once the earlier redemption was released', function (): void {
+        $discount = Discount::factory()->create(array_merge(validDiscountAttributes(), [
+            'usage_limit_per_user' => true,
+        ]));
+
+        $order = Order::query()->create([
+            'number' => 'CANCELLED-ORDER',
+            'price_amount' => 100,
+            'currency_code' => 'USD',
+            'customer_id' => $this->user->id,
+            'discount_id' => $discount->id,
+        ]);
+        OrderPromotion::query()->create([
+            'order_id' => $order->id,
+            'discount_id' => $discount->id,
+            'code' => $discount->code,
+            'type' => $discount->type->value,
+            'value_at_apply' => $discount->value,
+            'amount' => 100,
+            'currency_code' => 'USD',
+            'released_at' => now(),
+        ]);
+
+        $result = $this->validator->validate($discount, $this->context);
+
+        expect($result->valid)->toBeTrue();
+    });
+
     it('rejects a discount requiring login when no customer', function (): void {
         $guestCart = Cart::factory()->create([
             'currency_code' => 'USD',
@@ -326,6 +354,34 @@ describe(DiscountValidator::class, function (): void {
         $result = $this->validator->validate($discount, $this->context);
 
         expect($result->valid)->toBeFalse();
+    });
+
+    it('rejects a minimum amount set in another currency than the cart', function (): void {
+        $this->cart->update(['currency_code' => 'EUR']);
+
+        $discount = Discount::factory()->create(array_merge(validDiscountAttributes(), [
+            'min_required' => DiscountRequirement::Price,
+            'min_required_value' => 1000,
+        ]));
+
+        $result = $this->validator->validate($discount, $this->context);
+
+        expect($result->valid)->toBeFalse()
+            ->and($result->failureReason)->toBe(__('shopper-cart::messages.discount.currency_mismatch'));
+    });
+
+    it('accepts a minimum amount set in the currency of the campaign when the cart uses it', function (): void {
+        $this->cart->update(['currency_code' => 'EUR']);
+
+        $campaign = Campaign::factory()->create(['currency_code' => 'EUR']);
+
+        $discount = Discount::factory()->create(array_merge(validDiscountAttributes(), [
+            'campaign_id' => $campaign->id,
+            'min_required' => DiscountRequirement::Price,
+            'min_required_value' => 1000,
+        ]));
+
+        expect($this->validator->validate($discount, $this->context)->valid)->toBeTrue();
     });
 
     it('rejects a discount when minimum quantity is not reached', function (): void {

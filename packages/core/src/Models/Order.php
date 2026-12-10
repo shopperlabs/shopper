@@ -198,6 +198,11 @@ class Order extends Model implements OrderContract
         return $this->payment_status === PaymentStatus::Refunded;
     }
 
+    public function releasesPromotions(): bool
+    {
+        return ! $this->isNotCancelled() || $this->isArchived() || $this->isRefunded();
+    }
+
     public function isShipped(): bool
     {
         return $this->shipping_status === ShippingStatus::Shipped;

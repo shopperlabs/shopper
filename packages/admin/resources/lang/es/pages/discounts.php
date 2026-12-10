@@ -41,6 +41,7 @@ return [
     'campaign_helptext' => 'Los descuentos de una campaña comparten el mismo presupuesto y límites de canje.',
     'campaign_locked_helper' => 'La campaña no puede modificarse una vez que la promoción ha sido utilizada, para mantener la coherencia del seguimiento del presupuesto de la campaña.',
     'campaign_none' => 'Sin campaña',
+    'campaign_currency_mismatch' => 'La zona usa :zone y la campaña usa :campaign. Elige una zona y una campaña con la misma moneda.',
 
     'wizard' => [
         'type' => 'Tipo',

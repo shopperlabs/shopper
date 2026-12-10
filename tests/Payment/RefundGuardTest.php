@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Shopper\Core\Actions\ReserveCampaignBudget;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Payment\DataTransferObjects\PaymentResult;
@@ -76,6 +78,7 @@ function paidOrder(PaymentMethod $method, int $amount = 5000): Order
         'payment_method_id' => $method->id,
         'price_amount' => $amount,
         'currency_code' => 'USD',
+        'status' => OrderStatus::Processing,
         'payment_status' => PaymentStatus::Paid,
     ]);
 
@@ -152,6 +155,41 @@ it('releases every campaign the order reserved once it is fully refunded', funct
 
     expect($first->fresh()->spent_amount)->toBe(0)
         ->and($second->fresh()->spent_amount)->toBe(0);
+});
+
+it('gives the discount use back only once the order is fully refunded', function (): void {
+    $order = paidOrder($this->method);
+    $discount = Discount::factory()->create(['total_use' => 1]);
+
+    redeemDiscountOn($order, $discount);
+
+    $this->service->refund($order, 'pi_guard', amount: 3000);
+
+    expect($discount->fresh()->total_use)->toBe(1);
+
+    DB::transaction(function () use ($order, $discount): void {
+        $this->service->refund($order, 'pi_guard', amount: 2000);
+
+        expect($discount->fresh()->total_use)->toBe(1);
+    });
+
+    expect($discount->fresh()->total_use)->toBe(0);
+});
+
+it('gives the discount use back again when a full refund is retried with its key', function (): void {
+    $order = paidOrder($this->method);
+    $discount = Discount::factory()->create(['total_use' => 1]);
+
+    redeemDiscountOn($order, $discount);
+
+    $this->service->refund($order, 'pi_guard', amount: 5000, idempotencyKey: 'refund-1');
+
+    $order->promotions()->update(['released_at' => null]);
+    Discount::query()->whereKey($discount->id)->increment('total_use');
+
+    $this->service->refund($order, 'pi_guard', amount: 5000, idempotencyKey: 'refund-1');
+
+    expect($discount->fresh()->total_use)->toBe(0);
 });
 
 it('caps the refund at the order total for a manually marked paid order', function (): void {

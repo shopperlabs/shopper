@@ -76,7 +76,7 @@ class Discount extends Model implements DiscountContract
                 return;
             }
 
-            if (! $discount->exists || $discount->total_use <= 0) {
+            if (! $discount->exists || ! $discount->hasBeenRedeemed()) {
                 return;
             }
 
@@ -84,11 +84,11 @@ class Discount extends Model implements DiscountContract
         });
 
         self::saving(function (self $discount): void {
-            if (! $discount->exists || $discount->total_use <= 0) {
+            if (! $discount->exists || ! $discount->isDirty(['code', 'type', 'value'])) {
                 return;
             }
 
-            if ($discount->isDirty(['code', 'type', 'value'])) {
+            if ($discount->hasBeenRedeemed()) {
                 throw new DiscountTermsFrozenException;
             }
         });
@@ -99,6 +99,11 @@ class Discount extends Model implements DiscountContract
         return shopper_table('discounts');
     }
 
+    public function hasBeenRedeemed(): bool
+    {
+        return $this->total_use > 0 || OrderPromotion::query()->where('discount_id', $this->getKey())->exists();
+    }
+
     public function hasReachedLimit(): bool
     {
         if ($this->usage_limit !== null) {
@@ -106,6 +111,11 @@ class Discount extends Model implements DiscountContract
         }
 
         return false;
+    }
+
+    public function currencyCode(): string
+    {
+        return $this->zone->currency_code ?? $this->campaign->currency_code ?? shopper_currency();
     }
 
     public function isApplicable(): bool
