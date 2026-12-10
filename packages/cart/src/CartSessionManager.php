@@ -12,6 +12,7 @@ use Shopper\Cart\Exceptions\CartOwnedByAnotherCustomerException;
 use Shopper\Cart\Exceptions\PaymentSessionCollectedException;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\Contracts\Cart as CartContract;
+use Shopper\Core\Models\Contracts\Channel as ChannelContract;
 use Throwable;
 
 final class CartSessionManager
@@ -45,6 +46,8 @@ final class CartSessionManager
      */
     public function create(array $attributes = []): Cart
     {
+        $attributes['channel_id'] ??= resolve(ChannelContract::class)::query()->where('is_default', true)->value('id');
+
         /** @var Cart $cart */
         $cart = resolve(CartContract::class)::query()->create(array_merge([
             'currency_code' => shopper_currency(),

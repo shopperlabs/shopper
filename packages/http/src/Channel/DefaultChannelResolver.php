@@ -11,6 +11,8 @@ use Shopper\Http\Contracts\ChannelResolver;
 
 final class DefaultChannelResolver implements ChannelResolver
 {
+    public const string DEFAULT_CHANNEL_CACHE_KEY = 'shopper.http.channels.default';
+
     /**
      * The header value is attacker-controlled: hashing keeps the cache key at
      * a fixed length and free of characters a store could reject, no matter
@@ -39,7 +41,10 @@ final class DefaultChannelResolver implements ChannelResolver
             return $this->channelBySlug((string) $default);
         }
 
-        return null;
+        return $this->remember(self::DEFAULT_CHANNEL_CACHE_KEY, fn (): ?ChannelContract => resolve(ChannelContract::class)::query()
+            ->where('is_enabled', true)
+            ->where('is_default', true)
+            ->first());
     }
 
     private function channelBySlug(string $slug): ?ChannelContract
@@ -48,19 +53,25 @@ final class DefaultChannelResolver implements ChannelResolver
             return null;
         }
 
-        $ttl = (int) config('shopper.http.channel.cache_ttl', 60);
-
-        $query = fn (): ?ChannelContract => resolve(ChannelContract::class)::query()
+        return $this->remember(self::cacheKey($slug), fn (): ?ChannelContract => resolve(ChannelContract::class)::query()
             ->where('is_enabled', true)
             ->where('slug', $slug)
-            ->first();
+            ->first());
+    }
+
+    /**
+     * @param  callable(): ?ChannelContract  $query
+     */
+    private function remember(string $key, callable $query): ?ChannelContract
+    {
+        $ttl = (int) config('shopper.http.channel.cache_ttl', 60);
 
         if ($ttl <= 0) {
             return $query();
         }
 
         /** @var array<string, mixed>|null $attributes */
-        $attributes = Cache::remember(self::cacheKey($slug), $ttl, fn (): ?array => $query()?->getAttributes());
+        $attributes = Cache::remember($key, $ttl, fn (): ?array => $query()?->getAttributes());
 
         return $attributes === null ? null : resolve(ChannelContract::class)::hydrate([$attributes])->first();
     }

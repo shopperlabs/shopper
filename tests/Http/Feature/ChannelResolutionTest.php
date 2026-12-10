@@ -36,7 +36,22 @@ it('falls back to the configured default slug when no header is present', functi
     expect($resolved?->slug)->toBe('mobile-app');
 });
 
+it('falls back to the default channel when the header names no enabled channel', function (): void {
+    $request = Request::create('/store/anything');
+    $request->headers->set('X-Shopper-Channel', 'unknown-channel');
+
+    expect(app(ChannelResolver::class)->resolve($request)?->slug)->toBe('web-store')
+        ->and(app(ChannelResolver::class)->resolve(Request::create('/store/anything'))?->slug)->toBe('web-store');
+
+    Channel::query()->where('is_default', true)->sole()->update(['is_default' => false]);
+    resolvableChannel('mobile-app')->update(['is_default' => true]);
+
+    expect(app(ChannelResolver::class)->resolve($request)?->slug)->toBe('mobile-app');
+});
+
 it('returns null when no channel resolves and no default is configured', function (): void {
+    Channel::query()->update(['is_default' => false]);
+
     $request = Request::create('/store/anything');
     $request->headers->set('X-Shopper-Channel', 'unknown-channel');
 
@@ -44,6 +59,7 @@ it('returns null when no channel resolves and no default is configured', functio
 });
 
 it('ignores disabled channels', function (): void {
+    Channel::query()->update(['is_default' => false]);
     resolvableChannel('webstore', enabled: false);
 
     $request = Request::create('/store/anything');

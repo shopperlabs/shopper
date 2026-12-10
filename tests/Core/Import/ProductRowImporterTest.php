@@ -14,6 +14,7 @@ use Shopper\Core\Import\VariantRow;
 use Shopper\Core\Models\Attribute;
 use Shopper\Core\Models\Brand;
 use Shopper\Core\Models\Category;
+use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Product;
@@ -151,6 +152,36 @@ describe(ProductRowImporter::class, function (): void {
             ->and($jobs[1]->model->name)->toBe('Large')
             ->and($jobs[1]->url)->toBe('https://cdn.test/large.png');
     });
+
+    it('sells a new product on the default channel and leaves the channels of a re-imported product alone', function (): void {
+        $row = new ProductRow(handle: 'mug', name: 'Mug', variants: [new VariantRow(price: 12.5)]);
+
+        $this->importer->import($row);
+
+        $product = Product::findBySlug('mug');
+
+        expect($product->channels->pluck('slug')->all())->toBe(['web-store']);
+
+        $product->channels()->detach();
+        $this->importer->import($row);
+
+        expect($product->channels()->count())->toBe(0);
+    });
+
+    it('sells the product on the channels named in the file', function (): void {
+        Channel::factory()->create(['slug' => 'mobile-app', 'is_default' => false]);
+
+        $this->importer->import(importRowsFromCsv(implode("\n", [
+            'handle,name,price,channels',
+            'mug,Mug,12.50," mobile-app , web-store"',
+        ]))[0]);
+
+        expect(Product::findBySlug('mug')->channels->pluck('slug')->all())->toEqualCanonicalizing(['mobile-app', 'web-store']);
+    });
+
+    it('rejects a channel that does not exist', function (): void {
+        $this->importer->import(new ProductRow(handle: 'mug', name: 'Mug', channels: ['web-store', 'kiosk']));
+    })->throws(ProductImportException::class, 'Product [mug] references an unknown channel [kiosk].');
 
     it('rejects a product without a name', function (): void {
         $this->importer->import(new ProductRow(

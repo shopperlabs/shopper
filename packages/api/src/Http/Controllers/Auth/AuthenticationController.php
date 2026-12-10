@@ -19,6 +19,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 use RuntimeException;
 use Shopper\Api\Actions\RegisterCustomerAction;
 use Shopper\Api\Actions\TransferCartAction;
+use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Http\Requests\Auth\LoginRequest;
 use Shopper\Api\Http\Requests\Auth\RegisterRequest;
 use Shopper\Api\Http\Resources\CustomerResource;
@@ -33,6 +34,8 @@ use Throwable;
 
 final class AuthenticationController
 {
+    use ResolvesChannel;
+
     public function __construct(
         private readonly TransferCartAction $transferCart,
         private readonly RateLimiter $limiter,
@@ -42,10 +45,10 @@ final class AuthenticationController
      * Create a customer account and open a session.
      *
      * An optional `cart_id` attaches the guest cart to the new account.
-     * `meta.cart_id` is the customer's open cart after the call, the guest
-     * cart folded into it when one was sent, null when they have none. The
-     * cart never makes the registration fail: an unknown, completed or
-     * foreign cart is ignored.
+     * `meta.cart_id` is the customer's open cart on the request's channel after
+     * the call, the guest cart folded into it when one was sent, null when they
+     * have none. The cart never makes the registration fail: an unknown,
+     * completed or foreign cart is ignored.
      */
     public function register(RegisterRequest $request, RegisterCustomerAction $action): JsonResponse
     {
@@ -148,6 +151,7 @@ final class AuthenticationController
 
         return resolve(CartContract::class)::query()
             ->where('customer_id', $customer->getAuthIdentifier())
+            ->where('channel_id', $this->resolvedChannel()?->id)
             ->whereNull('completed_at')
             ->latest('id')
             ->value('public_id');

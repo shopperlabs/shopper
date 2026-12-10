@@ -152,7 +152,7 @@ it('eager-loads variant prices when including variants, avoiding N+1', function 
         // Bounded and constant regardless of variant count: prices.currency and
         // values.attribute are eager-loaded once, never per variant, and stock
         // is batch-loaded in three queries.
-        ->and($queryCount)->toBeLessThanOrEqual(16);
+        ->and($queryCount)->toBeLessThanOrEqual(17);
 });
 
 it('includes the brand relationship on demand', function (): void {

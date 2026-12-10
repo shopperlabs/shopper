@@ -52,6 +52,7 @@ class ImportCsv extends SlideOverComponent implements HasActions, HasSchemas
         'brand',
         'category',
         'tags',
+        'channels',
         'published',
         'sku',
         'barcode',

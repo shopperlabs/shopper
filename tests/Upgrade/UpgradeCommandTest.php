@@ -91,6 +91,22 @@ describe('shopper:upgrade', function (): void {
         expect(DB::table(shopper_table('prices'))->where('currency_id', $xaf)->value('amount'))->toBe(600);
     });
 
+    it('points to the default channel assignment when a product belongs to no channel', function (): void {
+        Product::factory()->create();
+
+        $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
+            ->expectsOutputToContain('php artisan shopper:upgrade:assign-default-channel')
+            ->assertSuccessful();
+    });
+
+    it('leaves deleted products out of the channel warning', function (): void {
+        Product::factory()->create()->delete();
+
+        $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
+            ->doesntExpectOutputToContain('shopper:upgrade:assign-default-channel')
+            ->assertSuccessful();
+    });
+
     it('points to the minor unit conversion when a price uses a three-decimal currency', function (): void {
         $product = Product::factory()->create();
 

@@ -80,6 +80,7 @@ final class HttpServiceProvider extends PackageServiceProvider
     private function registerChannelCacheInvalidation(): void
     {
         $forget = static function (Channel $channel): void {
+            Cache::forget(DefaultChannelResolver::DEFAULT_CHANNEL_CACHE_KEY);
             Cache::forget(DefaultChannelResolver::cacheKey((string) $channel->slug));
 
             if ($channel->wasChanged('slug')) {

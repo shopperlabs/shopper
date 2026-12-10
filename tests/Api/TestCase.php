@@ -9,6 +9,8 @@ use Livewire\LivewireServiceProvider;
 use Shopper\Api\ApiServiceProvider;
 use Shopper\Cart\CartServiceProvider;
 use Shopper\Core\CoreServiceProvider;
+use Shopper\Core\Models\Channel;
+use Shopper\Core\Models\Product;
 use Shopper\FedEx\FedExServiceProvider;
 use Shopper\Http\HttpServiceProvider;
 use Shopper\Payment\PaymentServiceProvider;
@@ -33,6 +35,8 @@ abstract class TestCase extends \Tests\TestCase
         parent::setUp();
 
         $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $this->sellNewProductsOnTheDefaultChannel();
     }
 
     protected function getPackageProviders($app): array
@@ -54,5 +58,12 @@ abstract class TestCase extends \Tests\TestCase
             HttpServiceProvider::class,
             ApiServiceProvider::class,
         ];
+    }
+
+    private function sellNewProductsOnTheDefaultChannel(): void
+    {
+        $channelId = Channel::query()->where('is_default', true)->value('id');
+
+        Product::created(fn (Product $product) => $product->channels()->attach($channelId));
     }
 }

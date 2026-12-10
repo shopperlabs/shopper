@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Shopper\Api\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Shopper\Api\Concerns\BuildsApiQueries;
+use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Api\Http\Resources\ReviewResource;
 use Shopper\Core\Models\Contracts\Product;
@@ -14,11 +16,11 @@ use Shopper\Core\Models\Review;
 final class ReviewController
 {
     use BuildsApiQueries;
+    use ResolvesChannel;
 
     public function index(string $slug): JsonApiResourceCollection
     {
-        $product = resolve(Product::class)::query()
-            ->publish()
+        $product = $this->applyChannelScope(resolve(Product::class)::query()->publish())
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -45,6 +47,7 @@ final class ReviewController
 
         $reviews = Review::query()
             ->approved()
+            ->whereHasMorph('reviewrateable', [resolve(Product::class)::class], fn (Builder $query): Builder => $this->applyChannelScope($query->scopes(['publish'])))
             ->with('author')
             ->latest()
             ->limit($limit)

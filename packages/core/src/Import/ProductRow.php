@@ -13,6 +13,7 @@ final readonly class ProductRow
      * @param  array<int, VariantRow>  $variants
      * @param  array<int, ImageRow>  $images
      * @param  array<int, string>|null  $fields
+     * @param  array<int, string>  $channels
      */
     public function __construct(
         public string $handle,
@@ -28,6 +29,7 @@ final readonly class ProductRow
         public array $variants = [],
         public array $images = [],
         public ?array $fields = null,
+        public array $channels = [],
     ) {}
 
     public function provides(string $field): bool

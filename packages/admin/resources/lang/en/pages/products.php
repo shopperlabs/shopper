@@ -223,6 +223,7 @@ return [
             'brand' => 'Brand',
             'category' => 'Category',
             'tags' => 'Tags',
+            'channels' => 'Sales channels',
             'published' => 'Published',
             'sku' => 'SKU',
             'barcode' => 'Barcode',

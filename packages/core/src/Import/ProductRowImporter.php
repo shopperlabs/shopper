@@ -19,6 +19,7 @@ use Shopper\Core\Models\Attribute;
 use Shopper\Core\Models\AttributeValue;
 use Shopper\Core\Models\Contracts\Brand as BrandContract;
 use Shopper\Core\Models\Contracts\Category as CategoryContract;
+use Shopper\Core\Models\Contracts\Channel as ChannelContract;
 use Shopper\Core\Models\Contracts\Inventory as InventoryContract;
 use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Contracts\ProductVariant as ProductVariantContract;
@@ -55,6 +56,7 @@ final class ProductRowImporter
 
             $this->syncCategories($product, $row->categories);
             $this->syncTags($product, $row->tags);
+            $this->syncChannels($product, $row);
 
             if ($product->type === ProductType::Variant) {
                 foreach ($row->variants as $variant) {
@@ -218,6 +220,31 @@ final class ProductRowImporter
         if ($ids !== []) {
             $product->tags()->syncWithoutDetaching($ids);
         }
+    }
+
+    /**
+     * @param  Model&ProductContract  $product
+     */
+    private function syncChannels(ProductContract $product, ProductRow $row): void
+    {
+        if ($row->channels === []) {
+            if ($product->wasRecentlyCreated) {
+                $product->channels()->syncWithoutDetaching(
+                    resolve(ChannelContract::class)::query()->where('is_default', true)->pluck('id')
+                );
+            }
+
+            return;
+        }
+
+        $ids = resolve(ChannelContract::class)::query()->whereIn('slug', $row->channels)->pluck('id', 'slug');
+        $unknown = implode(', ', array_diff($row->channels, $ids->keys()->all()));
+
+        if ($unknown !== '') {
+            throw new ProductImportException("Product [{$row->handle}] references an unknown channel [{$unknown}].");
+        }
+
+        $product->channels()->syncWithoutDetaching($ids->values()->all());
     }
 
     /**

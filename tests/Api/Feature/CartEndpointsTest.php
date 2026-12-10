@@ -19,6 +19,7 @@ use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Attribute;
 use Shopper\Core\Models\AttributeValue;
 use Shopper\Core\Models\Category;
+use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
@@ -284,6 +285,49 @@ it('rejects purchasables a storefront cannot sell', function (): void {
             ->assertJsonPath('errors.0.code', $code)
             ->assertJsonPath('errors.0.source.pointer', '/data/attributes/purchasable_id');
     }
+});
+
+it('only adds a product or a variant sold on the channel of the cart', function (): void {
+    Channel::factory()->create(['slug' => 'mobile-app', 'is_enabled' => true, 'is_default' => false]);
+
+    $variant = ProductVariant::factory()->create(['product_id' => $this->product->id]);
+    $variant->prices()->create([
+        'amount' => 3000,
+        'currency_id' => $this->currency->id,
+    ]);
+    $variant->mutateStock($this->inventory->id, 20);
+
+    $webCartId = $this->postJson('/store/carts')->json('data.id');
+    $mobileCartId = $this->postJson('/store/carts', [], ['X-Shopper-Channel' => 'mobile-app'])->json('data.id');
+
+    foreach (['product' => $this->product->public_id, 'variant' => $variant->public_id] as $type => $publicId) {
+        $this->postJson("/store/carts/{$mobileCartId}/lines", [
+            'purchasable_type' => $type,
+            'purchasable_id' => $publicId,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.0.code', 'purchasable_unavailable');
+
+        $this->postJson("/store/carts/{$webCartId}/lines", [
+            'purchasable_type' => $type,
+            'purchasable_id' => $publicId,
+        ], ['X-Shopper-Channel' => 'mobile-app'])->assertOk();
+    }
+});
+
+it('checks the channel of the request when the cart has none', function (): void {
+    Channel::factory()->create(['slug' => 'mobile-app', 'is_enabled' => true, 'is_default' => false]);
+
+    $cartId = $this->postJson('/store/carts')->json('data.id');
+    Cart::query()->where('public_id', $cartId)->update(['channel_id' => null]);
+
+    $line = ['purchasable_type' => 'product', 'purchasable_id' => $this->product->public_id];
+
+    $this->postJson("/store/carts/{$cartId}/lines", $line, ['X-Shopper-Channel' => 'mobile-app'])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', 'purchasable_unavailable');
+
+    $this->postJson("/store/carts/{$cartId}/lines", $line)->assertOk();
 });
 
 it('rejects a line quantity or metadata beyond what a cart stores', function (array $payload, string $code, string $pointer): void {
@@ -763,9 +807,10 @@ it('attaches the guest cart to the new account at registration', function (): vo
 
 it('folds the guest cart into the cart the customer already owns at login', function (): void {
     $customer = User::factory()->create(['email' => 'john@example.com', 'password' => Hash::make('correct-password')]);
+    $webStore = Channel::query()->where('slug', 'web-store')->value('id');
 
-    $guestCart = Cart::factory()->create(['currency_code' => 'USD']);
-    $ownedCart = Cart::factory()->create(['currency_code' => 'USD', 'customer_id' => $customer->id]);
+    $guestCart = Cart::factory()->create(['currency_code' => 'USD', 'channel_id' => $webStore]);
+    $ownedCart = Cart::factory()->create(['currency_code' => 'USD', 'customer_id' => $customer->id, 'channel_id' => $webStore]);
 
     $cartManager = resolve(CartManager::class);
     $cartManager->add($guestCart, $this->product, quantity: 2);
@@ -781,6 +826,40 @@ it('folds the guest cart into the cart the customer already owns at login', func
     $this->postJson('/store/auth/login', $login)->assertOk()->assertJsonPath('meta.cart_id', $ownedCart->public_id);
 
     expect($ownedCart->lines()->first()->quantity)->toBe(3);
+});
+
+it('keeps the carts of other channels apart on transfer and at login', function (): void {
+    $customer = User::factory()->create(['email' => 'john@example.com', 'password' => Hash::make('correct-password')]);
+    $mobileApp = Channel::factory()->create(['slug' => 'mobile-app', 'is_enabled' => true, 'is_default' => false]);
+    $this->product->channels()->attach($mobileApp->id);
+
+    $webCart = Cart::factory()->create([
+        'currency_code' => 'USD',
+        'customer_id' => $customer->id,
+        'channel_id' => Channel::query()->where('slug', 'web-store')->value('id'),
+    ]);
+    $mobileCart = Cart::factory()->create(['currency_code' => 'USD', 'channel_id' => $mobileApp->id]);
+
+    $cartManager = resolve(CartManager::class);
+    $cartManager->add($webCart, $this->product, quantity: 1);
+    $cartManager->add($mobileCart, $this->product, quantity: 2);
+
+    $login = ['email' => 'john@example.com', 'password' => 'correct-password'];
+
+    $this->postJson('/store/auth/login', [...$login, 'cart_id' => $mobileCart->public_id], ['X-Shopper-Channel' => 'mobile-app'])
+        ->assertOk()
+        ->assertJsonPath('meta.cart_id', $mobileCart->public_id);
+
+    expect($mobileCart->refresh()->customer_id)->toBe($customer->id)
+        ->and($webCart->lines()->first()->quantity)->toBe(1);
+
+    $mobileCart->update(['completed_at' => now()]);
+
+    $this->postJson('/store/auth/login', $login, ['X-Shopper-Channel' => 'mobile-app'])
+        ->assertOk()
+        ->assertJsonPath('meta.cart_id', null);
+
+    $this->postJson('/store/auth/login', $login)->assertOk()->assertJsonPath('meta.cart_id', $webCart->public_id);
 });
 
 it('claims a guest cart whole when a line has no price in the customer currency', function (): void {

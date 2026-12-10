@@ -6,6 +6,7 @@ namespace Shopper\Upgrade\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Shopper\Core\Models\Contracts\Product;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Process\Process;
 
@@ -140,12 +141,28 @@ final class UpgradeCommand extends Command
             note('Follow the `shopper-upgrade-money-storage` skill before running `php artisan shopper:upgrade:convert-currency-minor-units --dry-run`.');
         }
 
+        $productsWithoutChannel = $this->productsHiddenByDefaultChannel();
+
+        if ($productsWithoutChannel > 0) {
+            warning("{$productsWithoutChannel} products belong to no channel. The Store API now filters requests without a channel header on the default channel, so it no longer lists them.");
+            note('Run `php artisan shopper:upgrade:assign-default-channel` to attach them to the default channel.');
+        }
+
         note(
             "Next steps:\n".
             "  1. Review the changes Rector made to your code.\n".
             "  2. Run `php artisan boost:update --discover` to pull the Shopper upgrade skills for the changes that need manual judgment (settings, contracts, product edit, config).\n".
             '  3. Run your test suite and boot the app to confirm everything works.'
         );
+    }
+
+    private function productsHiddenByDefaultChannel(): int
+    {
+        if (AssignDefaultChannel::defaultChannel() === null) {
+            return 0;
+        }
+
+        return resolve(Product::class)::query()->whereDoesntHave('channels')->count();
     }
 
     private function hasAmountsToConvert(): bool

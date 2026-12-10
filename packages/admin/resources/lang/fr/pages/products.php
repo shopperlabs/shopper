@@ -223,6 +223,7 @@ return [
             'brand' => 'Marque',
             'category' => 'Catégorie',
             'tags' => 'Étiquettes',
+            'channels' => 'Canaux de vente',
             'published' => 'Publié',
             'sku' => 'SKU',
             'barcode' => 'Code-barres',
