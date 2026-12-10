@@ -102,6 +102,20 @@ describe('refundPayment action', function (): void {
             ->and($this->order->fresh()->payment_status)->toBe(PaymentStatus::Paid);
     });
 
+    it('reads the refund amount in thousandths for a three-decimal currency', function (): void {
+        $this->order->update(['currency_code' => 'KWD', 'price_amount' => 5125]);
+        PaymentTransaction::query()->where('order_id', $this->order->id)->update(['amount' => 5125, 'currency_code' => 'KWD']);
+
+        Livewire::test(Detail::class, ['order' => $this->order])
+            ->callAction('refundPayment', data: ['amount' => 2.5, 'reason' => 'requested_by_customer'])
+            ->assertNotified(__('shopper::pages/orders.notifications.refunded'))
+            ->callAction('refundPayment', data: ['amount' => 2.626, 'reason' => 'requested_by_customer'])
+            ->assertHasFormErrors(['amount' => 'max']);
+
+        expect(PaymentTransaction::query()->where('type', TransactionType::Refund)->sole()->amount)->toBe(2500)
+            ->and($this->order->fresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded);
+    });
+
     it('records an offline refund for a manual payment', function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'number' => 'ORD-1002',

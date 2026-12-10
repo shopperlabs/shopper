@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shopper\Upgrade\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Process\Process;
 
@@ -134,11 +135,32 @@ final class UpgradeCommand extends Command
             note('Install them to keep their rates and tracking working:'."\n".'  composer require '.implode(' ', $missingCarriers));
         }
 
+        if ($this->hasAmountsToConvert()) {
+            warning('Your store uses HTG or a three-decimal currency (BHD, JOD, KWD, LYD, OMR, TND). Their amounts are now stored in cents (HTG) or thousandths (the others).');
+            note('Follow the `shopper-upgrade-money-storage` skill before running `php artisan shopper:upgrade:convert-currency-minor-units --dry-run`.');
+        }
+
         note(
             "Next steps:\n".
             "  1. Review the changes Rector made to your code.\n".
             "  2. Run `php artisan boost:update --discover` to pull the Shopper upgrade skills for the changes that need manual judgment (settings, contracts, product edit, config).\n".
             '  3. Run your test suite and boot the app to confirm everything works.'
         );
+    }
+
+    private function hasAmountsToConvert(): bool
+    {
+        $codes = ['HTG', ...three_decimal_currencies()];
+
+        if (DB::table(shopper_table('settings'))->where('key', ConvertCurrencyMinorUnits::APPLIED)->exists()) {
+            return false;
+        }
+
+        $currencyIds = DB::table(shopper_table('currencies'))->whereIn('code', $codes)->select('id');
+
+        return in_array(shopper_currency(), $codes, true)
+            || DB::table(shopper_table('zones'))->whereIn('currency_id', $currencyIds)->exists()
+            || DB::table(shopper_table('prices'))->whereIn('currency_id', $currencyIds)->exists()
+            || DB::table(shopper_table('orders'))->whereIn('currency_code', $codes)->exists();
     }
 }

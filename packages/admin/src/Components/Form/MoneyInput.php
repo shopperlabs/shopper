@@ -30,10 +30,10 @@ class MoneyInput extends TextInput
                 return;
             }
 
-            $currency = $component->getCurrency();
+            $decimals = currency_decimals($component->getCurrency());
 
             $component->state(
-                is_no_division_currency($currency) ? $state : (float) $state / 100
+                $decimals === 0 ? $state : (float) $state / 10 ** $decimals
             );
         });
 
@@ -46,21 +46,21 @@ class MoneyInput extends TextInput
                 return $state;
             }
 
-            $currency = $this->getCurrency();
-
-            return is_no_division_currency($currency)
-                ? (int) $state
-                : (int) round((float) $state * 100);
+            return (int) round((float) $state * 10 ** currency_decimals($this->getCurrency()));
         });
 
         [$thousandSeparator, $decimalSeparator] = $this->getLocaleSeparators();
 
-        $this->currencyMask(thousandSeparator: $thousandSeparator, decimalSeparator: $decimalSeparator, precision: 2); // @phpstan-ignore method.notFound
+        $this->currencyMask(thousandSeparator: $thousandSeparator, decimalSeparator: $decimalSeparator); // @phpstan-ignore method.notFound
+
+        $this->viewData(fn (): array => ['precision' => $this->isMoney() ? currency_decimals($this->getCurrency()) : 2]);
     }
 
     public static function amountRegex(string $currency): string
     {
-        return is_no_division_currency($currency) ? '/^\d{1,9}$/' : '/^\d{1,6}(\.\d{0,2})?$/';
+        $decimals = currency_decimals($currency);
+
+        return $decimals === 0 ? '/^\d{1,9}$/' : '/^\d{1,'.(9 - $decimals).'}(\.\d{0,'.$decimals.'})?$/';
     }
 
     public function prefix(string|Htmlable|Closure|null $label, bool|Closure $isInline = true): static
@@ -99,15 +99,7 @@ class MoneyInput extends TextInput
 
     public function getCurrency(): string
     {
-        $currency = $this->evaluate($this->currency) ?? shopper_currency();
-
-        if (is_no_division_currency($currency)) {
-            [$thousandSeparator, $decimalSeparator] = $this->getLocaleSeparators();
-
-            $this->currencyMask(thousandSeparator: $thousandSeparator, decimalSeparator: $decimalSeparator, precision: 0); // @phpstan-ignore method.notFound
-        }
-
-        return $currency;
+        return $this->evaluate($this->currency) ?? shopper_currency();
     }
 
     /**

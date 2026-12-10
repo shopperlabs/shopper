@@ -62,7 +62,7 @@ final class SaveProductVariantsAction
             $product->variants()->whereKey($existingVariantIds)->update(['sku' => null]);
 
             $position = (int) $product->variants()->max('position');
-            $unit = is_no_division_currency(shopper_currency()) ? 1 : 100;
+            $unit = 10 ** currency_decimals(shopper_currency());
 
             foreach ($variants as $key => $variantState) {
                 $sku = blank($variantState['sku']) ? null : $variantState['sku'];

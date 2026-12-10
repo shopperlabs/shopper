@@ -215,7 +215,7 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
     {
         $service = resolve(PaymentProcessingService::class);
         $currency = $this->order->currency_code;
-        $unit = is_no_division_currency($currency) ? 1 : 100;
+        $unit = 10 ** currency_decimals($currency);
 
         return Action::make('refundPayment')
             ->label(__('shopper::forms.actions.refund'))

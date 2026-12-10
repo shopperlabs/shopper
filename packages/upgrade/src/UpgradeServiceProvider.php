@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shopper\Upgrade;
 
+use Shopper\Upgrade\Console\ConvertCurrencyMinorUnits;
 use Shopper\Upgrade\Console\FixZeroDecimalCurrency;
 use Shopper\Upgrade\Console\MigratePermissions;
 use Shopper\Upgrade\Console\RunRector;
@@ -19,6 +20,7 @@ final class UpgradeServiceProvider extends PackageServiceProvider
             ->name('shopper-upgrade')
             ->hasCommands([
                 UpgradeCommand::class,
+                ConvertCurrencyMinorUnits::class,
                 FixZeroDecimalCurrency::class,
                 MigratePermissions::class,
                 RunRector::class,

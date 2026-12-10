@@ -29,6 +29,9 @@ abstract class TestCase extends \Tests\TestCase
         $this->app->make(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->freezeTime();
+
+        config(['app.maintenance.driver' => 'cache', 'app.maintenance.store' => 'array']);
+        $this->app->maintenanceMode()->activate([]);
     }
 
     protected function getPackageProviders($app): array

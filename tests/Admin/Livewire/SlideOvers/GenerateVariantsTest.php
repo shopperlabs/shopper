@@ -225,6 +225,28 @@ describe(GenerateVariants::class, function (): void {
         expect((int) $price->amount)->toBe(5999)
             ->and($price->compare_amount)->toBeNull();
     });
+    it('stores and reloads a three-decimal variant price in thousandths', function (): void {
+        setupCurrencies(['KWD'], 'KWD');
+        $this->user->givePermissionTo('products.edit');
+
+        $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+        $large = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'L']);
+
+        Livewire::test(ChooseProductAttributes::class, ['product' => $this->product])
+            ->set('data', ['attributes' => [$size->id], 'values' => [$size->id => [$large->id]]])
+            ->call('store')
+            ->assertHasNoErrors();
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->set('variants.0.sku', 'TEE-L')
+            ->set('variants.0.price', '5.125')
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect((int) $this->product->variants()->where('sku', 'TEE-L')->firstOrFail()->prices()->value('amount'))->toBe(5125)
+            ->and(Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()])->get('variants.0.price'))->toEqual(5.125);
+    });
+
     it('validates every variant row before saving any of them', function (): void {
         $foreignValue = AttributeValue::factory()->create([
             'attribute_id' => Attribute::factory()->create(['type' => FieldType::Checkbox])->id,

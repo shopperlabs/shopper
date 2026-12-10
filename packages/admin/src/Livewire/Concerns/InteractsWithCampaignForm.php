@@ -240,7 +240,7 @@ trait InteractsWithCampaignForm
 
         if ($budgetType?->hasSpendCap() && isset($state['budget_amount']) && $state['budget_amount'] !== '') {
             $amount = (float) $state['budget_amount'];
-            $cents = is_no_division_currency($currency) ? (int) $amount : (int) round($amount * 100);
+            $cents = (int) round($amount * 10 ** currency_decimals($currency));
             $parts[] = shopper_money_format($cents, $currency);
         }
 

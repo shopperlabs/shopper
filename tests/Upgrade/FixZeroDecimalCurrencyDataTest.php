@@ -360,6 +360,42 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
             ->toBe(600);
     });
 
+    it('refuses to divide while the application is up', function (): void {
+        $product = Product::factory()->create();
+        Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $this->xaf->id,
+            'amount' => 60000,
+        ]);
+        $this->app->maintenanceMode()->deactivate();
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertFailed();
+
+        expect(DB::table(shopper_table('prices'))->where('currency_id', $this->xaf->id)->value('amount'))->toBe(60000)
+            ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_applied')->exists())->toBeFalse();
+    });
+
+    it('divides nothing when another run claimed the fix first', function (): void {
+        $product = Product::factory()->create();
+        Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $this->xaf->id,
+            'amount' => 60000,
+        ]);
+
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_starts_with($query->sql, 'select') && in_array('zero_decimal_fix_applied', $query->bindings, true)) {
+                DB::table(shopper_table('settings'))->insert(['key' => 'zero_decimal_fix_applied', 'value' => json_encode(now()->toIso8601String())]);
+            }
+        });
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('prices'))->where('currency_id', $this->xaf->id)->value('amount'))->toBe(60000);
+    });
+
     it('marks the fix as applied when there is nothing to fix, except on a dry run', function (): void {
         $applied = fn (): bool => DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_applied')->exists();
 

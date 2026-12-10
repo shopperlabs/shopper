@@ -202,6 +202,24 @@ describe(ProductRowImporter::class, function (): void {
             ->and($price->compare_amount)->toBe(5900);
     });
 
+    it('stores a price in the smallest unit of its currency', function (string $currency, float $price, int $amount): void {
+        setupCurrencies(['USD', $currency]);
+
+        $this->importer->import(new ProductRow(
+            handle: 'lamp',
+            name: 'Lamp',
+            variants: [new VariantRow(price: $price, compareAtPrice: $price * 2, currency: $currency)],
+        ));
+
+        expect(Product::findBySlug('lamp')->prices()->firstOrFail())
+            ->amount->toBe($amount)
+            ->compare_amount->toBe($amount * 2);
+    })->with([
+        'KWD' => ['KWD', 5.125, 5125],
+        'HTG' => ['HTG', 19.99, 1999],
+        'USD' => ['USD', 10.5, 1050],
+    ]);
+
     it('updates the product of a handle that is not written as a slug', function (): void {
         $this->importer->import(new ProductRow(handle: 'Mug Red', name: 'Mug'));
         $this->importer->import(new ProductRow(handle: 'Mug Red', name: 'Red mug'));

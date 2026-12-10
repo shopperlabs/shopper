@@ -17,6 +17,7 @@ use Shopper\Core\Models\OrderItem;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
 use function Laravel\Prompts\spin;
 use function Laravel\Prompts\table;
@@ -25,9 +26,11 @@ use function Laravel\Prompts\warning;
 #[AsCommand('shopper:upgrade:fix-zero-decimal-currencies')]
 final class FixZeroDecimalCurrency extends Command
 {
-    private const string APPLIED = 'zero_decimal_fix_applied';
+    public const string APPLIED = 'zero_decimal_fix_applied';
 
-    private const string COMPLEMENT_APPLIED = 'zero_decimal_fix_complement_applied';
+    public const string COMPLEMENT_APPLIED = 'zero_decimal_fix_complement_applied';
+
+    public const string COMPLEMENT_SKIPPED_HTG = 'zero_decimal_fix_complement_skipped_htg';
 
     protected $signature = 'shopper:upgrade:fix-zero-decimal-currencies
         {--dry-run : Show what would be changed without modifying data}
@@ -49,7 +52,7 @@ final class FixZeroDecimalCurrency extends Command
         }
 
         $markers = $appliedAt instanceof CarbonImmutable
-            ? [self::COMPLEMENT_APPLIED]
+            ? [self::COMPLEMENT_APPLIED, self::COMPLEMENT_SKIPPED_HTG]
             : [self::APPLIED, self::COMPLEMENT_APPLIED];
 
         $currencies = DB::table(shopper_table('currencies'))
@@ -100,22 +103,38 @@ final class FixZeroDecimalCurrency extends Command
             return self::SUCCESS;
         }
 
+        if (! app()->isDownForMaintenance()) {
+            error('Run `php artisan down` first: amounts written while the fix runs would be divided or left multiplied.');
+
+            return self::FAILURE;
+        }
+
         if (! $this->option('force') && ! confirm('Apply these fixes to your database?', default: false)) {
             warning('Upgrade cancelled.');
 
             return self::SUCCESS;
         }
 
-        spin(
-            callback: fn () => DB::transaction(function () use ($currencies, $appliedAt, $markers): void {
-                $this->markAsRun($markers);
+        $fixed = spin(
+            callback: fn (): bool => DB::transaction(function () use ($currencies, $appliedAt, $markers): bool {
+                if (! $this->markAsRun($markers)) {
+                    return false;
+                }
 
                 $appliedAt instanceof CarbonImmutable
                     ? $this->applyComplement($currencies, $appliedAt)
                     : $this->applyFixes($currencies);
+
+                return true;
             }),
             message: 'Fixing zero-decimal currency values...',
         );
+
+        if (! $fixed) {
+            warning('Another run applied this fix in the meantime. Nothing was divided.');
+
+            return self::SUCCESS;
+        }
 
         table(
             headers: ['Table', 'Rows fixed', 'Status'],
@@ -504,15 +523,17 @@ final class FixZeroDecimalCurrency extends Command
     /**
      * @param  array<int, string>  $markers
      */
-    private function markAsRun(array $markers): void
+    private function markAsRun(array $markers): bool
     {
-        DB::table(shopper_table('settings'))->upsert(
-            array_map(fn (string $marker): array => [
-                'key' => $marker,
-                'value' => json_encode(now()->toIso8601String()),
-            ], $markers),
-            ['key'],
-            ['value'],
-        );
+        $appliedAt = json_encode(now()->toIso8601String());
+        $rows = array_map(fn (string $marker): array => ['key' => $marker, 'value' => $appliedAt], $markers);
+
+        if (DB::table(shopper_table('settings'))->insertOrIgnore($rows[0]) === 0) {
+            return false;
+        }
+
+        DB::table(shopper_table('settings'))->upsert($rows, ['key'], ['value']);
+
+        return true;
     }
 }

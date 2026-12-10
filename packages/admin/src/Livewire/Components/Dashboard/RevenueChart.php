@@ -139,7 +139,7 @@ final class RevenueChart extends ApexChartWidget
                     ->mapWithKeys(function (string $month) use ($collected, $refunded, $currency): array {
                         $total = ($collected[$month] ?? 0) - ($refunded[$month] ?? 0);
 
-                        return [$month => is_no_division_currency($currency) ? (float) $total : $total / 100];
+                        return [$month => $total / 10 ** currency_decimals($currency)];
                     })
                     ->all();
             },
