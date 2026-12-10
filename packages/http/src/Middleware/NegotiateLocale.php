@@ -7,6 +7,7 @@ namespace Shopper\Http\Middleware;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
+use Shopper\Http\Support\Vary;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -33,6 +34,10 @@ final readonly class NegotiateLocale
             $this->app->setLocale($request->getPreferredLanguage($locales));
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        Vary::add($response, 'Accept-Language');
+
+        return $response;
     }
 }

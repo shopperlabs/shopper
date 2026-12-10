@@ -7,6 +7,7 @@ namespace Shopper\Core\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Shopper\Core\Database\Factories\SettingFactory;
 use Shopper\Core\Models\Contracts\Setting as SettingContract;
@@ -29,6 +30,11 @@ class Setting extends Model implements SettingContract
     protected $hidden = [
         'locked',
     ];
+
+    public static function cacheKey(string $key): string
+    {
+        return 'shopper.settings.'.$key;
+    }
 
     public static function lockedAttributesDisplayName(string $key): string
     {
@@ -60,6 +66,12 @@ class Setting extends Model implements SettingContract
         return shopper_table('settings');
     }
 
+    protected static function booted(): void
+    {
+        static::saved(fn (Setting $setting) => $setting->forgetCachedValue());
+        static::deleted(fn (Setting $setting) => $setting->forgetCachedValue());
+    }
+
     protected static function newFactory(): SettingFactory
     {
         return SettingFactory::new();
@@ -71,5 +83,16 @@ class Setting extends Model implements SettingContract
             'value' => 'array',
             'locked' => 'boolean',
         ];
+    }
+
+    private function forgetCachedValue(): void
+    {
+        $this->getConnection()->afterCommit(function (): void {
+            Cache::forget(self::cacheKey($this->key));
+
+            if ($this->key === 'default_currency_id') {
+                Cache::forget(self::cacheKey('default_currency'));
+            }
+        });
     }
 }

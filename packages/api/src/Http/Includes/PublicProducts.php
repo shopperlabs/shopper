@@ -26,6 +26,8 @@ final class PublicProducts implements IncludeInterface
     public static function constraint(): Closure
     {
         return function (Relation $products): void {
+            $products->orderBy($products->getRelated()->getQualifiedKeyName())->limit(self::limit() + 1);
+
             $query = $products->getQuery()
                 ->scopes(['publish'])
                 ->with(app(ResourceManifest::class)->eagerLoadsFor(ProductResource::class));
@@ -36,5 +38,10 @@ final class PublicProducts implements IncludeInterface
                 $query->scopes(['channel' => [[$channel->id]]]);
             }
         };
+    }
+
+    public static function limit(): int
+    {
+        return (int) config('shopper.api.pagination.max_per_page', 100);
     }
 }

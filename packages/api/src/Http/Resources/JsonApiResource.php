@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Shopper\Api\Http\Resources;
 
 use ArrayAccess;
+use Generator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\JsonApi\JsonApiRequest;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource as BaseJsonApiResource;
+use Illuminate\Http\Resources\JsonApi\RelationResolver;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Shopper\Api\Support\ResourceManifest;
@@ -56,6 +58,14 @@ abstract class JsonApiResource extends BaseJsonApiResource
      * @return array<int, string>
      */
     public static function eagerLoads(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public static function relationshipLimits(): array
     {
         return [];
     }
@@ -121,6 +131,25 @@ abstract class JsonApiResource extends BaseJsonApiResource
         return static::compoundDocumentMembers(
             $this->resolveIncludedResourceObjects($this->resolveJsonApiRequestFrom($request))
         );
+    }
+
+    protected function compileResourceRelationshipUsingResolver(
+        JsonApiRequest $request,
+        mixed $resource,
+        RelationResolver $relationResolver,
+        Collection|Model|null $relatedModels,
+    ): Generator {
+        $limit = static::relationshipLimits()[$relationResolver->relationName] ?? null;
+
+        if ($limit === null || ! $relatedModels instanceof Collection || $relatedModels->count() <= $limit) {
+            yield from parent::compileResourceRelationshipUsingResolver($request, $resource, $relationResolver, $relatedModels);
+
+            return;
+        }
+
+        foreach (parent::compileResourceRelationshipUsingResolver($request, $resource, $relationResolver, $relatedModels->take($limit)) as $relation => $linkage) {
+            yield $relation => [...$linkage, 'meta' => ['truncated' => true, 'limit' => $limit]];
+        }
     }
 
     /**

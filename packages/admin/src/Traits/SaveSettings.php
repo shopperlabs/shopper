@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Shopper\Traits;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Models\Setting;
 
@@ -34,18 +33,7 @@ trait SaveSettings
                     'display_name' => Setting::lockedAttributesDisplayName($key),
                     'locked' => $locked,
                 ]);
-
-                DB::afterCommit(fn () => $this->forgetSettingCache($key));
             }
         });
-    }
-
-    private function forgetSettingCache(string $key): void
-    {
-        Cache::forget('shopper-setting.'.$key);
-
-        if ($key === 'default_currency_id') {
-            Cache::forget('shopper-setting.default_currency');
-        }
     }
 }

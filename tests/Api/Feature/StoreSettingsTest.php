@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Currency;
@@ -19,8 +18,6 @@ function setting(string $key, mixed $value): void
     } else {
         Setting::factory()->create(['key' => $key, 'value' => $value, 'display_name' => $key]);
     }
-
-    Cache::forget("shopper-setting.{$key}");
 }
 
 it('exposes only the allowlisted setting keys', function (): void {
@@ -54,6 +51,7 @@ it('reads the allowlist in a constant number of queries whatever its size', func
 
     DB::enableQueryLog();
 
+    $reads();
     $baseline = $reads();
 
     config(['shopper.api.settings.expose' => [

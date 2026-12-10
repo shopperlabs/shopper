@@ -42,10 +42,10 @@ if (! function_exists('shopper_setting')) {
     function shopper_setting(string $key, bool $withCache = true): mixed
     {
         return Cache::remember(
-            "shopper-setting.{$key}",
+            Setting::cacheKey($key),
             $withCache ? 3600 * 24 : 1,
-            fn () => Setting::query()->where('key', $key)->first()?->value,
-        );
+            fn (): array => ['value' => Setting::query()->where('key', $key)->first()?->value],
+        )['value'];
     }
 }
 
@@ -70,12 +70,12 @@ if (! function_exists('shopper_currency')) {
         }
 
         return Cache::remember(
-            'shopper-setting.default_currency',
+            Setting::cacheKey('default_currency'),
             now()->addHour(),
-            fn (): string => Currency::query()
+            fn (): array => ['value' => Currency::query()
                 ->where('id', $currencyId)
-                ->value('code') ?? 'USD',
-        );
+                ->value('code') ?? 'USD'],
+        )['value'];
     }
 }
 
