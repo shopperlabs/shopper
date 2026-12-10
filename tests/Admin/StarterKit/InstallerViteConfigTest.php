@@ -11,7 +11,7 @@ use Shopper\StarterKit\Installer;
 uses(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
-    $this->tempDir = sys_get_temp_dir().'/shopper-installer-test-'.uniqid();
+    $this->tempDir = sys_get_temp_dir().'/'.uniqid('shopper-installer-test-', true);
     mkdir($this->tempDir.'/vendor/test/kit', 0755, true);
     $this->app->setBasePath($this->tempDir);
 
