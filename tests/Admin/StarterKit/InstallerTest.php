@@ -50,7 +50,7 @@ function writeStarterKit(string $basePath, array $autoloadFiles): void
 }
 
 beforeEach(function (): void {
-    $this->tempDir = sys_get_temp_dir().'/shopper-installer-test-'.uniqid();
+    $this->tempDir = sys_get_temp_dir().'/'.uniqid('shopper-installer-test-', true);
     mkdir($this->tempDir);
     $this->app->setBasePath($this->tempDir);
 
