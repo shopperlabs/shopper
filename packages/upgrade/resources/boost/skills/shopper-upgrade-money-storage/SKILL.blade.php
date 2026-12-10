@@ -145,14 +145,45 @@ Ask the developer to check one amount they know: a 10 000 XAF price stored as `1
 php artisan shopper:upgrade:fix-zero-decimal-currencies --dry-run
 ```
 
-The developer runs the apply command in their own terminal and answers the prompt. Never run it for them, never pass `--force`, never delete the `zero_decimal_fix_applied` setting:
+The developer puts the application in maintenance mode, runs the apply command in their own terminal and answers the prompt. The command refuses to write while the application is up. Never run it for them, never pass `--force`, never delete the `zero_decimal_fix_applied` setting:
 ```bash
+php artisan down
 php artisan shopper:upgrade:fix-zero-decimal-currencies
+php artisan up
 ```
 
 The command runs once and refuses to run again. A store that already ran it on 2.x or on a 3.0 RC runs it once more: that run only divides rows written before the first run (item tax lines and, when the store currency has no decimals, zone-less fixed discounts and price collection rules), lists the discounts and rules before asking, keeps price collection rules edited after the first run, and leaves everything else untouched. A discount flagged as updated after the first run was used or edited since: if someone already corrected its value, the developer sets it again in the admin after the run. Treat that run like the first one: dry run, then the developer applies it.
 
-### Step 8: Update seeders and factories
+### Step 8: Convert HTG and three-decimal currency data
+
+Only for a store that wrote amounts in HTG or in a three-decimal currency (BHD, JOD, KWD, LYD, OMR, TND) before 3.0. Shopper stored HTG as whole gourdes and the three-decimal currencies with two decimals, while payment providers such as Stripe read HTG in cents and these currencies in thousandths. Shopper now stores them in their real smallest unit: the command multiplies HTG amounts by 100 and the others by 10. It cannot tell an old row from a new one.
+
+Do not run it when:
+- the store was created on 3.0 or later: every amount is already in the new unit;
+- amounts were written in the new unit after the upgrade: old and new rows are mixed. Stop and let the developer correct the old rows by hand.
+
+A store that ran Step 7 on 2.x or on a 3.0 RC before rc.10 (the `zero_decimal_fix_applied` setting exists without a matching `zero_decimal_fix_complement_applied`) treated HTG as a zero-decimal currency and skipped some HTG rows: item tax lines of orders written before that run and, when HTG is the store currency, zone-less fixed discounts and price collection rules written before it. When the store ran the Step 7 complement on rc.10, that run divided those rows like the others and the command converts them. Otherwise they still hold the amounts the old setters multiplied by 100, which is already in cents: the command leaves them out. A zone-less fixed HTG discount that someone corrected by hand after the first run is left out with them, its corrected value in whole gourdes: the developer sets it again in the admin after the conversion.
+
+Ask the developer to check one amount they know: a 500 HTG price stored as `500` needs the conversion, stored as `50000` does not (amounts written before 2.7 still hold HTG multiplied by 100, unless Step 7 ran on 2.x or on a 3.0 RC up to rc.10 and divided them). A 5.25 KWD price stored as `525` needs it, stored as `5250` does not. Check one amount per currency the store uses: when one needs the conversion and another does not, stop, the command converts all of them. Ask them to back up the database, then show them the dry run:
+```bash
+php artisan shopper:upgrade:convert-currency-minor-units --dry-run
+```
+
+The application must not write amounts between the deploy of the new code and the end of the conversion: the new code writes the new unit, the old code the old one, and the command cannot tell them apart. The developer puts the application in maintenance mode before deploying, runs the apply command in their own terminal, answers the prompt, then brings the application back up. The command refuses to write while the application is up. Never run it for them, never pass `--force`, never delete the `currency_minor_units_converted` setting:
+```bash
+php artisan down
+# deploy the new code and run the migrations
+php artisan shopper:upgrade:convert-currency-minor-units
+php artisan up
+```
+
+The command stops without changing anything when a multiplied amount would exceed the integer limit of its column, and lists those tables. After the conversion, run `php artisan cache:clear`: the dashboard caches revenue and stats per currency for up to 30 minutes.
+
+HTG is no longer in `zero_decimal_currencies()` (PHP) nor in `isNoDivisionCurrency()` of `@shopperlabs/shopper-types`. Custom code and storefronts that divide or multiply amounts by 100, or that treat HTG as a zero-decimal currency, use `10 ** currency_decimals($code)` in PHP and `currencyDecimals(code)` from `@shopperlabs/shopper-types` in TypeScript.
+
+Payments captured before the conversion were sent to the provider in the old unit (Stripe charged 100 times less for HTG, 10 times less for the others). After the conversion their stored amount is the converted one, so a refund on such a payment can exceed what the provider captured: tell the developer to check those payments in the provider dashboard. Stripe charges BHD, JOD, KWD, OMR and TND only on accounts based in the United Arab Emirates and does not support LYD.
+
+### Step 9: Update seeders and factories
 
 All seed data must use smallest currency unit values:
 ```php
@@ -166,7 +197,7 @@ All seed data must use smallest currency unit values:
 'amount' => 98000 // 98000 XAF
 ```
 
-### Step 9: Run tests
+### Step 10: Run tests
 
 ```bash
 php artisan test
@@ -179,6 +210,6 @@ Fix any remaining assertion failures — they will typically be values that are 
 1. **DB always stores smallest unit** — cents for USD/EUR/GBP, raw for XAF/JPY
 2. **`shopper_money_format($amount, $currency)` for display** — handles the division
 3. **No manual `/ 100` or `* 100`** — the helper and MoneyInput handle conversion
-4. **`is_no_division_currency($code)` exists** — use it if you need custom logic for zero-decimal currencies
+4. **`currency_decimals($code)` gives the decimal places of the smallest unit** (0 for XAF/JPY, 2 for USD/EUR, 3 for KWD): divide or multiply by `10 ** currency_decimals($code)` in custom logic, never by a hardcoded 100
 5. **Filament columns use `->currency()` macro** — not `->money()`
 6. **MoneyInput component** — use `MoneyInput::make('field')->currency('USD')` in Filament forms for automatic hydrate/dehydrate

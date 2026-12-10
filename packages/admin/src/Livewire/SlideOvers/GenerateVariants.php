@@ -114,7 +114,7 @@ class GenerateVariants extends SlideOverComponent
             ])
             ->toArray();
 
-        $unit = is_no_division_currency(shopper_currency()) ? 1 : 100;
+        $unit = 10 ** currency_decimals(shopper_currency());
 
         $variants = resolve(ProductVariantContract::class)::query()
             ->with(['values', 'prices' => function ($query): void {

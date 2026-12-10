@@ -245,6 +245,20 @@ it('reads a zero decimal currency whatever its case', function (): void {
         ->and($rate->currency)->toBe('JPY');
 });
 
+it('quotes a UPS charge in the smallest unit of its currency', function (string $currency, string $charge, int $amount): void {
+    fakeUpsRates(['RateResponse' => ['RatedShipment' => [
+        ['Service' => ['Code' => '11'], 'TotalCharges' => ['CurrencyCode' => $currency, 'MonetaryValue' => $charge]],
+    ]]]);
+
+    $rate = rateDriver()->calculateRates(warehouse(), destination(), [new Package(30, 20, 10, 2)])->first();
+
+    expect($rate->amount)->toBe($amount)
+        ->and($rate->currency)->toBe(mb_strtoupper($currency));
+})->with([
+    'KWD' => ['kwd', '5.125', 5125],
+    'HTG' => ['htg', '12.50', 1250],
+]);
+
 it('accepts a single UPS rated shipment that is not wrapped in a list', function (): void {
     fakeUpsRates(['RateResponse' => ['RatedShipment' => [
         'Service' => ['Code' => '03', 'Description' => 'UPS Ground'],
@@ -393,6 +407,23 @@ it('never multiplies a FedEx charge quoted in a currency without minor units', f
     expect($rate->amount)->toBe(2500)
         ->and($rate->currency)->toBe('JPY');
 });
+
+it('quotes a FedEx charge in the smallest unit of its currency', function (string $currency, float $charge, int $amount): void {
+    fakeFedExRates(fedexRateResponse([
+        [
+            'serviceType' => 'FEDEX_GROUND',
+            'ratedShipmentDetails' => [['rateType' => 'ACCOUNT', 'totalNetCharge' => $charge, 'currency' => $currency]],
+        ],
+    ]));
+
+    $rate = fedexRateDriver()->calculateRates(warehouse(), destination(), [new Package(30, 20, 10, 2)])->first();
+
+    expect($rate->amount)->toBe($amount)
+        ->and($rate->currency)->toBe(mb_strtoupper($currency));
+})->with([
+    'KWD' => ['kwd', 5.125, 5125],
+    'HTG' => ['htg', 12.5, 1250],
+]);
 
 it('discards an unusable FedEx quote without losing the rest of the reply', function (): void {
     fakeFedExRates(fedexRateResponse([

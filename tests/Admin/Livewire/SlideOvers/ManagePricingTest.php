@@ -114,6 +114,54 @@ describe(ManagePricing::class, function (): void {
         expect($product->prices()->value('amount'))->toBe(1_500_000);
     });
 
+    it('stores a price with three decimals in thousandths', function (): void {
+        setupCurrencies(['KWD'], 'KWD');
+        $product = Product::factory()->create();
+        $kwd = Currency::query()->where('code', 'KWD')->first();
+
+        Livewire::test(ManagePricing::class, [
+            'modelId' => $product->id,
+            'modelType' => Product::class,
+        ])
+            ->fillForm([$kwd->id => ['amount' => 5.125]])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect($product->prices()->value('amount'))->toBe(5125);
+    });
+
+    it('masks an empty three-decimal price with three decimals', function (): void {
+        setupCurrencies(['KWD'], 'KWD');
+        $product = Product::factory()->create();
+
+        $html = html_entity_decode(Livewire::test(ManagePricing::class, [
+            'modelId' => $product->id,
+            'modelType' => Product::class,
+        ])->html());
+
+        expect($html)->toContain("\$money(\$input, '.', ',', 3)")
+            ->not->toContain("\$money(\$input, '.', ',', 2)");
+    });
+
+    it('stores an HTG price in cents', function (): void {
+        setupCurrencies(['HTG'], 'HTG');
+        $product = Product::factory()->create();
+        $htg = Currency::query()->where('code', 'HTG')->first();
+
+        Livewire::test(ManagePricing::class, [
+            'modelId' => $product->id,
+            'modelType' => Product::class,
+        ])
+            ->fillForm([$htg->id => ['amount' => 10_000_000]])
+            ->call('save')
+            ->assertHasErrors(["data.{$htg->id}.amount"])
+            ->fillForm([$htg->id => ['amount' => 1_500_000]])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect($product->prices()->value('amount'))->toBe(150_000_000);
+    });
+
     it('dispatches event after saving pricing', function (): void {
         $product = Product::factory()->create();
 

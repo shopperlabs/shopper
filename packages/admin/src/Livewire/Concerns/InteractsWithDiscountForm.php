@@ -479,7 +479,7 @@ trait InteractsWithDiscountForm
         if ($rawValue !== null && $type === DiscountType::Percentage) {
             $typeLabel = __('shopper::pages/discounts.summary.type_percentage', ['value' => (int) $rawValue]);
         } elseif ($rawValue !== null && $type === DiscountType::FixedAmount) {
-            $cents = is_no_division_currency($currency) ? (int) $rawValue : (int) round($rawValue * 100);
+            $cents = (int) round($rawValue * 10 ** currency_decimals($currency));
             $typeLabel = __('shopper::pages/discounts.summary.type_fixed_amount', [
                 'amount' => shopper_money_format($cents, $currency),
             ]);
@@ -491,7 +491,7 @@ trait InteractsWithDiscountForm
             : null;
 
         if ($minRequired === DiscountRequirement::Price && $minRequiredValue !== null) {
-            $cents = is_no_division_currency($currency) ? (int) $minRequiredValue : (int) round($minRequiredValue * 100);
+            $cents = (int) round($minRequiredValue * 10 ** currency_decimals($currency));
             $minimumLabel = __('shopper::pages/discounts.summary.minimum_price', [
                 'amount' => shopper_money_format($cents, $currency),
             ]);

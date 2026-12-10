@@ -91,6 +91,21 @@ describe('shopper:upgrade', function (): void {
         expect(DB::table(shopper_table('prices'))->where('currency_id', $xaf)->value('amount'))->toBe(600);
     });
 
+    it('points to the minor unit conversion when a price uses a three-decimal currency', function (): void {
+        $product = Product::factory()->create();
+
+        Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => DB::table(shopper_table('currencies'))->where('code', 'KWD')->value('id'),
+            'amount' => 525,
+        ]);
+
+        $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
+            ->expectsOutputToContain('shopper:upgrade:convert-currency-minor-units --dry-run')
+            ->assertSuccessful();
+    });
+
     it('runs shopper:link as part of the upgrade', function (): void {
         $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
             ->assertSuccessful();

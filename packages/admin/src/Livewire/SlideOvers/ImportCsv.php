@@ -264,7 +264,7 @@ class ImportCsv extends SlideOverComponent implements HasActions, HasSchemas
                         'name' => $row->name,
                         'brand' => $row->brand,
                         'price' => $variant?->price === null || $unsupported ? null : Number::currency(
-                            round($variant->price, is_no_division_currency($currency) ? 0 : 2),
+                            round($variant->price, currency_decimals($currency)),
                             in: $currency,
                             locale: app()->getLocale(),
                         ),

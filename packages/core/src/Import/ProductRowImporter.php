@@ -483,7 +483,7 @@ final class ProductRowImporter
             return null;
         }
 
-        $decimals = is_no_division_currency($currency) ? 0 : 2;
+        $decimals = currency_decimals($currency);
 
         return (int) round(round($amount, $decimals) * 10 ** $decimals);
     }

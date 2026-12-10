@@ -6,9 +6,20 @@ import type { Zone } from './zone'
  */
 export function isNoDivisionCurrency(currency: string): boolean {
   return [
-    'BIF', 'CLP', 'DJF', 'GNF', 'HTG', 'JPY', 'KMF', 'KRW', 'MGA',
-    'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XAG', 'XAU', 'XDR', 'XOF', 'XPF',
+    'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG',
+    'RWF', 'VND', 'VUV', 'XAF', 'XAG', 'XAU', 'XDR', 'XOF', 'XPF',
   ].includes(currency)
+}
+
+/**
+ * Decimal places of the currency's smallest unit: 0 for JPY, 3 for KWD, 2 otherwise.
+ */
+export function currencyDecimals(currency: string): number {
+  if (isNoDivisionCurrency(currency)) {
+    return 0
+  }
+
+  return ['BHD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'].includes(currency) ? 3 : 2
 }
 
 /**

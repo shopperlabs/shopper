@@ -85,7 +85,7 @@ if (! function_exists('shopper_money_format')) {
         $currency = $currency ?? shopper_currency();
 
         return (string) Number::currency(
-            number: is_no_division_currency($currency) ? $amount : $amount / 100,
+            number: $amount / 10 ** currency_decimals($currency),
             in: $currency,
             locale: app()->getLocale()
         );
@@ -120,10 +120,31 @@ if (! function_exists('zero_decimal_currencies')) {
     function zero_decimal_currencies(): array
     {
         return [
-            'BIF', 'CLP', 'DJF', 'GNF', 'HTG', 'JPY', 'KMF', 'KRW',
-            'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XAG', 'XAU',
-            'XDR', 'XOF', 'XPF',
+            'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA',
+            'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XAG', 'XAU', 'XDR',
+            'XOF', 'XPF',
         ];
+    }
+}
+
+if (! function_exists('three_decimal_currencies')) {
+    /**
+     * @return array<int, string>
+     */
+    function three_decimal_currencies(): array
+    {
+        return ['BHD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'];
+    }
+}
+
+if (! function_exists('currency_decimals')) {
+    function currency_decimals(string $currency): int
+    {
+        return match (true) {
+            is_no_division_currency($currency) => 0,
+            in_array($currency, three_decimal_currencies()) => 3,
+            default => 2,
+        };
     }
 }
 

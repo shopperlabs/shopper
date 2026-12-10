@@ -363,9 +363,7 @@ final class FedExDriver extends Driver
 
         $currency = mb_strtoupper($currency);
 
-        $minorUnits = is_no_division_currency($currency)
-            ? (int) round((float) $amount)
-            : (int) round((float) $amount * 100);
+        $minorUnits = (int) round((float) $amount * 10 ** currency_decimals($currency));
 
         if ($minorUnits <= 0) {
             return $this->dropRate($detail, 'amount');
