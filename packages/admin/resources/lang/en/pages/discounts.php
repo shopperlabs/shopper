@@ -41,6 +41,7 @@ return [
     'campaign_helptext' => 'Discounts in a campaign share the same budget and redemption limits.',
     'campaign_locked_helper' => 'The campaign cannot be changed once the promotion has been used, to keep campaign budget tracking consistent.',
     'campaign_none' => 'No campaign',
+    'campaign_currency_mismatch' => 'The zone uses :zone and the campaign uses :campaign. Choose a zone and a campaign with the same currency.',
 
     'wizard' => [
         'type' => 'Type',

@@ -11,7 +11,9 @@ use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\ExclusivityClass;
 use Shopper\Core\Enum\PromotionSource;
 use Shopper\Core\Models\Campaign;
+use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Zone;
 use Shopper\Livewire\SlideOvers\AddPromotion;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
@@ -68,6 +70,30 @@ describe(AddPromotion::class, function (): void {
             ->and($discount->priority)->toBe(5)
             ->and($discount->campaign_id)->toBe($campaign->id)
             ->and($discount->items()->where('condition', DiscountCondition::ApplyTo)->count())->toBe(2);
+    });
+
+    it('rejects a campaign in another currency than the zone', function (): void {
+        $eur = Currency::query()->firstOrCreate(['code' => 'EUR'], ['name' => 'Euro', 'symbol' => '€']);
+        $zone = Zone::factory()->create(['currency_id' => $eur->id]);
+        $campaign = Campaign::factory()->create(['currency_code' => 'USD']);
+
+        Livewire::test(AddPromotion::class)
+            ->fillForm([
+                'type' => DiscountType::Percentage->value,
+                'apply_to' => DiscountApplyTo::Order->value,
+                'trigger' => PromotionSource::Code->value,
+                'code' => 'EUROS',
+                'value' => 10,
+                'zone_id' => $zone->id,
+                'eligibility' => DiscountEligibility::Everyone->value,
+                'min_required' => DiscountRequirement::None->value,
+                'campaign_id' => $campaign->id,
+                'start_at' => now(),
+            ])
+            ->call('store')
+            ->assertHasFormErrors(['campaign_id']);
+
+        expect(Discount::query()->count())->toBe(0);
     });
 
     it('creates an automatic promotion without a code', function (): void {

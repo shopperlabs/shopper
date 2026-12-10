@@ -42,7 +42,7 @@ final readonly class SaveAndDispatchDiscountAction
 
         if ($campaignId !== null) {
             $discount->campaign_id = $campaignId;
-        } elseif ($discount->campaign_id !== null && $discount->total_use === 0) {
+        } elseif ($discount->campaign_id !== null && ! $discount->hasBeenRedeemed()) {
             $discount->campaign_id = null;
         }
 

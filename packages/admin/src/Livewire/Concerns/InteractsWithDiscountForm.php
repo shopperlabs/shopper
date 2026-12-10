@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shopper\Livewire\Concerns;
 
 use BackedEnum;
+use Closure;
 use DateTimeInterface;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
@@ -73,7 +74,24 @@ trait InteractsWithDiscountForm
                             ->helperText(fn (): ?string => $this->isZoneFrozen()
                                 ? __('shopper::pages/discounts.zone_frozen_helper')
                                 : null)
-                            ->live(),
+                            ->live()
+                            ->rules([
+                                fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                    if (! is_numeric($value) || ! is_numeric($get('campaign_id'))) {
+                                        return;
+                                    }
+
+                                    $zoneCurrency = $this->resolveAmountCurrency($value, null);
+                                    $campaignCurrency = Campaign::query()->whereKey((int) $get('campaign_id'))->value('currency_code');
+
+                                    if ($campaignCurrency !== $zoneCurrency) {
+                                        $fail(__('shopper::pages/discounts.campaign_currency_mismatch', [
+                                            'zone' => $zoneCurrency,
+                                            'campaign' => $campaignCurrency,
+                                        ]));
+                                    }
+                                },
+                            ]),
                         Radio::make('trigger')
                             ->label(__('shopper::pages/discounts.method'))
                             ->inline()
@@ -124,12 +142,12 @@ trait InteractsWithDiscountForm
                                     ->suffix(
                                         fn (Get $get): ?string => match ($get('type')) {
                                             DiscountType::Percentage->value => '%',
-                                            DiscountType::FixedAmount->value => $this->resolveZoneCurrency($get('zone_id')),
+                                            DiscountType::FixedAmount->value => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')),
                                             default => null,
                                         }
                                     )
                                     ->money(fn (Get $get): bool => $get('type') === DiscountType::FixedAmount->value)
-                                    ->currency(fn (Get $get): string => $this->resolveZoneCurrency($get('zone_id')))
+                                    ->currency(fn (Get $get): string => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')))
                                     ->minValue(fn (Get $get): float => $get('type') === DiscountType::FixedAmount->value ? 0.01 : 1)
                                     ->maxValue(fn (Get $get): int => $get('type') === DiscountType::Percentage->value ? 100 : 999_999_999)
                                     ->live(onBlur: true)
@@ -217,12 +235,12 @@ trait InteractsWithDiscountForm
                             ->live(onBlur: true)
                             ->suffix(
                                 fn (Get $get): ?string => match ($get('min_required')) {
-                                    DiscountRequirement::Price->value => $this->resolveZoneCurrency($get('zone_id')),
+                                    DiscountRequirement::Price->value => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')),
                                     default => null,
                                 }
                             )
                             ->money(fn (Get $get): bool => $get('min_required') === DiscountRequirement::Price->value)
-                            ->currency(fn (Get $get): string => $this->resolveZoneCurrency($get('zone_id')))
+                            ->currency(fn (Get $get): string => $this->resolveAmountCurrency($get('zone_id'), $get('campaign_id')))
                             ->required(
                                 fn (Get $get): bool => $get('min_required') !== DiscountRequirement::None->value
                             )
@@ -279,7 +297,8 @@ trait InteractsWithDiscountForm
                             ->options(fn (): array => Campaign::query()->orderBy('name')->pluck('name', 'id')->all())
                             ->disabled(fn (): bool => $this->isCampaignLocked())
                             ->native(false)
-                            ->searchable(),
+                            ->searchable()
+                            ->live(),
                     ]),
                 Separator::make(),
                 Section::make(__('shopper::pages/discounts.sections.advanced'))
@@ -345,7 +364,7 @@ trait InteractsWithDiscountForm
 
     protected function isCampaignLocked(): bool
     {
-        return $this->discount->exists && $this->discount->total_use > 0;
+        return $this->discount->exists && $this->discount->hasBeenRedeemed();
     }
 
     protected function persistDiscount(): bool
@@ -412,8 +431,8 @@ trait InteractsWithDiscountForm
     protected function isZoneFrozen(): bool
     {
         return $this->discount->exists
-            && $this->discount->total_use > 0
-            && $this->discount->type === DiscountType::FixedAmount;
+            && $this->discount->type === DiscountType::FixedAmount
+            && $this->discount->hasBeenRedeemed();
     }
 
     protected function getSelectedZone(?int $zoneId): ?Zone
@@ -432,15 +451,19 @@ trait InteractsWithDiscountForm
         return $this->cachedSelectedZone;
     }
 
-    protected function resolveZoneCurrency(mixed $zoneId): string
+    protected function resolveAmountCurrency(mixed $zoneId, mixed $campaignId): string
     {
         $zone = $this->getSelectedZone(is_numeric($zoneId) ? (int) $zoneId : null);
 
-        if ($zone === null) {
-            return shopper_currency();
+        if ($zone !== null) {
+            return $zone->currency_code;
         }
 
-        return $zone->currency_code;
+        if (is_numeric($campaignId)) {
+            return Campaign::query()->whereKey((int) $campaignId)->value('currency_code') ?? shopper_currency();
+        }
+
+        return shopper_currency();
     }
 
     /**
@@ -471,7 +494,7 @@ trait InteractsWithDiscountForm
         $minRequired = $this->coerceEnum($state['min_required'] ?? null, DiscountRequirement::class);
         $zoneId = isset($state['zone_id']) && is_numeric($state['zone_id']) ? (int) $state['zone_id'] : null;
         $zone = $this->getSelectedZone($zoneId);
-        $currency = $this->resolveZoneCurrency($zoneId);
+        $currency = $this->resolveAmountCurrency($zoneId, $state['campaign_id'] ?? null);
         $rawValue = isset($state['value']) && $state['value'] !== '' ? (float) $state['value'] : null;
 
         $typeLabel = null;

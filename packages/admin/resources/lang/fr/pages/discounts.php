@@ -41,6 +41,7 @@ return [
     'campaign_helptext' => 'Les réductions d\'une campagne partagent le même budget et les mêmes limites d\'utilisation.',
     'campaign_locked_helper' => 'La campagne ne peut plus être modifiée après la première utilisation de la promotion, afin de préserver la cohérence du suivi de budget de la campagne.',
     'campaign_none' => 'Aucune campagne',
+    'campaign_currency_mismatch' => 'La zone utilise :zone et la campagne utilise :campaign. Choisissez une zone et une campagne dans la même devise.',
 
     'wizard' => [
         'type' => 'Type',

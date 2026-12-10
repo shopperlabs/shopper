@@ -46,6 +46,8 @@ interface Order
 
     public function isRefunded(): bool;
 
+    public function releasesPromotions(): bool;
+
     public function isShipped(): bool;
 
     public function isShippingPending(): bool;

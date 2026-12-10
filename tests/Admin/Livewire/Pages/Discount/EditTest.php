@@ -82,6 +82,31 @@ describe(Edit::class, function (): void {
             ->and($discount->campaign_id)->toBe($campaign->id);
     });
 
+    it('rejects a zone in another currency than the campaign of a used discount', function (): void {
+        $eur = Currency::query()->firstOrCreate(['code' => 'EUR'], ['name' => 'Euro', 'symbol' => '€']);
+        $zone = Zone::factory()->create(['currency_id' => $eur->id]);
+        $campaign = Campaign::factory()->create(['currency_code' => 'USD']);
+        $discount = Discount::factory()->create([
+            'type' => DiscountType::Percentage,
+            'value' => 15,
+            'zone_id' => null,
+            'campaign_id' => $campaign->id,
+            'total_use' => 1,
+        ]);
+
+        Livewire::test(Edit::class, ['record' => $discount->id])
+            ->fillForm([
+                'apply_to' => DiscountApplyTo::Order,
+                'min_required' => DiscountRequirement::None,
+                'eligibility' => DiscountEligibility::Everyone,
+                'zone_id' => $zone->id,
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['zone_id']);
+
+        expect($discount->refresh()->zone_id)->toBeNull();
+    });
+
     it('declares the discount property as Locked', function (): void {
         $reflection = new ReflectionClass(Edit::class);
         $property = $reflection->getProperty('discount');

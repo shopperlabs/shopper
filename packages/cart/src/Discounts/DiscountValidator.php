@@ -93,12 +93,8 @@ final readonly class DiscountValidator
             return new DiscountValidationResult(false, __('shopper-cart::messages.discount.not_available_in_zone'));
         }
 
-        if ($discount->type === DiscountType::FixedAmount) {
-            $discountCurrency = $discount->zone_id !== null
-                ? $discount->zone->currency_code
-                : shopper_currency();
-
-            if ($discountCurrency !== $context->cart->currency_code) {
+        if ($discount->type === DiscountType::FixedAmount || $discount->min_required === DiscountRequirement::Price->value) {
+            if ($discount->currencyCode() !== $context->cart->currency_code) {
                 return new DiscountValidationResult(false, __('shopper-cart::messages.discount.currency_mismatch'));
             }
         }
@@ -134,6 +130,7 @@ final readonly class DiscountValidator
 
         return OrderPromotion::query()
             ->where('discount_id', $discount->id)
+            ->whereNull('released_at')
             ->whereHas('order', fn (Builder $query) => $query->where($column, $value))
             ->exists();
     }

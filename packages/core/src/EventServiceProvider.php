@@ -11,6 +11,7 @@ use Shopper\Core\Events\Orders\OrderPaid;
 use Shopper\Core\Events\Orders\OrderShipmentEventRecorded;
 use Shopper\Core\Listeners\Orders\CompleteFulfilledOrderListener;
 use Shopper\Core\Listeners\Orders\ReleaseCampaignBudgetListener;
+use Shopper\Core\Listeners\Orders\ReleaseDiscountUsageListener;
 use Shopper\Core\Listeners\Orders\RestoreOrderStockListener;
 
 final class EventServiceProvider extends ServiceProvider
@@ -20,10 +21,12 @@ final class EventServiceProvider extends ServiceProvider
         OrderArchived::class => [
             RestoreOrderStockListener::class,
             ReleaseCampaignBudgetListener::class,
+            ReleaseDiscountUsageListener::class,
         ],
         OrderCancelled::class => [
             RestoreOrderStockListener::class,
             ReleaseCampaignBudgetListener::class,
+            ReleaseDiscountUsageListener::class,
         ],
         OrderPaid::class => [
             CompleteFulfilledOrderListener::class,
