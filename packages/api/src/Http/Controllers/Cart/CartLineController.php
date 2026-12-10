@@ -6,6 +6,7 @@ namespace Shopper\Api\Http\Controllers\Cart;
 
 use Illuminate\Http\Request;
 use Shopper\Api\Actions\ResolvePurchasableAction;
+use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\StoreCartLineRequest;
 use Shopper\Api\Http\Requests\Cart\UpdateCartLineRequest;
@@ -19,6 +20,7 @@ use Shopper\Http\Exceptions\ApiValidationException;
 
 final class CartLineController
 {
+    use ResolvesChannel;
     use RespondsWithCart;
 
     public function __construct(
@@ -39,6 +41,7 @@ final class CartLineController
         $purchasable = $action->execute(
             type: (string) $request->validated('purchasable_type'),
             publicId: (string) $request->validated('purchasable_id'),
+            channelId: $cart->channel_id ?? $this->resolvedChannel()?->id,
         );
 
         $this->mutateCart(function () use ($cart, $purchasable, $request): CartLine {

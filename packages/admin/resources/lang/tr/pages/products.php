@@ -223,6 +223,7 @@ return [
             'brand' => 'Marka',
             'category' => 'Kategori',
             'tags' => 'Etiketler',
+            'channels' => 'Satış kanalları',
             'published' => 'Yayınlandı',
             'sku' => 'SKU',
             'barcode' => 'Barkod',

@@ -59,12 +59,14 @@ it('restricts the products listing to the channel resolved from the header', fun
         ->toContain('X-Shopper-Zone');
 });
 
-it('keeps the catalog unfiltered without a channel header or when the slug is unknown', function (): void {
-    channelProduct('On Webstore', webstoreChannel());
-    channelProduct('Unattached');
+it('restricts the catalog to the default channel without a channel header or when the slug is unknown', function (): void {
+    channelProduct('On Webstore', webstoreChannel())->channels()->detach(Channel::query()->where('is_default', true)->value('id'));
+    channelProduct('On Default');
 
-    $this->getJson('/store/products')->assertOk()->assertJsonCount(2, 'data');
-    $this->getJson('/store/products', ['X-Shopper-Channel' => 'unknown'])->assertOk()->assertJsonCount(2, 'data');
+    foreach ([[], ['X-Shopper-Channel' => 'unknown']] as $headers) {
+        expect(collect($this->getJson('/store/products', $headers)->assertOk()->json('data'))->pluck('attributes.name')->all())
+            ->toBe(['On Default']);
+    }
 });
 
 it('returns a 404 for a product not attached to the resolved channel', function (): void {

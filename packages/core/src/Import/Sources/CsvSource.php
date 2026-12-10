@@ -190,6 +190,10 @@ final class CsvSource implements ImportSource, SupportsColumnMapping
             variants: $variants,
             images: $images,
             fields: $fields,
+            channels: array_values(array_filter(array_map(
+                mb_trim(...),
+                explode(',', (string) $this->value($first, 'channels'))
+            ))),
         );
     }
 

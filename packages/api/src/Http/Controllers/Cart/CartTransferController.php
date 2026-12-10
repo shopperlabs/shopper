@@ -25,8 +25,8 @@ final class CartTransferController
      * Transfer a guest cart to the authenticated customer.
      *
      * Used when a guest signs in mid checkout: the cart they built is attached
-     * to their account, and folded into the cart they already owned when one
-     * exists. The response carries the resulting cart; persist its id, the
+     * to their account, and folded into the cart they already owned on the
+     * same channel when one exists. The response carries the resulting cart; persist its id, the
      * guest id is gone after a merge. Idempotent for a cart they already own,
      * refused for a cart that belongs to another customer.
      */

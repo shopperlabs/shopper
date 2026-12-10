@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shopper\Api\Actions;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Shopper\Core\Contracts\Priceable;
 use Shopper\Core\Enum\ProductType;
@@ -14,11 +15,11 @@ use Shopper\Http\Exceptions\ApiValidationException;
 
 final class ResolvePurchasableAction
 {
-    public function execute(string $type, string $publicId): Priceable&Model
+    public function execute(string $type, string $publicId, ?int $channelId = null): Priceable&Model
     {
         $purchasable = $type === 'variant'
-            ? $this->findVariant($publicId)
-            : $this->findProduct($publicId);
+            ? $this->findVariant($publicId, $channelId)
+            : $this->findProduct($publicId, $channelId);
 
         if (! $purchasable instanceof Priceable) {
             throw ApiValidationException::withCode(ErrorCode::PurchasableUnavailable, [
@@ -36,12 +37,11 @@ final class ResolvePurchasableAction
     }
 
     /**
-     * @return (Priceable&Model)|null
+     * @return (Product&Model)|null
      */
-    private function findProduct(string $publicId): ?Model
+    private function findProduct(string $publicId, ?int $channelId): ?Model
     {
-        return resolve(Product::class)::query()
-            ->publish()
+        return $this->sellableProducts($channelId)
             ->where('type', '<>', ProductType::External->value)
             ->wherePublicId($publicId)
             ->first();
@@ -50,7 +50,7 @@ final class ResolvePurchasableAction
     /**
      * @return (Priceable&Model)|null
      */
-    private function findVariant(string $publicId): ?Model
+    private function findVariant(string $publicId, ?int $channelId): ?Model
     {
         $variant = resolve(ProductVariant::class)::query()
             ->wherePublicId($publicId)
@@ -60,11 +60,20 @@ final class ResolvePurchasableAction
             return null;
         }
 
-        $parentIsPublished = resolve(Product::class)::query()
-            ->publish()
+        $parentIsSellable = $this->sellableProducts($channelId)
             ->whereKey($variant->getAttribute('product_id'))
             ->exists();
 
-        return $parentIsPublished ? $variant : null;
+        return $parentIsSellable ? $variant : null;
+    }
+
+    /**
+     * @return Builder<Model&Product>
+     */
+    private function sellableProducts(?int $channelId): Builder
+    {
+        return resolve(Product::class)::query()
+            ->publish()
+            ->when($channelId !== null, fn (Builder $query): Builder => $query->scopes(['channel' => [[$channelId]]]));
     }
 }

@@ -38,7 +38,7 @@ export default class Shopper {
     return this.client.getLocale()
   }
 
-  /** Switch the sales channel of subsequent calls; null reverts to the unfiltered catalog. */
+  /** Switch the sales channel of subsequent calls; null reverts to the API's default channel. */
   public setChannel(channel: string | null): void {
     this.client.setChannel(channel)
   }

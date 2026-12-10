@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Shopper\Core\Enum\ProductType;
+use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Review;
 use Tests\Core\Stubs\User;
@@ -93,6 +94,31 @@ it('returns a 404 for an unpublished product reviews listing', function (): void
     $product = Product::factory()->create(['type' => ProductType::Standard, 'is_visible' => false]);
 
     $this->getJson('/store/products/'.$product->slug.'/reviews')->assertNotFound();
+});
+
+it('returns a 404 for the reviews of a product the channel does not sell', function (): void {
+    $product = reviewedProduct();
+    $product->channels()->sync([Channel::factory()->create(['is_enabled' => true, 'is_default' => false])->id]);
+
+    approvedReview($product);
+
+    $this->getJson('/store/products/'.$product->slug.'/reviews')->assertNotFound();
+});
+
+it('leaves the reviews of unpublished products and of products off the channel out of the latest reviews', function (): void {
+    $sold = reviewedProduct();
+    $draft = Product::factory()->create(['type' => ProductType::Standard, 'is_visible' => false]);
+    $offChannel = reviewedProduct();
+    $offChannel->channels()->sync([Channel::factory()->create(['is_enabled' => true, 'is_default' => false])->id]);
+
+    $review = approvedReview($sold);
+    approvedReview($draft);
+    approvedReview($offChannel);
+
+    $this->getJson('/store/reviews')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $review->refresh()->public_id);
 });
 
 it('caps the latest reviews endpoint and never paginates it', function (): void {

@@ -368,7 +368,7 @@ final readonly class CartManager
     }
 
     /**
-     * Hand a guest cart to a customer, folded into the open cart they already own
+     * Hand a guest cart to a customer, folded into the open cart they already own on the same channel
      *
      * @throws CartCompletedException
      * @throws CartOwnedByAnotherCustomerException
@@ -389,6 +389,7 @@ final readonly class CartManager
             /** @var Cart|null $existing */
             $existing = resolve(CartContract::class)::query()
                 ->where('customer_id', $customerId)
+                ->where('channel_id', $cart->channel_id)
                 ->whereNull('completed_at')
                 ->latest('id')
                 ->first();

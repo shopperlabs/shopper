@@ -76,10 +76,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | The sales channel is a soft catalog context, never a hard gate. Channels
-    | are matched by their unique "slug". The resolver is swappable: provide
-    | your own implementation to resolve a channel from a domain, an API key,
-    | or any custom strategy. When nothing resolves, the request proceeds with
-    | a null channel and the catalog stays unfiltered.
+    | are matched by their unique "slug", from the header first, then the
+    | "default_slug", then the channel flagged as default in the admin. The
+    | resolver is swappable: provide your own implementation to resolve a
+    | channel from a domain, an API key, or any custom strategy. When nothing
+    | resolves, the request proceeds with a null channel and the catalog
+    | stays unfiltered.
     |
     */
     'channel' => [

@@ -42,7 +42,7 @@ export interface ShopperConfig {
   /**
    * Sales channel slug sent as the X-Shopper-Channel header on every
    * request. The catalog endpoints then only return the products attached
-   * to that channel; without it the catalog stays unfiltered.
+   * to that channel; without it the API falls back on its default channel.
    */
   channel?: string
   /** Extra headers merged into every request (auth tokens, locale, ...). */
@@ -104,7 +104,7 @@ export class HttpClient {
     return this.locale
   }
 
-  /** Switch the sales channel of subsequent calls; null reverts to the unfiltered catalog. */
+  /** Switch the sales channel of subsequent calls; null reverts to the API's default channel. */
   public setChannel(channel: string | null): void {
     this.channel = channel
   }

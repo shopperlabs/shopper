@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Cart\CartSessionManager;
 use Shopper\Cart\Models\Cart;
+use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Currency;
 use Tests\Core\Stubs\User;
 
@@ -60,6 +61,19 @@ describe(CartSessionManager::class, function (): void {
         $this->sessionManager->associate($this->user);
 
         expect($cart->refresh()->customer_id)->toBe($this->user->id);
+    });
+
+    it('folds the session cart into the cart the customer owns on the default channel', function (): void {
+        $owned = Cart::factory()->create([
+            'currency_code' => 'USD',
+            'customer_id' => $this->user->id,
+            'channel_id' => Channel::query()->where('is_default', true)->value('id'),
+        ]);
+        $this->sessionManager->create(['currency_code' => 'USD']);
+
+        $this->sessionManager->associate($this->user);
+
+        expect($this->sessionManager->current()->id)->toBe($owned->id);
     });
 
     it('forgets the cart from session', function (): void {

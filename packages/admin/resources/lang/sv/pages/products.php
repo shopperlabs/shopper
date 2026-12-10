@@ -223,6 +223,7 @@ return [
             'brand' => 'Varumärke',
             'category' => 'Kategori',
             'tags' => 'Taggar',
+            'channels' => 'Säljkanaler',
             'published' => 'Publicerad',
             'sku' => 'SKU (Artikelnummer)',
             'barcode' => 'Streckkod',
