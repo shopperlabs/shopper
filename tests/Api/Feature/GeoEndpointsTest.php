@@ -86,10 +86,12 @@ it('lists only enabled currencies and retrieves one by code', function (): void 
 });
 
 it('translates country names through the `Accept-Language` header', function (): void {
-    $this->getJson('/store/countries/DE', ['Accept-Language' => 'fr'])
+    $response = $this->getJson('/store/countries/DE', ['Accept-Language' => 'fr'])
         ->assertOk()
         ->assertJsonPath('data.attributes.name', 'Germany')
         ->assertJsonPath('data.attributes.translated_name', 'Allemagne');
+
+    expect($response->headers->get('Vary'))->toContain('Accept-Language');
 
     $this->getJson('/store/countries/DE', ['Accept-Language' => 'fr-FR,fr;q=0.9,en;q=0.8'])
         ->assertOk()

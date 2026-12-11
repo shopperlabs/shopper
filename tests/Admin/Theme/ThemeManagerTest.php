@@ -58,7 +58,7 @@ it('resolves the default theme from configuration', function (): void {
 })->group('theme');
 
 it('falls back to the default theme when no theme is selected', function (): void {
-    Cache::forget('shopper-setting.admin_theme');
+    Cache::forget(Setting::cacheKey('admin_theme'));
 
     expect(resolve(ThemeManager::class)->active()->id)->toBe('default');
 })->group('theme');
@@ -68,7 +68,6 @@ it('resolves the active theme from the saved setting', function (): void {
         'value' => 'midnight',
         'display_name' => 'Admin Theme',
     ]);
-    Cache::forget('shopper-setting.admin_theme');
 
     expect(resolve(ThemeManager::class)->active()->id)->toBe('midnight');
 })->group('theme');
@@ -78,7 +77,6 @@ it('falls back to the default theme when the saved theme is unknown', function (
         'value' => 'removed-theme',
         'display_name' => 'Admin Theme',
     ]);
-    Cache::forget('shopper-setting.admin_theme');
 
     expect(resolve(ThemeManager::class)->active()->id)->toBe('default');
 })->group('theme');

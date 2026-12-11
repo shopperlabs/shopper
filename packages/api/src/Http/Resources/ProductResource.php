@@ -72,6 +72,11 @@ class ProductResource extends JsonApiResource
         ];
     }
 
+    public static function relationshipLimits(): array
+    {
+        return ['relatedProducts' => PublicProducts::limit()];
+    }
+
     public static function includeLoads(): array
     {
         return [

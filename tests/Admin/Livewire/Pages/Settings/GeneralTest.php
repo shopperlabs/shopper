@@ -96,7 +96,7 @@ describe(General::class, function (): void {
 
         Setting::saved(function (Setting $setting) use ($usd): void {
             if ($setting->key === 'social_links') {
-                Cache::put('shopper-setting.default_currency_id', $usd->id);
+                Cache::put(Setting::cacheKey('default_currency_id'), ['value' => $usd->id]);
             }
         });
 

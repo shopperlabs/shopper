@@ -12,7 +12,6 @@ use Shopper\Core\Enum\SocialPlatform;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Setting;
-use Shopper\Http\Support\Vary;
 
 final class SettingController
 {
@@ -30,19 +29,12 @@ final class SettingController
         $response->setSharedMaxAge((int) config('shopper.api.settings.max_age', 300));
         $response->setEtag(hash('xxh128', (string) $response->getContent()));
 
-        Vary::add($response, 'Accept-Language');
-
         $response->isNotModified($request);
 
         return $response;
     }
 
     /**
-     * Read as a single keyed query rather than one cached lookup per key: a
-     * setting that was never filled in holds null, and Cache::remember() treats
-     * a cached null as a miss, so those keys would hit the database on every
-     * request forever.
-     *
      * @return array<string, mixed>
      */
     private function attributes(): array

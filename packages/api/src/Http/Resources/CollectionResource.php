@@ -37,6 +37,11 @@ class CollectionResource extends JsonApiResource
         ];
     }
 
+    public static function relationshipLimits(): array
+    {
+        return ['products' => PublicProducts::limit()];
+    }
+
     final public function toType(Request $request): string
     {
         return 'collections';

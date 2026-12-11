@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Shopper\Core\Models\Setting;
 use Shopper\Livewire\Pages\Settings\Appearance;
@@ -28,7 +27,6 @@ describe(Appearance::class, function (): void {
             'value' => 'midnight',
             'display_name' => 'Admin Theme',
         ]);
-        Cache::forget('shopper-setting.admin_theme');
 
         Livewire::test(Appearance::class)
             ->assertSet('theme', 'midnight');
