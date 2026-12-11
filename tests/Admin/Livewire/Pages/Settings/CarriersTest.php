@@ -103,4 +103,14 @@ describe(Carriers::class, function (): void {
 
         expect(Carrier::query()->find($carrier->id))->toBeNull();
     });
+
+    it('lists a carrier whose driver package was removed', function (): void {
+        $carrier = Carrier::factory()->create(['name' => 'Atlas Freight', 'driver' => 'retired']);
+
+        Livewire::test(Carriers::class)
+            ->assertCanSeeTableRecords([$carrier])
+            ->assertSeeText('retired');
+
+        expect($carrier->logo())->toBe(Carrier::factory()->make(['driver' => null])->logo());
+    });
 })->group('livewire', 'settings', 'carriers');

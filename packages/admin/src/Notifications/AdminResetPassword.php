@@ -6,7 +6,6 @@ namespace Shopper\Notifications;
 
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Str;
 
 final class AdminResetPassword extends Notification
 {
@@ -16,13 +15,7 @@ final class AdminResetPassword extends Notification
 
     public static function resetUrl(string $token, string $email): string
     {
-        $root = config('app.url');
-
-        if (filled($domain = config('shopper.admin.domain'))) {
-            $root = Str::replaceFirst(parse_url($root, PHP_URL_HOST), $domain, $root);
-        }
-
-        return mb_rtrim($root, '/').route('shopper.password.reset', ['token' => $token, 'email' => $email], false);
+        return shopper()->route('shopper.password.reset', ['token' => $token, 'email' => $email]);
     }
 
     /**

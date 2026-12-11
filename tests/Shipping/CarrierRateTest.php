@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Shopper\Core\Models\Carrier;
+use Shopper\Core\Models\CarrierOption;
+use Shopper\Core\Models\Zone;
 use Shopper\FedEx\FedExDriver;
 use Shopper\Shipping\DataTransferObjects\Address;
 use Shopper\Shipping\DataTransferObjects\Package;
 use Shopper\Shipping\DataTransferObjects\ShippingRate;
 use Shopper\Shipping\Exceptions\ShippingException;
+use Shopper\Shipping\Services\CarrierRateService;
 use Shopper\Ups\UpsDriver;
 use Shopper\Usps\UspsDriver;
 
@@ -700,4 +704,21 @@ it('refuses to rate before the USPS credentials are configured', function (): vo
         ->toThrow(ShippingException::class);
 
     Http::assertNothingSent();
+});
+
+it('quotes a carrier whose driver is no longer installed from its options', function (): void {
+    $zone = Zone::factory()->create();
+    $carrier = Carrier::factory()->create(['is_enabled' => true, 'driver' => 'retired']);
+    $zone->carriers()->attach($carrier->id);
+    CarrierOption::factory()->create([
+        'carrier_id' => $carrier->id,
+        'zone_id' => $zone->id,
+        'is_enabled' => true,
+        'price' => 900,
+    ]);
+
+    $rates = resolve(CarrierRateService::class)->getZoneRates($zone, null, null, []);
+
+    expect($rates->rates)->toHaveCount(1)
+        ->and($rates->rates->first()->amount)->toBe(900);
 });

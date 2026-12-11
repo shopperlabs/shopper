@@ -93,6 +93,16 @@ it('resolves the country and currencies to their public codes', function (): voi
         ->assertJsonPath('data.attributes.currencies', ['EUR', 'USD']);
 });
 
+it('builds a relative media url from the app url, never from the request host', function (): void {
+    config()->set('app.url', 'https://shop.test');
+    config()->set('filesystems.disks.'.config('shopper.media.storage.disk_name').'.url', '/media');
+    setting('logo', 'settings/logo.png');
+
+    $this->getJson('http://attacker.test/store/settings')
+        ->assertOk()
+        ->assertJsonPath('data.attributes.logo.url', 'https://shop.test/media/settings/logo.png');
+});
+
 it('serves the logo and cover as absolute urls rather than disk paths', function (): void {
     setting('logo', 'settings/logo.png');
 
