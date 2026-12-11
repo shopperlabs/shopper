@@ -108,6 +108,7 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
             'currency_code' => 'XAF',
             'price_amount' => 60000,
             'tax_amount' => 5000,
+            'shipping_amount' => 150000,
         ]);
 
         $item = OrderItem::factory()->create([
@@ -152,7 +153,8 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
         $fixedOrder = DB::table(shopper_table('orders'))->find($order->id);
 
         expect($fixedOrder->price_amount)->toBe(600)
-            ->and($fixedOrder->tax_amount)->toBe(50);
+            ->and($fixedOrder->tax_amount)->toBe(50)
+            ->and($fixedOrder->shipping_amount)->toBe(1500);
 
         $fixedItem = DB::table(shopper_table('order_items'))->where('order_id', $order->id)->first();
 

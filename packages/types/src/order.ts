@@ -78,6 +78,12 @@ export interface Order extends Entity {
   tax_inclusive?: boolean | null
   /** The frozen shipping price charged on the order (in cents). */
   shipping_amount?: number | null
+  /** The part of tax_amount charged on shipping (in cents, store API). */
+  shipping_tax_total?: number
+  /** The name of the carrier the delivery was bought from (store API). */
+  shipping_carrier_name?: string | null
+  /** The name of the shipping service the delivery was bought with. */
+  shipping_service_name?: string | null
   /** The items total in cents ((unit price * qty) - discount, store API). */
   total?: number
   /** The notes for the order. */

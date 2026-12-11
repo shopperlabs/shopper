@@ -537,6 +537,9 @@ it('completes the cart into an order', function (): void {
         ->assertJsonPath('data.attributes.status', 'new')
         ->assertJsonPath('data.attributes.payment_status', 'pending')
         ->assertJsonPath('data.attributes.shipping_amount', 700)
+        ->assertJsonPath('data.attributes.shipping_tax_total', 0)
+        ->assertJsonPath('data.attributes.shipping_carrier_name', 'Main Carrier')
+        ->assertJsonPath('data.attributes.shipping_service_name', 'Standard')
         ->assertJsonPath('data.attributes.price_amount', 3200)
         ->assertJsonPath('data.attributes.total', 2500);
 

@@ -69,7 +69,7 @@ class CreateShippingLabel extends SlideOverComponent implements HasActions, HasS
         $this->title = __('shopper::pages/orders.create_shipping_label');
 
         $this->form->fill([
-            'carrier_id' => $this->order->shipping_carrier_id ?? $this->order->shippingOption?->carrier_id,
+            'carrier_id' => $this->order->shipping_carrier_id,
             'items' => $this->unfulfilledItems->map(fn ($item): array => [
                 'item_id' => $item->id,
             ])->values()->all(),

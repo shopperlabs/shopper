@@ -25,6 +25,8 @@ trait RespondsWithOrder
                 'items_total' => OrderItem::query()
                     ->selectRaw('COALESCE(SUM((unit_price_amount * quantity) - discount_amount), 0)')
                     ->whereColumn('order_id', shopper_table('orders').'.id'),
-            ]);
+            ])
+            ->withSum('taxLines as shipping_tax_total', 'amount')
+            ->withAggregate('shippingCarrier as shipping_carrier_name', 'name');
     }
 }
