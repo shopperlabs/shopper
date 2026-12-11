@@ -7,7 +7,9 @@ use Shopper\Core\Contracts\StockReserver;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
+use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Events\Payments\OrphanedPaymentRefunded;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Order;
@@ -85,7 +87,7 @@ describe('PaymentWebhookProcessingTest', function (): void {
     });
 
     it('marks the order `PartiallyRefunded` then `Refunded` as refunds accumulate', function (): void {
-        Event::fake([OrphanedPaymentRefunded::class]);
+        Event::fake([OrphanedPaymentRefunded::class, OrderRefunded::class]);
 
         $this->ingest->execute('fake', new WebhookResult(
             action: WebhookAction::Captured,
@@ -112,6 +114,7 @@ describe('PaymentWebhookProcessingTest', function (): void {
 
         expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Refunded);
         Event::assertNotDispatched(OrphanedPaymentRefunded::class);
+        Event::assertDispatchedTimes(OrderRefunded::class, 2);
     });
 
     it('records a failed attempt and dispatches `PaymentFailed` without cancelling the order', function (): void {
@@ -158,6 +161,8 @@ describe('PaymentWebhookProcessingTest', function (): void {
     });
 
     it('collapses a redelivered refund onto the refund id', function (): void {
+        Event::fake([OrderRefunded::class]);
+
         $this->ingest->execute('fake', new WebhookResult(
             action: WebhookAction::Captured,
             reference: 'pi_123',
@@ -177,6 +182,7 @@ describe('PaymentWebhookProcessingTest', function (): void {
 
         expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded)
             ->and((int) PaymentTransaction::query()->where('order_id', $this->order->id)->where('type', TransactionType::Refund)->sum('amount'))->toBe(2000);
+        Event::assertDispatchedTimes(OrderRefunded::class, 1);
     });
 
     it('does not count an admin refund twice when its webhook confirms it', function (): void {
@@ -306,6 +312,26 @@ describe('PaymentWebhookProcessingTest', function (): void {
         'partially shipped' => [ShippingStatus::PartiallyShipped],
         'delivered' => [ShippingStatus::Delivered],
     ]);
+
+    it('cancels an unshipped order once when its authorization is voided', function (): void {
+        Event::fake([OrderCancelled::class]);
+
+        $this->order->update(['status' => OrderStatus::Processing, 'payment_status' => PaymentStatus::Authorized]);
+
+        foreach (['evt_void_a', 'evt_void_b'] as $eventId) {
+            $this->ingest->execute('fake', new WebhookResult(
+                action: WebhookAction::Canceled,
+                reference: 'pi_123',
+                amount: 5000,
+                eventId: $eventId,
+            ));
+        }
+
+        expect($this->order->refresh()->status)->toBe(OrderStatus::Cancelled)
+            ->and($this->order->payment_status)->toBe(PaymentStatus::Voided);
+        Event::assertDispatchedTimes(OrderCancelled::class, 1);
+        Event::assertDispatched(OrderCancelled::class, fn (OrderCancelled $event): bool => $event->order->is($this->order));
+    });
 
     it('voids a returned order silently since the goods are back', function (): void {
         Event::fake([PaymentFailed::class]);

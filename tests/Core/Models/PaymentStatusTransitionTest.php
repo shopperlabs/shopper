@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Event;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Exceptions\InvalidPaymentStatusTransitionException;
 use Shopper\Core\Models\Order;
 
@@ -85,4 +86,29 @@ describe('Order::transitionPaymentTo', function (): void {
 
         Event::assertNotDispatched(OrderPaid::class);
     });
+
+    it('dispatches `OrderRefunded` on every refund, partial or full', function (PaymentStatus $from, PaymentStatus $to): void {
+        Event::fake([OrderPaid::class, OrderRefunded::class]);
+
+        $order = Order::factory()->create(['payment_status' => $from]);
+
+        $order->transitionPaymentTo($to);
+
+        Event::assertDispatchedTimes(OrderRefunded::class, 1);
+        Event::assertDispatched(OrderRefunded::class, fn (OrderRefunded $event): bool => $event->order->is($order));
+        Event::assertNotDispatched(OrderPaid::class);
+    })->with([
+        'first partial refund' => [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded],
+        'another partial refund' => [PaymentStatus::PartiallyRefunded, PaymentStatus::PartiallyRefunded],
+        'full refund' => [PaymentStatus::Paid, PaymentStatus::Refunded],
+        'rest refunded' => [PaymentStatus::PartiallyRefunded, PaymentStatus::Refunded],
+    ]);
+
+    it('does not dispatch `OrderRefunded` when the payment is collected', function (PaymentStatus $to): void {
+        Event::fake([OrderRefunded::class]);
+
+        Order::factory()->create(['payment_status' => PaymentStatus::Pending])->transitionPaymentTo($to);
+
+        Event::assertNotDispatched(OrderRefunded::class);
+    })->with([PaymentStatus::Authorized, PaymentStatus::Paid]);
 });

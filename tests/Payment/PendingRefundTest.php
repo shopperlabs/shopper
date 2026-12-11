@@ -9,6 +9,7 @@ use Shopper\Core\Actions\ReserveCampaignBudget;
 use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
+use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
@@ -338,7 +339,7 @@ it('keeps a single row when the webhook lands before refund() writes its own', f
 });
 
 it('fails the pending row and notifies once when the refund fails by webhook', function (): void {
-    Event::fake([PaymentFailed::class]);
+    Event::fake([PaymentFailed::class, OrderRefundFailed::class]);
 
     $this->service->refund($this->order, 'pay_1', amount: 2000);
 
@@ -359,6 +360,7 @@ it('fails the pending row and notifies once when the refund fails by webhook', f
             && $event->type === TransactionType::Refund
             && $event->reason === 'account_closed'
     );
+    Event::assertNotDispatched(OrderRefundFailed::class);
 });
 
 it('gives the amount back to the refundable total once the pending refund fails', function (): void {
@@ -385,7 +387,7 @@ function redeemPromotionsOn(Order $order): array
 }
 
 it('fails a refund the provider takes back after confirming it and reopens the order', function (): void {
-    Event::fake([PaymentFailed::class]);
+    Event::fake([PaymentFailed::class, OrderRefundFailed::class]);
 
     [$campaign, $discount] = redeemPromotionsOn($this->order);
 
@@ -407,6 +409,12 @@ it('fails a refund the provider takes back after confirming it and reopens the o
         ->and($discount->fresh()->total_use)->toBe(1);
 
     Event::assertDispatchedTimes(PaymentFailed::class, 1);
+    Event::assertDispatchedTimes(OrderRefundFailed::class, 1);
+    Event::assertDispatched(
+        OrderRefundFailed::class,
+        fn (OrderRefundFailed $event): bool => $event->order->is($this->order)
+            && $event->order->payment_status === PaymentStatus::Paid
+    );
 
     $this->service->refund($this->order, 'pay_1', amount: 5000);
 
@@ -476,6 +484,8 @@ it('counts the promotions again when the provider sends the refund failure once 
 });
 
 it('keeps the order partially refunded when one of two confirmed refunds is taken back', function (): void {
+    Event::fake([OrderRefundFailed::class]);
+
     $this->service->refund($this->order, 'pay_1', amount: 2000);
     $this->service->refund($this->order, 'pay_1', amount: 3000);
 
@@ -486,10 +496,27 @@ it('keeps the order partially refunded when one of two confirmed refunds is take
     expect(pendingRefundRows($this->order)->pluck('status', 'reference')->all())
         ->toBe(['rf_1' => TransactionStatus::Success, 'rf_2' => TransactionStatus::Failed])
         ->and($this->order->refresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded);
+
+    Event::assertDispatchedTimes(OrderRefundFailed::class, 1);
+});
+
+it('notifies when a confirmed partial refund is taken back and the order stays partially refunded', function (): void {
+    Event::fake([OrderRefundFailed::class]);
+
+    $this->service->refund($this->order, 'pay_1', amount: 1000);
+    $this->service->refund($this->order, 'pay_1', amount: 2000);
+
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_1', 1000, 'evt_1'));
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::Refunded, 'rf_2', 2000, 'evt_2'));
+    $this->ingest->execute('deferred', pendingRefundWebhook(WebhookAction::RefundFailed, 'rf_2', 2000, 'evt_3'));
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded);
+
+    Event::assertDispatchedTimes(OrderRefundFailed::class, 1);
 });
 
 it('notifies once when the failure of a confirmed refund is replayed', function (): void {
-    Event::fake([PaymentFailed::class]);
+    Event::fake([PaymentFailed::class, OrderRefundFailed::class]);
 
     $this->service->refund($this->order, 'pay_1', amount: 2000);
 
@@ -500,6 +527,7 @@ it('notifies once when the failure of a confirmed refund is replayed', function 
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
 
     Event::assertDispatchedTimes(PaymentFailed::class, 1);
+    Event::assertDispatchedTimes(OrderRefundFailed::class, 1);
 });
 
 it('keeps a single failed row when the failure lands before refund() writes its own', function (): void {

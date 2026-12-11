@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderRefunded;
+use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Events\Orders\OrderShipmentDelivered;
 use Shopper\Core\Events\Products\ProductDeleted;
 use Shopper\Core\Jobs\DeliverWebhookJob;
@@ -36,6 +39,33 @@ describe('Webhook dispatch', function (): void {
         expect($webhookEvent->payload['number'])->toBe($order->number)
             ->and($webhookEvent->payload['price_amount'])->toBe(5000)
             ->and(WebhookDelivery::query()->where('webhook_event_id', $webhookEvent->id)->count())->toBe(2);
+    });
+
+    it('delivers a refund as `order.refunded` with the locale and tax mode of the order', function (): void {
+        WebhookSubscription::factory()->create(['events' => ['order.refunded']]);
+
+        $order = Order::factory()->create(['locale' => 'fr', 'tax_inclusive' => true]);
+
+        event(new OrderRefunded($order));
+
+        $payload = WebhookEvent::query()->where('name', 'order.refunded')->sole()->payload;
+
+        expect($payload['number'])->toBe($order->number)
+            ->and($payload['locale'])->toBe('fr')
+            ->and($payload['tax_inclusive'])->toBeTrue();
+    });
+
+    it('delivers a refund the provider took back as `order.refund_failed` with the payment status it fell back to', function (): void {
+        WebhookSubscription::factory()->create(['events' => ['order.refund_failed']]);
+
+        $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid]);
+
+        event(new OrderRefundFailed($order));
+
+        $payload = WebhookEvent::query()->where('name', 'order.refund_failed')->sole()->payload;
+
+        expect($payload['number'])->toBe($order->number)
+            ->and($payload['payment_status'])->toBe(PaymentStatus::Paid->value);
     });
 
     it('does nothing when no subscription listens to the event', function (): void {

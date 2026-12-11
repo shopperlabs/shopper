@@ -189,6 +189,7 @@ final readonly class CreateCartPaymentSessionAction
             'amount' => $totals->total,
             'currency' => $cart->currency_code,
             'tax_inclusive' => $totals->taxInclusive,
+            'locale' => app()->getLocale(),
         ]);
 
         if (! $stored) {

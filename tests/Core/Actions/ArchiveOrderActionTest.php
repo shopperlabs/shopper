@@ -39,6 +39,7 @@ describe(ArchiveOrderAction::class, function (): void {
             ->and($order->status)->toBe(OrderStatus::Archived)
             ->and($order->cancelled_at)->toBeNull();
 
+        Event::assertDispatchedTimes(OrderArchived::class, 1);
         Event::assertDispatched(OrderArchived::class, fn (OrderArchived $event): bool => $event->order->is($order));
         Event::assertNotDispatched(OrderCancelled::class);
     })->with([PaymentStatus::Pending, PaymentStatus::Authorized]);

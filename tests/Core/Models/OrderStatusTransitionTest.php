@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Event;
 use Shopper\Core\Enum\OrderStatus;
+use Shopper\Core\Events\Orders\OrderArchived;
+use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Exceptions\InvalidOrderStatusTransitionException;
 use Shopper\Core\Models\Order;
 
@@ -55,6 +59,32 @@ describe('Order::transitionTo', function (): void {
 
         expect($order->refresh()->status)->toBe(OrderStatus::Archived)
             ->and($order->archived_at)->not->toBeNull();
+    });
+
+    it('dispatches the event of the status it moves to, once', function (OrderStatus $status, string $event): void {
+        Event::fake([OrderCancelled::class, OrderCompleted::class, OrderArchived::class]);
+
+        $order = Order::factory()->create(['status' => OrderStatus::Processing]);
+
+        $order->transitionTo($status);
+
+        Event::assertDispatchedTimes($event, 1);
+        Event::assertDispatched($event, fn (object $dispatched): bool => $dispatched->order->is($order));
+        collect([OrderCancelled::class, OrderCompleted::class, OrderArchived::class])
+            ->reject(fn (string $other): bool => $other === $event)
+            ->each(fn (string $other) => Event::assertNotDispatched($other));
+    })->with([
+        'cancelled' => [OrderStatus::Cancelled, OrderCancelled::class],
+        'completed' => [OrderStatus::Completed, OrderCompleted::class],
+        'archived' => [OrderStatus::Archived, OrderArchived::class],
+    ]);
+
+    it('dispatches no lifecycle event when the order moves to processing', function (): void {
+        Event::fake([OrderCancelled::class, OrderCompleted::class, OrderArchived::class]);
+
+        Order::factory()->create(['status' => OrderStatus::New])->transitionTo(OrderStatus::Processing);
+
+        Event::assertNothingDispatched();
     });
 
     it('throws when the transition is invalid', function (): void {

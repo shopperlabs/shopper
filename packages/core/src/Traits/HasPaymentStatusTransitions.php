@@ -6,6 +6,7 @@ namespace Shopper\Core\Traits;
 
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Exceptions\InvalidPaymentStatusTransitionException;
 
 trait HasPaymentStatusTransitions
@@ -23,8 +24,10 @@ trait HasPaymentStatusTransitions
 
         $this->update(['payment_status' => $status]);
 
-        if ($status === PaymentStatus::Paid) {
-            event(new OrderPaid($this));
-        }
+        match ($status) {
+            PaymentStatus::Paid => event(new OrderPaid($this)),
+            PaymentStatus::PartiallyRefunded, PaymentStatus::Refunded => event(new OrderRefunded($this)),
+            default => null,
+        };
     }
 }

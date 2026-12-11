@@ -398,7 +398,7 @@ Orders use a 3-axis status system:
 Shopper dispatches events for major actions. Listen to these for custom logic:
 
 - Products: `ProductCreated`, `ProductUpdated`, `ProductDeleted`
-- Orders: `OrderCreated`, `OrderCompleted`, `OrderPaid`, `OrderShipped`, `OrderCancelled`, `OrderArchived`, `OrderNoteAdded`, `OrderShipmentCreated`, `OrderShipmentDelivered`, `OrderItemCreated`
+- Orders: `OrderCreated`, `OrderCompleted`, `OrderPaid`, `OrderRefunded`, `OrderRefundFailed`, `OrderShipped`, `OrderCancelled`, `OrderArchived`, `OrderNoteAdded`, `OrderShipmentCreated`, `OrderShipmentDelivered`, `OrderItemCreated`
 
 @verbatim
     <code-snippet name="Listen to Shopper events" lang="php">

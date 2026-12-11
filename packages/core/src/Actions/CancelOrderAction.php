@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Shopper\Core\Contracts\PaymentSessionGateway;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
-use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
 
@@ -50,8 +49,6 @@ final readonly class CancelOrderAction
         }
 
         $order->refresh();
-
-        event(new OrderCancelled($order));
 
         return true;
     }

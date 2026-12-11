@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Sleep;
+use Shopper\Cart\CartManager;
 use Shopper\Cart\Listeners\RecognizeOrphanedPayment;
 use Shopper\Cart\Models\Cart;
 use Shopper\Core\Contracts\Priceable;
@@ -388,6 +389,18 @@ describe('orphaned payments', function (): void {
         'found by the cart id the provider sent back' => [fn (): array => ['cart_id' => $this->cart->public_id]],
         'found by its reference despite a legacy cart id' => [fn (): array => ['cart_id' => (string) $this->cart->id]],
     ]);
+
+    it('places the order of an orphan in the locale its payment session was opened in', function (): void {
+        resolve(CartManager::class)->setPaymentSession($this->cart, [...$this->cart->refresh()->payment_session, 'locale' => 'fr']);
+        earlyEvent(WebhookAction::Captured, $this->reference, 'evt_orphan_fr');
+
+        $this->travel(31)->minutes();
+
+        $this->artisan('shopper:payments:reconcile')->assertSuccessful();
+
+        expect(app()->getLocale())->toBe('en')
+            ->and($this->cart->refresh()->order->locale)->toBe('fr');
+    });
 
     it('finds the cart of a session opened before its reference had a column', function (): void {
         $migration = include __DIR__.'/../../../packages/cart/database/migrations/2026_10_02_000001_add_payment_reference_to_carts_table.php';

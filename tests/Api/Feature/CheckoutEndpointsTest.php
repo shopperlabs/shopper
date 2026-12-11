@@ -313,6 +313,19 @@ it('opens a payment session through the payment driver', function (): void {
         ->and($this->cart->refresh()->payment_session['reference'])->toBe('fake_intent_1');
 });
 
+it('remembers the locale the payment session was opened in', function (): void {
+    Payment::extend('fake', fn (): FakePaymentDriver => new FakePaymentDriver);
+
+    $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    readyCart($this->cart, $this->option, $method);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/payment-session", headers: ['Accept-Language' => 'fr'])
+        ->assertCreated();
+
+    expect($this->cart->refresh()->payment_session['locale'])->toBe('fr');
+});
+
 it('resumes the payment session while the total is unchanged', function (): void {
     $driver = new FakePaymentDriver;
     Payment::extend('fake', fn (): FakePaymentDriver => $driver);
@@ -536,6 +549,16 @@ it('completes the cart into an order', function (): void {
         ->and($order->items()->count())->toBe(1)
         ->and($cart->isCompleted())->toBeTrue()
         ->and($cart->order_id)->toBe($order->id);
+});
+
+it('places the order in the locale and tax mode the customer checked out with', function (): void {
+    readyCart($this->cart, $this->option, $this->paymentMethod);
+
+    $response = $this->postJson("/store/carts/{$this->cart->public_id}/complete", headers: ['Accept-Language' => 'fr'])
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.tax_inclusive', false);
+
+    expect(Order::query()->where('public_id', $response->json('data.id'))->value('locale'))->toBe('fr');
 });
 
 it('completes a cart whose shipping address has no first name', function (): void {

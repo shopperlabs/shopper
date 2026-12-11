@@ -99,8 +99,10 @@ final class DefaultWebhookPayloadSerializer implements WebhookPayloadSerializer
             'shipping_status' => $order->getAttribute('shipping_status')?->value,
             'price_amount' => $order->getAttribute('price_amount'),
             'tax_amount' => $order->getAttribute('tax_amount'),
+            'tax_inclusive' => $order->getAttribute('tax_inclusive'),
             'shipping_amount' => $order->getAttribute('shipping_amount'),
             'currency_code' => $order->getAttribute('currency_code'),
+            'locale' => $order->getAttribute('locale'),
             'email' => $order->getAttribute('email'),
             'created_at' => $order->getAttribute('created_at')?->toIso8601String(),
         ];

@@ -74,6 +74,8 @@ export interface Order extends Entity {
   price_amount: number
   /** The tax amount (in cents). */
   tax_amount: number | null
+  /** Whether the prices include tax, frozen when the order was placed (null on older orders). */
+  tax_inclusive?: boolean | null
   /** The frozen shipping price charged on the order (in cents). */
   shipping_amount?: number | null
   /** The items total in cents ((unit price * qty) - discount, store API). */

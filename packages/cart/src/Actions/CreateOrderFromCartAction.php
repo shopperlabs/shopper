@@ -106,8 +106,10 @@ final readonly class CreateOrderFromCartAction
             $order = resolve(Order::class)::query()->create([
                 'price_amount' => $context->total,
                 'tax_amount' => $context->taxTotal,
+                'tax_inclusive' => $context->taxInclusive,
                 'shipping_amount' => $cart->shipping_amount,
                 'currency_code' => $cart->currency_code,
+                'locale' => $cart->payment_session['locale'] ?? app()->getLocale(),
                 'email' => $cart->email,
                 'customer_id' => $cart->customer_id,
                 'channel_id' => $cart->channel_id,

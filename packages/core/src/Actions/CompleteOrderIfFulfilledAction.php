@@ -7,7 +7,6 @@ namespace Shopper\Core\Actions;
 use Illuminate\Database\Eloquent\Builder;
 use Shopper\Core\Enum\FulfillmentStatus;
 use Shopper\Core\Enum\OrderStatus;
-use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Models\Contracts\Order;
 
 final class CompleteOrderIfFulfilledAction
@@ -29,7 +28,5 @@ final class CompleteOrderIfFulfilledAction
         }
 
         $order->transitionTo(OrderStatus::Completed);
-
-        event(new OrderCompleted($order));
     }
 }
