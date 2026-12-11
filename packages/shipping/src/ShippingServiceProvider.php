@@ -23,7 +23,7 @@ final class ShippingServiceProvider extends ServiceProvider
 
         $this->app->bind(
             'shopper.carrier.logo',
-            fn (): Closure => fn (Carrier $carrier): ?string => Shipping::driver($carrier->driver ?? 'manual')->logo()
+            fn (): Closure => fn (Carrier $carrier): ?string => (resolve(CarrierRateService::class)->resolveDriver($carrier) ?? Shipping::driver())->logo()
         );
     }
 

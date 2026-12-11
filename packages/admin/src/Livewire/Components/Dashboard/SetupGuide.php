@@ -13,6 +13,7 @@ use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Contracts\TaxZone as TaxZoneContract;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Zone;
+use Shopper\Shipping\Services\CarrierRateService;
 use Shopper\Traits\AuthorizesSettingsAccess;
 use Shopper\Traits\SaveSettings;
 
@@ -70,7 +71,7 @@ final class SetupGuide extends Component
             ],
             [
                 'key' => 'setup_zones',
-                'completed' => Zone::query()->where('is_enabled', true)->exists(),
+                'completed' => $this->canShip(),
                 'icon' => 'untitledui-globe-05',
                 'route' => 'shopper.settings.zones',
                 'permission' => 'system.settings',
@@ -120,6 +121,17 @@ final class SetupGuide extends Component
     public function render(): View
     {
         return view('shopper::livewire.components.dashboard.setup-guide');
+    }
+
+    private function canShip(): bool
+    {
+        $rates = resolve(CarrierRateService::class);
+
+        return Zone::query()
+            ->where('is_enabled', true)
+            ->with(['carriers', 'shippingOptions'])
+            ->get()
+            ->contains(fn (Zone $zone): bool => $rates->canQuote($zone));
     }
 
     private function markComplete(): void

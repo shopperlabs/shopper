@@ -16,7 +16,11 @@ use function Laravel\Prompts\text;
 
 final class UserCommand extends Command
 {
-    protected $signature = 'shopper:user';
+    protected $signature = 'shopper:user
+                            {--email= : The email address of the admin}
+                            {--first-name= : The first name of the admin}
+                            {--last-name= : The last name of the admin}
+                            {--password= : The password of the admin}';
 
     protected $description = 'Create user with admin role and all permissions.';
 
@@ -30,45 +34,50 @@ final class UserCommand extends Command
             return self::FAILURE;
         }
 
-        info('Create Admin User for Shopper administration panel');
-        $this->createUser();
-        info('User created successfully.');
-
-        return self::SUCCESS;
-    }
-
-    protected function createUser(): void
-    {
         $userModel = config('auth.providers.users.model');
 
-        $email = text(
+        $validateEmail = fn (string $value): ?string => match (true) {
+            filter_var($value, FILTER_VALIDATE_EMAIL) === false => 'The email address is not valid.',
+            $userModel::query()->where('email', $value)->exists() => 'A user with that email already exists.',
+            default => null,
+        };
+        $validatePassword = fn (string $value): ?string => mb_strlen($value) < 6
+            ? 'The password must be at least 6 characters.'
+            : null;
+
+        foreach (['email' => $validateEmail, 'password' => $validatePassword] as $option => $validate) {
+            if (filled($value = $this->option($option)) && ($message = $validate($value)) !== null) {
+                error($message);
+
+                return self::FAILURE;
+            }
+        }
+
+        info('Create Admin User for Shopper administration panel');
+
+        $email = $this->option('email') ?: text(
             label: 'Your Email Address',
             placeholder: 'admin@shopperphp.com',
             required: true,
-            validate: fn (string $value): ?string => $userModel::query()->where('email', $value)->exists()
-                    ? 'A user with that email already exists.'
-                    : null,
+            validate: $validateEmail,
         );
 
-        $first_name = text(
+        $first_name = $this->option('first-name') ?: text(
             label: 'What is your First Name',
             placeholder: 'Shopper',
             required: true,
         );
 
-        $last_name = text(
+        $last_name = $this->option('last-name') ?: text(
             label: 'What is your Last Name',
             placeholder: 'User',
             required: true,
         );
 
-        $password = password(
+        $password = $this->option('password') ?: password(
             label: 'Choose a Password',
             required: true,
-            validate: fn (string $value): ?string => match (true) {
-                mb_strlen($value) < 6 => 'The password must be at least 6 characters.',
-                default => null
-            },
+            validate: $validatePassword,
             hint: 'Minimum 6 characters.'
         );
 
@@ -87,5 +96,9 @@ final class UserCommand extends Command
         $user = tap((new $userModel)->forceFill($userData))->save(); // @phpstan-ignore-line
 
         $user->assignRole(config('shopper.admin.roles.admin'));
+
+        info('User created successfully.');
+
+        return self::SUCCESS;
     }
 }

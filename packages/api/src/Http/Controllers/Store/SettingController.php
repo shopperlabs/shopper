@@ -119,7 +119,7 @@ final class SettingController
 
         $url = Storage::disk((string) config('shopper.media.storage.disk_name'))->url($path);
 
-        return ['url' => str_starts_with($url, 'http') ? $url : url($url)];
+        return ['url' => str_starts_with($url, 'http') ? $url : mb_rtrim((string) config('app.url'), '/').'/'.mb_ltrim($url, '/')];
     }
 
     /**

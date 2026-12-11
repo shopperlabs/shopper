@@ -150,10 +150,13 @@ final class InstallCommand extends Command
     private function renderNextSteps(): void
     {
         $prefix = (string) config('shopper.http.prefix', 'store');
+        $zoneHeader = (string) config('shopper.http.zone.header');
+        $channelHeader = (string) config('shopper.http.channel.header');
 
         note(implode("\n", [
             "→ Your storefront endpoints live under /{$prefix}",
-            '→ Pin a pricing zone per request with the X-Shopper-Zone header',
+            "→ Pin a pricing zone per request with the {$zoneHeader} header, or set SHOPPER_API_DEFAULT_ZONE to a zone code",
+            "→ Without a {$channelHeader} header, the catalog follows SHOPPER_API_DEFAULT_CHANNEL, then the channel marked as default in the admin",
             '→ Calling from a server-side storefront? Forward the visitor IP in X-Forwarded-For and trust it with trustProxies()',
             '→ Consume the API with: npm install @shopperlabs/shopper-sdk',
         ]));

@@ -49,6 +49,17 @@ final class ShopperPanel
         return config('shopper.admin.prefix');
     }
 
+    public function route(string $name, mixed $parameters = []): string
+    {
+        $root = config('app.url');
+
+        if (filled($domain = config('shopper.admin.domain'))) {
+            $root = Str::replaceFirst(parse_url($root, PHP_URL_HOST), $domain, $root);
+        }
+
+        return mb_rtrim($root, '/').route($name, $parameters, false);
+    }
+
     public function addonManager(): AddonManager
     {
         if ($this->addonManager === null) {
