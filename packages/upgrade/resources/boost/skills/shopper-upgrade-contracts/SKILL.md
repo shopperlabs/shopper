@@ -163,7 +163,7 @@ A cart that selected a live rate before the upgrade has no service name. When it
 - payment not collected yet: payment session creation and completion answer 422 `shipping_option_unavailable` and the customer picks the shipping again;
 - payment already collected: the order keeps the amount paid, but without service name, and its carrier is the one whose slug equals the old driver code (or, among the zone carriers without slug, whose name equals it), if any. The admin shows the raw service code.
 
-Orders placed before the upgrade keep `null` in the new columns; the admin reads their carrier and service from `shippingOption` as before. The orders migration adds an indexed foreign key: on a large `orders` table, run it outside peak traffic.
+A second migration fills the new columns of orders placed before the upgrade from their shipping option (carrier, option `public_id` as service code, option name as service name) and copies the current price of the option into `shipping_amount` when the order has none, so the admin, the Store API and the `order.*` webhooks read the same values. The admin no longer falls back to `shippingOption` for the carrier, the service or the shipping price. `shopper:upgrade:fix-zero-decimal-currencies` divides that `shipping_amount` too, whether it runs before or after the migration. On a large `orders` table, run them in maintenance mode (`php artisan down`): the first one adds an indexed foreign key (MySQL rebuilds the table for it) and the second updates those orders in two statements, and both block writes to `orders` until they finish.
 
 The admin no longer deletes a carrier that has orders. Deleting it from code sets `shipping_carrier_id` to `null` on its orders.
 

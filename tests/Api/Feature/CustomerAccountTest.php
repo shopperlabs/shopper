@@ -15,6 +15,7 @@ use Shopper\Core\Models\OrderAddress;
 use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\OrderShippingEvent;
+use Shopper\Core\Models\OrderTaxLine;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Payment\Enum\RefundReason;
 use Shopper\Payment\Services\PaymentProcessingService;
@@ -202,6 +203,39 @@ it('lists only the customer orders with computed totals', function (): void {
         ->and($row['attributes']['status'])->toBe($order->status->value);
 
     expect(collect($response->json('included'))->pluck('type'))->toContain('order-items');
+});
+
+it('exposes the shipping tax and the carrier service the order was bought with', function (): void {
+    $order = Order::factory()->create([
+        'customer_id' => $this->customer->id,
+        'shipping_carrier_id' => Carrier::factory()->create(['name' => 'Colissimo'])->id,
+        'shipping_service_name' => 'Express 24h',
+    ]);
+    $item = OrderItem::factory()->create(['order_id' => $order->id]);
+
+    foreach ([[$order, 120], [$order, 47], [$item, 900]] as [$taxable, $amount]) {
+        OrderTaxLine::query()->create([
+            'taxable_type' => $taxable->getMorphClass(),
+            'taxable_id' => $taxable->id,
+            'code' => 'VAT',
+            'name' => 'VAT 20%',
+            'rate' => 20,
+            'amount' => $amount,
+        ]);
+    }
+
+    Sanctum::actingAs($this->customer, ['store']);
+
+    $this->getJson("/store/customers/me/orders/{$order->public_id}?include=items")
+        ->assertOk()
+        ->assertJsonPath('data.attributes.shipping_tax_total', 167)
+        ->assertJsonPath('data.attributes.shipping_carrier_name', 'Colissimo')
+        ->assertJsonPath('data.attributes.shipping_service_name', 'Express 24h');
+
+    $this->getJson('/store/customers/me/orders?include=items')
+        ->assertOk()
+        ->assertJsonPath('data.0.attributes.shipping_tax_total', 167)
+        ->assertJsonPath('data.0.attributes.shipping_carrier_name', 'Colissimo');
 });
 
 it('retrieves a customer order with its full account detail', function (): void {

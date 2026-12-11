@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Shopper\Core\Enum\PaymentStatus;
@@ -11,8 +12,11 @@ use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Events\Orders\OrderShipmentDelivered;
 use Shopper\Core\Events\Products\ProductDeleted;
 use Shopper\Core\Jobs\DeliverWebhookJob;
+use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\Order;
+use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
+use Shopper\Core\Models\OrderTaxLine;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\WebhookDelivery;
 use Shopper\Core\Models\WebhookEvent;
@@ -168,6 +172,57 @@ describe('Webhook dispatch', function (): void {
         expect($payload)->not->toHaveKey('password')
             ->not->toHaveKey('remember_token')
             ->not->toHaveKey('store_two_factor_secret');
+    });
+
+    it('carries the shipping tax and the carrier service of an order', function (): void {
+        WebhookSubscription::factory()->create(['events' => ['order.paid']]);
+
+        $order = Order::factory()->create([
+            'shipping_carrier_id' => Carrier::factory()->create(['name' => 'Colissimo'])->id,
+            'shipping_service_name' => 'Express 24h',
+        ]);
+        $item = OrderItem::factory()->create(['order_id' => $order->id]);
+
+        foreach ([[$order, 167], [$item, 900]] as [$taxable, $amount]) {
+            OrderTaxLine::query()->create([
+                'taxable_type' => $taxable->getMorphClass(),
+                'taxable_id' => $taxable->id,
+                'code' => 'VAT',
+                'name' => 'VAT 20%',
+                'rate' => 20,
+                'amount' => $amount,
+            ]);
+        }
+
+        event(new OrderPaid($order));
+
+        $payload = WebhookEvent::query()->where('name', 'order.paid')->sole()->payload;
+
+        expect($payload['shipping_tax_total'])->toBe(167)
+            ->and($payload['shipping_carrier_name'])->toBe('Colissimo')
+            ->and($payload['shipping_service_name'])->toBe('Express 24h');
+    });
+
+    it('serializes an order and a shipment loaded in a batch under strict lazy loading', function (): void {
+        WebhookSubscription::factory()->create(['events' => ['order.paid', 'shipment.delivered']]);
+
+        $carrier = Carrier::factory()->create(['name' => 'Colissimo']);
+        OrderShipping::factory()->count(2)->create(['carrier_id' => $carrier->id]);
+        Order::query()->update(['shipping_carrier_id' => $carrier->id]);
+
+        Model::preventLazyLoading();
+
+        try {
+            $shipment = OrderShipping::query()->with('order')->get()->first();
+
+            event(new OrderPaid(Order::query()->get()->first()));
+            event(new OrderShipmentDelivered($shipment->order, $shipment));
+        } finally {
+            Model::preventLazyLoading(false);
+        }
+
+        expect(WebhookEvent::query()->where('name', 'order.paid')->sole()->payload['shipping_carrier_name'])->toBe('Colissimo')
+            ->and(WebhookEvent::query()->where('name', 'shipment.delivered')->sole()->payload['carrier'])->toBe('Colissimo');
     });
 
     it('serializes a shipment event from the shipment rather than its order', function (): void {

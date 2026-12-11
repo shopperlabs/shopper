@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Livewire\Livewire;
 use Shopper\Core\Models\Carrier;
+use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Order;
 use Shopper\Livewire\SlideOvers\CreateShippingLabel;
 use Tests\Core\Stubs\User;
@@ -29,5 +30,19 @@ describe(CreateShippingLabel::class, function (): void {
             ->assertSet('data.carrier_id', $carrier->id)
             ->assertSeeText(shopper_money_format(1295, 'USD'))
             ->assertSeeText(shopper_money_format(98765, 'USD'));
+    });
+
+    it('never prices shipping from the current price of the order shipping option', function (): void {
+        $user = User::factory()->create();
+        $user->givePermissionTo('orders.edit');
+        $this->actingAs($user);
+
+        $order = Order::factory()->create([
+            'currency_code' => 'USD',
+            'shipping_option_id' => CarrierOption::factory()->create(['price' => 4200])->id,
+        ]);
+
+        Livewire::test(CreateShippingLabel::class, ['order' => $order])
+            ->assertDontSeeText(shopper_money_format(4200, 'USD'));
     });
 })->group('livewire', 'orders');
