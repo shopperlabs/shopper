@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
+use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Livewire\Components\Dashboard\StatCards;
@@ -142,6 +144,7 @@ describe('refundPayment action', function (): void {
 
     it('keeps a pending refund out of the refundable amount until the provider settles it', function (): void {
         $this->driver->refundStatus = 'pending';
+        Event::fake([OrderRefunded::class]);
 
         Livewire::test(Detail::class, ['order' => $this->order])
             ->callAction('refundPayment', data: ['amount' => 20, 'reason' => 'requested_by_customer'])
@@ -151,6 +154,7 @@ describe('refundPayment action', function (): void {
         expect(PaymentTransaction::query()->where('type', TransactionType::Refund)->sole()->status)->toBe(TransactionStatus::Pending)
             ->and($this->order->fresh()->payment_status)->toBe(PaymentStatus::Paid)
             ->and(resolve(PaymentProcessingService::class)->refundableAmount($this->order))->toBe(3000);
+        Event::assertNotDispatched(OrderRefunded::class);
     });
 
     it('tells the staff when the provider declines the refund', function (): void {
@@ -165,6 +169,8 @@ describe('refundPayment action', function (): void {
     });
 
     it('refunds once when the same modal is submitted twice', function (): void {
+        Event::fake([OrderRefunded::class]);
+
         $data = ['amount' => 20, 'reason' => 'requested_by_customer', 'idempotency_key' => Str::uuid()->toString()];
 
         Livewire::test(Detail::class, ['order' => $this->order])
@@ -174,6 +180,7 @@ describe('refundPayment action', function (): void {
 
         expect($this->driver->refunds)->toHaveCount(1)
             ->and(PaymentTransaction::query()->where('type', TransactionType::Refund)->count())->toBe(1);
+        Event::assertDispatchedTimes(OrderRefunded::class, 1);
     });
 
     it('keeps the modal open with the same key when the provider times out', function (): void {

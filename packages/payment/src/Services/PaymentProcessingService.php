@@ -12,7 +12,7 @@ use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
-use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Jobs\SyncOrderPromotionsJob;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Core\Models\PaymentMethod;
@@ -608,6 +608,7 @@ final class PaymentProcessingService
             return;
         }
 
+        $wasConfirmed = $refund?->status === TransactionStatus::Success;
         $message = $result->data['failure_message'] ?? null;
         $paymentResult = PaymentResult::failed(is_string($message) ? $message : 'Refund failed.', $refundId);
 
@@ -630,6 +631,10 @@ final class PaymentProcessingService
         $this->syncPaymentStatus($order, TransactionType::Refund, $paymentResult);
 
         $this->restorePaymentStatus($order);
+
+        if ($wasConfirmed) {
+            event(new OrderRefundFailed($order));
+        }
     }
 
     private function restorePaymentStatus(Order $order): void
@@ -709,7 +714,5 @@ final class PaymentProcessingService
         }
 
         $order->transitionTo(OrderStatus::Cancelled);
-
-        event(new OrderCancelled($order));
     }
 }

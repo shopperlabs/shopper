@@ -8,6 +8,8 @@ use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Events\Orders\OrderCreated;
 use Shopper\Core\Events\Orders\OrderPaid;
+use Shopper\Core\Events\Orders\OrderRefunded;
+use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Events\Orders\OrderShipmentCreated;
 use Shopper\Core\Events\Orders\OrderShipmentDelivered;
 use Shopper\Core\Events\Orders\OrderShipmentDeliveryFailed;
@@ -36,6 +38,8 @@ return [
         OrderCancelled::class => WebhookEventType::OrderCancelled->value,
         OrderShipped::class => WebhookEventType::OrderShipped->value,
         OrderCompleted::class => WebhookEventType::OrderCompleted->value,
+        OrderRefunded::class => WebhookEventType::OrderRefunded->value,
+        OrderRefundFailed::class => WebhookEventType::OrderRefundFailed->value,
         OrderShipmentCreated::class => WebhookEventType::ShipmentCreated->value,
         OrderShipmentDelivered::class => WebhookEventType::ShipmentDelivered->value,
         OrderShipmentDeliveryFailed::class => WebhookEventType::ShipmentDeliveryFailed->value,

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Shopper\Core\Traits;
 
 use Shopper\Core\Enum\OrderStatus;
+use Shopper\Core\Events\Orders\OrderArchived;
+use Shopper\Core\Events\Orders\OrderCancelled;
+use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Exceptions\InvalidOrderStatusTransitionException;
 
 trait HasOrderStatusTransitions
@@ -24,6 +27,13 @@ trait HasOrderStatusTransitions
             'status' => $status,
             ...$this->statusTimestamps($status),
         ]);
+
+        match ($status) {
+            OrderStatus::Cancelled => event(new OrderCancelled($this)),
+            OrderStatus::Completed => event(new OrderCompleted($this)),
+            OrderStatus::Archived => event(new OrderArchived($this)),
+            default => null,
+        };
     }
 
     /**

@@ -61,6 +61,7 @@ class OrderResource extends JsonApiResource
             'shipping_status' => $this->shipping_status->value,
             'total' => (int) $this->resource->getAttribute('items_total'),
             'tax_amount' => $this->tax_amount,
+            'tax_inclusive' => $this->tax_inclusive,
             'shipping_amount' => $this->shipping_amount,
             'price_amount' => $this->price_amount,
             'currency_code' => $this->currency_code,

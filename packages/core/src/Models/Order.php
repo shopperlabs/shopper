@@ -31,9 +31,11 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read ?string $number
  * @property-read int $price_amount
  * @property-read ?int $tax_amount
+ * @property-read ?bool $tax_inclusive
  * @property-read ?int $shipping_amount
  * @property-read string $notes
  * @property-read string $currency_code
+ * @property-read ?string $locale
  * @property-read ?string $email
  * @property-read ?int $zone_id
  * @property-read ?int $shipping_address_id
@@ -396,6 +398,7 @@ class Order extends Model implements OrderContract
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
             'shipping_status' => ShippingStatus::class,
+            'tax_inclusive' => 'boolean',
             'cancelled_at' => 'datetime',
             'archived_at' => 'datetime',
         ];

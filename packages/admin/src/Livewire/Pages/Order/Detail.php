@@ -23,7 +23,6 @@ use Shopper\Core\Actions\ArchiveOrderAction;
 use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
-use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Livewire\Pages\AbstractPageComponent;
@@ -155,8 +154,6 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
 
                 $this->order->refresh();
                 $this->dispatch('order.updated');
-
-                event(new OrderCompleted($this->order));
 
                 Notification::make()
                     ->title(__('shopper::pages/orders.notifications.completed'))

@@ -69,6 +69,25 @@ describe(OrderSummary::class, function (): void {
             ]);
     });
 
+    it('labels the subtotal with the tax mode frozen on the order', function (bool $inclusive, string $shown, string $hidden): void {
+        $order = Order::factory()->hasItems(1)->create(['currency_code' => 'USD', 'tax_inclusive' => $inclusive]);
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertSeeText('('.__($shown).')')
+            ->assertDontSeeText('('.__($hidden).')');
+    })->with([
+        'tax included' => [true, 'shopper::pages/settings/taxes.inclusive', 'shopper::pages/settings/taxes.exclusive'],
+        'tax excluded' => [false, 'shopper::pages/settings/taxes.exclusive', 'shopper::pages/settings/taxes.inclusive'],
+    ]);
+
+    it('leaves the subtotal unlabelled on an order placed before its tax mode was stored', function (): void {
+        $order = Order::factory()->hasItems(1)->create(['currency_code' => 'USD', 'tax_inclusive' => null]);
+
+        Livewire::test(OrderSummary::class, ['order' => $order])
+            ->assertDontSeeText('('.__('shopper::pages/settings/taxes.inclusive').')')
+            ->assertDontSeeText('('.__('shopper::pages/settings/taxes.exclusive').')');
+    });
+
     it('hides the shipping tax line when the order has none', function (): void {
         $order = Order::factory()->hasItems(1)->create(['currency_code' => 'USD']);
 

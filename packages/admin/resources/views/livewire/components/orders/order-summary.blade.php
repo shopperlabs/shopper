@@ -48,13 +48,15 @@
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-sh-fg-muted">
                         {{ __('shopper::words.subtotal') }}
-                        <span class="text-xs">
-                            ({{
-                                $isTaxInclusive
-                                    ? __('shopper::pages/settings/taxes.inclusive')
-                                    : __('shopper::pages/settings/taxes.exclusive')
-                            }})
-                        </span>
+                        @if ($isTaxInclusive !== null)
+                            <span class="text-xs">
+                                ({{
+                                    $isTaxInclusive
+                                        ? __('shopper::pages/settings/taxes.inclusive')
+                                        : __('shopper::pages/settings/taxes.exclusive')
+                                }})
+                            </span>
+                        @endif
                     </span>
                     <span class="text-sh-fg">
                         {{ trans_choice('shopper::words.item_count', $itemsCount, ['count' => $itemsCount]) }}

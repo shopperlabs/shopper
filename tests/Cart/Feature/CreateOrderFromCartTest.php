@@ -201,7 +201,8 @@ describe(CreateOrderFromCartAction::class, function (): void {
         expect($order->tax_amount)->toBe(1800)
             ->and($orderItem->tax_amount)->toBe(1800)
             ->and($taxLines->sum('amount'))->toBe(1800)
-            ->and($order->price_amount)->toBe(10800);
+            ->and($order->price_amount)->toBe(10800)
+            ->and($order->refresh()->tax_inclusive)->toBeFalse();
     });
 
     it('does not freeze stale tax lines onto an item that became fully discounted after a recalculation', function (): void {
@@ -427,7 +428,8 @@ describe(CreateOrderFromCartAction::class, function (): void {
         expect($order->price_amount)->toBe(25)
             ->and($order->tax_amount)->toBe($taxLines->sum('amount'))
             ->and($orderItem->tax_amount)->toBe($taxLines->sum('amount'))
-            ->and((float) $taxLines->sole()->rate)->toBe(20.0);
+            ->and((float) $taxLines->sole()->rate)->toBe(20.0)
+            ->and($order->refresh()->tax_inclusive)->toBeTrue();
     });
 
     it('freezes the shipping tax onto the order', function (): void {
@@ -466,6 +468,20 @@ describe(CreateOrderFromCartAction::class, function (): void {
             ->and((float) $shippingTaxLine->rate)->toBe(10.0)
             ->and($shippingTaxLine->tax_rate_id)->toBe($rate->id);
     });
+
+    it('keeps the locale the payment session was opened in, else the request locale', function (?string $sessionLocale, string $expected): void {
+        app()->setLocale('en');
+        $this->cartManager->add($this->cart, $this->product);
+
+        if ($sessionLocale !== null) {
+            $this->cartManager->setPaymentSession($this->cart, ['reference' => 'pi_1', 'amount' => 25, 'locale' => $sessionLocale]);
+        }
+
+        expect($this->action->execute($this->cart->refresh())->refresh()->locale)->toBe($expected);
+    })->with([
+        'opened in french' => ['fr', 'fr'],
+        'no payment session' => [null, 'en'],
+    ]);
 
     it('passes a price drop since add-to-cart on to the customer', function (): void {
         $this->cartManager->add($this->cart, $this->product, quantity: 2);

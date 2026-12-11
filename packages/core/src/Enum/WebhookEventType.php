@@ -23,6 +23,10 @@ enum WebhookEventType: string implements HasLabel
 
     case OrderCompleted = 'order.completed';
 
+    case OrderRefunded = 'order.refunded';
+
+    case OrderRefundFailed = 'order.refund_failed';
+
     case ShipmentCreated = 'shipment.created';
 
     case ShipmentDelivered = 'shipment.delivered';

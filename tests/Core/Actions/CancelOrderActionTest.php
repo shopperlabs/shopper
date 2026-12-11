@@ -28,6 +28,7 @@ describe(CancelOrderAction::class, function (): void {
             ->and($order->status)->toBe(OrderStatus::Cancelled)
             ->and($order->cancelled_at)->not->toBeNull();
 
+        Event::assertDispatchedTimes(OrderCancelled::class, 1);
         Event::assertDispatched(OrderCancelled::class, fn (OrderCancelled $event): bool => $event->order->is($order));
     });
 

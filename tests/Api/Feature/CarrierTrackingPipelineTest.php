@@ -156,5 +156,5 @@ it('advances the order fulfillment steps when the carrier delivers the parcel', 
         ->and($this->order->status)->toBe(OrderStatus::Completed);
 
     Event::assertDispatched(OrderShipmentDelivered::class);
-    Event::assertDispatched(OrderCompleted::class);
+    Event::assertDispatchedTimes(OrderCompleted::class, 1);
 });

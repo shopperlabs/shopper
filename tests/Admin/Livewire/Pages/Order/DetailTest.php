@@ -56,6 +56,7 @@ describe(Detail::class, function (): void {
         Livewire::test(Detail::class, ['order' => $order])
             ->callAction('cancelOrder');
 
+        Event::assertDispatchedTimes(Orders\OrderCancelled::class, 1);
         Event::assertDispatched(Orders\OrderCancelled::class, fn ($event): bool => $event->order->id === $order->id);
     });
 
@@ -142,6 +143,7 @@ describe(Detail::class, function (): void {
         Livewire::test(Detail::class, ['order' => $order])
             ->callAction('markComplete');
 
+        Event::assertDispatchedTimes(Orders\OrderCompleted::class, 1);
         Event::assertDispatched(Orders\OrderCompleted::class, fn ($event): bool => $event->order->id === $order->id);
     });
 
@@ -171,6 +173,7 @@ describe(Detail::class, function (): void {
         Livewire::test(Detail::class, ['order' => $order])
             ->callAction('archive');
 
+        Event::assertDispatchedTimes(Orders\OrderArchived::class, 1);
         Event::assertDispatched(Orders\OrderArchived::class, fn ($event): bool => $event->order->id === $order->id);
     });
 
