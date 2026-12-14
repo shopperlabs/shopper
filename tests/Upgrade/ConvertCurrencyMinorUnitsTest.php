@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLine;
 use Shopper\Cart\Models\CartLineAdjustment;
@@ -165,6 +166,49 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
             ->and($stockRule->refresh()->value)->toBe('500');
     });
 
+    it('converts a zone-less `discount` in the currency of its campaign', function (string $storeCurrency, string $campaignCurrency, int $factor): void {
+        setupCurrencies(['USD', 'KWD'], $storeCurrency);
+
+        $discount = Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 500,
+            'zone_id' => null,
+            'campaign_id' => Campaign::factory()->create(['currency_code' => $campaignCurrency])->id,
+            'min_required' => 'price',
+            'min_required_value' => '1500',
+        ]);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect((array) DB::table(shopper_table('discounts'))->where('id', $discount->id)->first(['value', 'min_required_value']))
+            ->toEqual(['value' => 500 * $factor, 'min_required_value' => (string) (1500 * $factor)]);
+    })->with([
+        'KWD campaign in a USD store' => ['USD', 'KWD', 10],
+        'USD campaign in a KWD store' => ['KWD', 'USD', 1],
+    ]);
+
+    it('converts every amount column of the schema', function (): void {
+        setupCurrencies(['USD', 'KWD'], 'KWD');
+
+        $converted = collect((fn (array $codes): array => $this->targets($codes))->call(app(ConvertCurrencyMinorUnits::class), ['KWD']))
+            ->flatMap(fn (array $target): array => array_map(fn (string $column): string => $target[0]->from.'.'.$column, $target[1]));
+
+        $amounts = collect(Schema::getTables())
+            ->pluck('name')
+            ->filter(fn (string $table): bool => str_starts_with($table, shopper_table('')))
+            ->flatMap(fn (string $table): array => collect(Schema::getColumns($table))
+                ->filter(fn (array $column): bool => str_contains($column['type_name'], 'int')
+                    && $column['type_name'] !== 'tinyint'
+                    && preg_match('/(amount|price|balance|value)(_after|_at_apply)?$/', $column['name']) === 1)
+                ->map(fn (array $column): string => $table.'.'.$column['name'])
+                ->all())
+            // 2.x column that 3.x no longer reads.
+            ->reject(fn (string $column): bool => $column === shopper_table('carriers').'.shipping_amount');
+
+        expect($amounts)->not->toBeEmpty()
+            ->and($amounts->diff($converted)->values()->all())->toBe([]);
+    });
+
     it('does not modify data with `--dry-run`', function (): void {
         setupCurrencies(['USD', 'HTG']);
 
@@ -242,6 +286,7 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
         $this->travelTo(now()->subDays(10));
         $oldOrder = convertibleOrder('HTG', ['created_at' => now()]);
         $oldDiscount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500, 'zone_id' => null]);
+        $oldCampaignDiscount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500, 'zone_id' => null, 'campaign_id' => Campaign::factory()->create(['currency_code' => 'HTG'])->id]);
         $oldRule = CollectionRule::factory()->create(['collection_id' => Collection::factory()->create()->id, 'rule' => Rule::ProductPrice, 'value' => '1500']);
         $this->travelBack();
 
@@ -275,6 +320,7 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
             ->and($orderTaxLine($oldOrder))->toBe(4000)
             ->and($itemTaxLine($newOrder))->toBe(4000)
             ->and((int) DB::table(shopper_table('discounts'))->where('id', $oldDiscount->id)->value('value'))->toBe($skipped(500))
+            ->and((int) DB::table(shopper_table('discounts'))->where('id', $oldCampaignDiscount->id)->value('value'))->toBe(50000)
             ->and((int) DB::table(shopper_table('discounts'))->where('id', $newDiscount->id)->value('value'))->toBe(50000)
             ->and($oldRule->refresh()->value)->toBe((string) $skipped(1500))
             ->and($newRule->refresh()->value)->toBe('150000');

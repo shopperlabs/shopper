@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\Rule;
+use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\OrderItem;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -399,6 +400,7 @@ final class FixZeroDecimalCurrency extends Command
         return DB::table(shopper_table('discounts'))
             ->where('type', DiscountType::FixedAmount->value)
             ->whereNull('zone_id')
+            ->whereNull('campaign_id')
             ->where(fn (Builder $query): Builder => $query
                 ->where('created_at', '<', $cutOff)
                 ->orWhereNull('created_at'));
@@ -420,11 +422,10 @@ final class FixZeroDecimalCurrency extends Command
      */
     private function fixedAmountDiscounts(Collection $currencies): Builder
     {
-        return DB::table(shopper_table('discounts'))
-            ->where('type', DiscountType::FixedAmount->value)
-            ->where(fn (Builder $query): Builder => $query
-                ->whereIn('zone_id', $this->zoneIdsForCurrencies($currencies->values()->all()))
-                ->when($currencies->has(shopper_currency()), fn (Builder $query): Builder => $query->orWhereNull('zone_id')));
+        return Discount::query()
+            ->whereCurrencyIn($currencies->keys()->all())
+            ->toBase()
+            ->where('type', DiscountType::FixedAmount->value);
     }
 
     private function priceCollectionRules(): Builder

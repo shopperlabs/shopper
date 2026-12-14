@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Shopper\Core\Enum\DiscountRequirement;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\Rule;
+use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderItem;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -170,10 +171,7 @@ final class ConvertCurrencyMinorUnits extends Command
         $inStoreCurrency = in_array(shopper_currency(), $codes, true);
         $fixedAmount = DiscountType::FixedAmount->value;
 
-        $discounts = fn (): Builder => DB::table(shopper_table('discounts'))
-            ->where(fn (Builder $query): Builder => $query
-                ->whereIn('zone_id', $zoneIds)
-                ->when($inStoreCurrency, fn (Builder $query): Builder => $query->orWhereNull('zone_id')));
+        $discounts = fn (): Builder => Discount::query()->whereCurrencyIn($codes)->toBase();
 
         $targets = [
             'prices' => [DB::table(shopper_table('prices'))->whereIn('currency_id', $currencyIds), ['amount', 'compare_amount', 'cost_amount']],
@@ -182,7 +180,7 @@ final class ConvertCurrencyMinorUnits extends Command
                 $discounts()
                     ->where('type', $fixedAmount)
                     ->when($inStoreCurrency && $skippedBefore, fn (Builder $query): Builder => $query
-                        ->whereNot(fn (Builder $query): Builder => $query->whereNull('zone_id')->where($writtenBefore))),
+                        ->whereNot(fn (Builder $query): Builder => $query->whereNull('zone_id')->whereNull('campaign_id')->where($writtenBefore))),
                 ['value'],
             ],
             'discounts.min_required_value' => [$discounts()->where('min_required', DiscountRequirement::Price->value)->whereNotNull('min_required_value')->where('min_required_value', '<>', ''), ['min_required_value']],

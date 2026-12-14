@@ -198,6 +198,25 @@ class Discount extends Model implements DiscountContract
 
     /**
      * @param  Builder<Discount>  $query
+     * @param  array<int, string>  $codes
+     * @return Builder<Discount>
+     */
+    #[Scope]
+    protected function whereCurrencyIn(Builder $query, array $codes): Builder
+    {
+        return $query->where(fn (Builder $inner): Builder => $inner
+            ->whereHas('zone.currency', fn (Builder $currency): Builder => $currency->withoutGlobalScope('enabled')->whereIn('code', $codes))
+            ->orWhere(fn (Builder $zoneless): Builder => $zoneless
+                ->whereDoesntHave('zone')
+                ->whereHas('campaign', fn (Builder $campaign): Builder => $campaign->whereIn('currency_code', $codes)))
+            ->when(in_array(shopper_currency(), $codes, true), fn (Builder $inner): Builder => $inner
+                ->orWhere(fn (Builder $zoneless): Builder => $zoneless
+                    ->whereDoesntHave('zone')
+                    ->whereDoesntHave('campaign'))));
+    }
+
+    /**
+     * @param  Builder<Discount>  $query
      * @return Builder<Discount>
      */
     #[Scope]
