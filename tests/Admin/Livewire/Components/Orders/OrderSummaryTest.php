@@ -109,16 +109,13 @@ describe(OrderSummary::class, function (): void {
             ->assertSeeTextInOrder([__('shopper::pages/orders.shipping_type'), 'Atlas Freight', 'Ground Saver']);
     });
 
-    it('shows the carrier and service of an order placed before the shipping snapshot', function (): void {
-        $option = CarrierOption::factory()
-            ->for(Carrier::factory()->state(['name' => 'Atlas Freight']))
-            ->create(['name' => 'Ground Saver']);
-        $order = Order::factory()->hasItems(1)->create([
+    it('never prices shipping from the current price of the order shipping option', function (): void {
+        $order = Order::factory()->create([
             'currency_code' => 'USD',
-            'shipping_option_id' => $option->id,
+            'shipping_option_id' => CarrierOption::factory()->create(['price' => 4200])->id,
         ]);
 
         Livewire::test(OrderSummary::class, ['order' => $order])
-            ->assertSeeTextInOrder([__('shopper::pages/orders.shipping_type'), 'Atlas Freight', 'Ground Saver']);
+            ->assertDontSeeText(shopper_money_format(4200, 'USD'));
     });
 })->group('livewire', 'orders');

@@ -25,13 +25,12 @@ class OrderSummary extends Component
     #[On('order.updated')]
     public function render(): View
     {
-        $this->order->loadMissing(['shippingOption', 'shippingCarrier', 'paymentMethod', 'items', 'taxLines']);
+        $this->order->loadMissing(['shippingCarrier', 'paymentMethod', 'items', 'taxLines']);
 
-        $shippingOption = $this->order->shippingOption;
-        $carrier = $this->order->shippingCarrier ?? $shippingOption?->carrier;
+        $carrier = $this->order->shippingCarrier;
         $paymentMethod = $this->order->paymentMethod;
         $subtotal = $this->order->total();
-        $shippingPrice = $this->order->shipping_amount ?? $shippingOption?->price ?? 0; // @phpstan-ignore nullsafe.neverNull
+        $shippingPrice = $this->order->shipping_amount ?? 0;
         $taxAmount = $this->order->tax_amount ?? 0;
         $refunds = PaymentTransaction::query()
             ->where('order_id', $this->order->id)
@@ -44,7 +43,7 @@ class OrderSummary extends Component
             'subtotal' => $subtotal,
             'shippingPrice' => $shippingPrice,
             'carrier' => $carrier,
-            'shippingServiceName' => $this->order->shipping_service_name ?? $shippingOption->name ?? $this->order->shipping_service_code,
+            'shippingServiceName' => $this->order->shipping_service_name ?? $this->order->shipping_service_code,
             'taxAmount' => $taxAmount,
             'shippingTax' => $this->order->taxLines->isEmpty() ? null : (int) $this->order->taxLines->sum('amount'),
             'isTaxInclusive' => $this->order->tax_inclusive,

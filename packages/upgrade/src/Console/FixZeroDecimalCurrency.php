@@ -220,6 +220,7 @@ final class FixZeroDecimalCurrency extends Command
             ->update([
                 'price_amount' => DB::raw('ROUND(price_amount / 100.0)'),
                 'tax_amount' => DB::raw('CASE WHEN tax_amount IS NOT NULL THEN ROUND(tax_amount / 100.0) ELSE NULL END'),
+                'shipping_amount' => DB::raw('CASE WHEN shipping_amount IS NOT NULL THEN ROUND(shipping_amount / 100.0) ELSE NULL END'),
             ]);
 
         $this->results['order_items'] = DB::table(shopper_table('order_items'))

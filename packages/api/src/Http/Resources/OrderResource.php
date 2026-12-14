@@ -63,6 +63,9 @@ class OrderResource extends JsonApiResource
             'tax_amount' => $this->tax_amount,
             'tax_inclusive' => $this->tax_inclusive,
             'shipping_amount' => $this->shipping_amount,
+            'shipping_tax_total' => (int) $this->resource->getAttribute('shipping_tax_total'),
+            'shipping_carrier_name' => $this->resource->getAttribute('shipping_carrier_name'),
+            'shipping_service_name' => $this->shipping_service_name,
             'price_amount' => $this->price_amount,
             'currency_code' => $this->currency_code,
             // the buyer email is only exposed to the authenticated owner.
