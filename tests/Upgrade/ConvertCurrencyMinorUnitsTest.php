@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Shopper\Cart\Models\Cart;
@@ -58,6 +59,10 @@ beforeEach(function (): void {
     $this->htg = Currency::query()->where('code', 'HTG')->firstOrFail();
     $this->kwd = Currency::query()->where('code', 'KWD')->firstOrFail();
     $this->usd = Currency::query()->where('code', 'USD')->firstOrFail();
+});
+
+afterEach(function (): void {
+    (fn (): array => self::$tables = [])->call(app(ConvertCurrencyMinorUnits::class));
 });
 
 describe('shopper:upgrade:convert-currency-minor-units', function (): void {
@@ -209,6 +214,35 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
             ->and($amounts->diff($converted)->values()->all())->toBe([]);
     });
 
+    it('converts the amounts of the tables registered with `add()`', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        DB::table('gift_cards')->insert([
+            ['currency_code' => 'KWD', 'balance' => 500, 'limit' => 800],
+            ['currency_code' => 'USD', 'balance' => 500, 'limit' => 800],
+        ]);
+
+        $inCurrencies = fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance', 'limit'], $inCurrencies);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance'], $inCurrencies);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table('gift_cards')->orderBy('id')->get(['balance', 'limit'])->map(fn (object $row): array => (array) $row)->all())
+            ->toEqual([['balance' => 5000, 'limit' => 8000], ['balance' => 500, 'limit' => 800]]);
+    });
+
+    it('converts nothing when a registered amount would exceed its integer column', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        DB::table('gift_cards')->insert(['currency_code' => 'KWD', 'balance' => 300_000_000, 'limit' => 0]);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance'], fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes));
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertFailed();
+
+        expect(DB::table('gift_cards')->value('balance'))->toEqual(300_000_000);
+    })->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'SQLite stores every integer on 64 bits.');
+
     it('does not modify data with `--dry-run`', function (): void {
         setupCurrencies(['USD', 'HTG']);
 
@@ -278,6 +312,16 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
         expect(DB::table(shopper_table('orders'))->where('id', $order->id)->value('price_amount'))->toEqual(30_000_000)
             ->and(DB::table(shopper_table('order_items'))->where('order_id', $order->id)->value('unit_price_amount'))->toEqual(400)
             ->and(DB::table(shopper_table('settings'))->where('key', ConvertCurrencyMinorUnits::APPLIED)->exists())->toBeFalse();
+    })->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'SQLite stores every integer on 64 bits.');
+
+    it('converts a bigint amount beyond the integer limit', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        $campaign = Campaign::factory()->withSpendBudget(300_000_000)->create(['currency_code' => 'KWD']);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('campaigns'))->where('id', $campaign->id)->value('budget_amount'))->toEqual(3_000_000_000);
     });
 
     it('leaves out the HTG rows the zero-decimal fix skipped unless the rc.10 complement divided them', function (?string $complement, bool $leftOut): void {
