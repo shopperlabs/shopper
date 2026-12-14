@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Shopper\Upgrade\Console;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Shopper\Core\Enum\DiscountRequirement;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\Rule;
+use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderItem;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -29,13 +32,27 @@ final class ConvertCurrencyMinorUnits extends Command
 
     private const array TEXT_COLUMNS = ['discounts.min_required_value', 'collection_rules'];
 
-    private const array BIGINT_TARGETS = ['campaigns', 'campaign_budget_movements'];
-
     protected $signature = 'shopper:upgrade:convert-currency-minor-units
         {--dry-run : Show what would be changed without modifying data}
         {--force : Skip confirmation prompt}';
 
     protected $description = 'Store HTG amounts in cents (x100) and BHD, JOD, KWD, LYD, OMR, TND amounts in thousandths (x10)';
+
+    /**
+     * @var array<string, array{string, array<int, string>, Closure(Builder, array<int, string>): Builder}>
+     */
+    private static array $tables = [];
+
+    /**
+     * @param  array<int, string>  $columns
+     * @param  Closure(Builder, array<int, string>): Builder  $scope
+     */
+    public static function add(string $table, array $columns, Closure $scope): void
+    {
+        foreach ($columns as $column) {
+            self::$tables[$table.' ('.$column.')'] = [$table, [$column], $scope];
+        }
+    }
 
     public function handle(): int
     {
@@ -67,14 +84,7 @@ final class ConvertCurrencyMinorUnits extends Command
 
         $overflows = collect(self::factors())
             ->flatMap(fn (array $codes, int $factor): array => collect($this->targets($codes))
-                ->except([...self::TEXT_COLUMNS, ...self::BIGINT_TARGETS])
-                ->map(fn (array $target): int => $target[0]
-                    ->where(function (Builder $query) use ($target, $factor): void {
-                        foreach ($target[1] as $column) {
-                            $query->orWhereNotBetween($column, [-intdiv(2147483647, $factor), intdiv(2147483647, $factor)]);
-                        }
-                    })
-                    ->count())
+                ->map(fn (array $target): int => $this->overflowingRows($target[0], $target[1], $factor))
                 ->filter()
                 ->map(fn (int $count, string $name): array => [$name, implode(', ', $codes), number_format($count)])
                 ->values()
@@ -120,7 +130,7 @@ final class ConvertCurrencyMinorUnits extends Command
                         }
 
                         $query->update(collect($columns)
-                            ->mapWithKeys(fn (string $column): array => [$column => DB::raw($column.' * '.$factor)])
+                            ->mapWithKeys(fn (string $column): array => [$column => DB::raw($query->getGrammar()->wrap($column).' * '.$factor)])
                             ->all());
                     }
                 }
@@ -170,10 +180,7 @@ final class ConvertCurrencyMinorUnits extends Command
         $inStoreCurrency = in_array(shopper_currency(), $codes, true);
         $fixedAmount = DiscountType::FixedAmount->value;
 
-        $discounts = fn (): Builder => DB::table(shopper_table('discounts'))
-            ->where(fn (Builder $query): Builder => $query
-                ->whereIn('zone_id', $zoneIds)
-                ->when($inStoreCurrency, fn (Builder $query): Builder => $query->orWhereNull('zone_id')));
+        $discounts = fn (): Builder => Discount::query()->whereCurrencyIn($codes)->toBase();
 
         $targets = [
             'prices' => [DB::table(shopper_table('prices'))->whereIn('currency_id', $currencyIds), ['amount', 'compare_amount', 'cost_amount']],
@@ -182,7 +189,7 @@ final class ConvertCurrencyMinorUnits extends Command
                 $discounts()
                     ->where('type', $fixedAmount)
                     ->when($inStoreCurrency && $skippedBefore, fn (Builder $query): Builder => $query
-                        ->whereNot(fn (Builder $query): Builder => $query->whereNull('zone_id')->where($writtenBefore))),
+                        ->whereNot(fn (Builder $query): Builder => $query->whereNull('zone_id')->whereNull('campaign_id')->where($writtenBefore))),
                 ['value'],
             ],
             'discounts.min_required_value' => [$discounts()->where('min_required', DiscountRequirement::Price->value)->whereNotNull('min_required_value')->where('min_required_value', '<>', ''), ['min_required_value']],
@@ -216,6 +223,10 @@ final class ConvertCurrencyMinorUnits extends Command
             'cart_shipping_tax_lines' => [DB::table(shopper_table('cart_shipping_tax_lines'))->whereIn('cart_id', $cartIds), ['amount']],
         ];
 
+        foreach (self::$tables as $name => [$table, $columns, $scope]) {
+            $targets[$name] = [$scope(DB::table($table), $codes), $columns];
+        }
+
         if ($inStoreCurrency) {
             $targets['collection_rules'] = [
                 DB::table(shopper_table('collection_rules'))
@@ -229,6 +240,23 @@ final class ConvertCurrencyMinorUnits extends Command
         }
 
         return $targets;
+    }
+
+    /**
+     * @param  array<int, string>  $columns
+     */
+    private function overflowingRows(Builder $query, array $columns, int $factor): int
+    {
+        $columns = array_filter($columns, fn (string $column): bool => in_array(Schema::getColumnType((string) $query->from, $column), ['int', 'int4'], true));
+        $limit = intdiv(2147483647, $factor);
+
+        return $columns === [] ? 0 : $query
+            ->where(function (Builder $query) use ($columns, $limit): void {
+                foreach ($columns as $column) {
+                    $query->orWhereNotBetween($column, [-$limit, $limit]);
+                }
+            })
+            ->count();
     }
 
     private function zeroDecimalFixSkippedRowsBefore(): ?CarbonImmutable

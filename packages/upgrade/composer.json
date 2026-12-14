@@ -13,6 +13,10 @@
     "spatie/laravel-permission": "^7.0",
     "symfony/process": "^7.4.5|^8.0.5"
   },
+  "conflict": {
+    "shopper/pos": "<=1.0.0",
+    "shopper/pricelist": "<=1.0.2"
+  },
   "suggest": {
     "shopper/core": "Required by the upgrade commands, which read and fix the Shopper core tables."
   },

@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLine;
 use Shopper\Cart\Models\CartLineAdjustment;
@@ -57,6 +59,10 @@ beforeEach(function (): void {
     $this->htg = Currency::query()->where('code', 'HTG')->firstOrFail();
     $this->kwd = Currency::query()->where('code', 'KWD')->firstOrFail();
     $this->usd = Currency::query()->where('code', 'USD')->firstOrFail();
+});
+
+afterEach(function (): void {
+    (fn (): array => self::$tables = [])->call(app(ConvertCurrencyMinorUnits::class));
 });
 
 describe('shopper:upgrade:convert-currency-minor-units', function (): void {
@@ -165,6 +171,78 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
             ->and($stockRule->refresh()->value)->toBe('500');
     });
 
+    it('converts a zone-less `discount` in the currency of its campaign', function (string $storeCurrency, string $campaignCurrency, int $factor): void {
+        setupCurrencies(['USD', 'KWD'], $storeCurrency);
+
+        $discount = Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 500,
+            'zone_id' => null,
+            'campaign_id' => Campaign::factory()->create(['currency_code' => $campaignCurrency])->id,
+            'min_required' => 'price',
+            'min_required_value' => '1500',
+        ]);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect((array) DB::table(shopper_table('discounts'))->where('id', $discount->id)->first(['value', 'min_required_value']))
+            ->toEqual(['value' => 500 * $factor, 'min_required_value' => (string) (1500 * $factor)]);
+    })->with([
+        'KWD campaign in a USD store' => ['USD', 'KWD', 10],
+        'USD campaign in a KWD store' => ['KWD', 'USD', 1],
+    ]);
+
+    it('converts every amount column of the schema', function (): void {
+        setupCurrencies(['USD', 'KWD'], 'KWD');
+
+        $converted = collect((fn (array $codes): array => $this->targets($codes))->call(app(ConvertCurrencyMinorUnits::class), ['KWD']))
+            ->flatMap(fn (array $target): array => array_map(fn (string $column): string => $target[0]->from.'.'.$column, $target[1]));
+
+        $amounts = collect(Schema::getTables())
+            ->pluck('name')
+            ->filter(fn (string $table): bool => str_starts_with($table, shopper_table('')))
+            ->flatMap(fn (string $table): array => collect(Schema::getColumns($table))
+                ->filter(fn (array $column): bool => str_contains($column['type_name'], 'int')
+                    && $column['type_name'] !== 'tinyint'
+                    && preg_match('/(amount|price|balance|value)(_after|_at_apply)?$/', $column['name']) === 1)
+                ->map(fn (array $column): string => $table.'.'.$column['name'])
+                ->all())
+            // 2.x column that 3.x no longer reads.
+            ->reject(fn (string $column): bool => $column === shopper_table('carriers').'.shipping_amount');
+
+        expect($amounts)->not->toBeEmpty()
+            ->and($amounts->diff($converted)->values()->all())->toBe([]);
+    });
+
+    it('converts the amounts of the tables registered with `add()`', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        DB::table('gift_cards')->insert([
+            ['currency_code' => 'KWD', 'balance' => 500, 'limit' => 800],
+            ['currency_code' => 'USD', 'balance' => 500, 'limit' => 800],
+        ]);
+
+        $inCurrencies = fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance', 'limit'], $inCurrencies);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance'], $inCurrencies);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table('gift_cards')->orderBy('id')->get(['balance', 'limit'])->map(fn (object $row): array => (array) $row)->all())
+            ->toEqual([['balance' => 5000, 'limit' => 8000], ['balance' => 500, 'limit' => 800]]);
+    });
+
+    it('converts nothing when a registered amount would exceed its integer column', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        DB::table('gift_cards')->insert(['currency_code' => 'KWD', 'balance' => 300_000_000, 'limit' => 0]);
+        ConvertCurrencyMinorUnits::add('gift_cards', ['balance'], fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes));
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertFailed();
+
+        expect(DB::table('gift_cards')->value('balance'))->toEqual(300_000_000);
+    })->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'SQLite stores every integer on 64 bits.');
+
     it('does not modify data with `--dry-run`', function (): void {
         setupCurrencies(['USD', 'HTG']);
 
@@ -234,6 +312,16 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
         expect(DB::table(shopper_table('orders'))->where('id', $order->id)->value('price_amount'))->toEqual(30_000_000)
             ->and(DB::table(shopper_table('order_items'))->where('order_id', $order->id)->value('unit_price_amount'))->toEqual(400)
             ->and(DB::table(shopper_table('settings'))->where('key', ConvertCurrencyMinorUnits::APPLIED)->exists())->toBeFalse();
+    })->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'SQLite stores every integer on 64 bits.');
+
+    it('converts a bigint amount beyond the integer limit', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        $campaign = Campaign::factory()->withSpendBudget(300_000_000)->create(['currency_code' => 'KWD']);
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table(shopper_table('campaigns'))->where('id', $campaign->id)->value('budget_amount'))->toEqual(3_000_000_000);
     });
 
     it('leaves out the HTG rows the zero-decimal fix skipped unless the rc.10 complement divided them', function (?string $complement, bool $leftOut): void {
@@ -242,6 +330,7 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
         $this->travelTo(now()->subDays(10));
         $oldOrder = convertibleOrder('HTG', ['created_at' => now()]);
         $oldDiscount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500, 'zone_id' => null]);
+        $oldCampaignDiscount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500, 'zone_id' => null, 'campaign_id' => Campaign::factory()->create(['currency_code' => 'HTG'])->id]);
         $oldRule = CollectionRule::factory()->create(['collection_id' => Collection::factory()->create()->id, 'rule' => Rule::ProductPrice, 'value' => '1500']);
         $this->travelBack();
 
@@ -275,6 +364,7 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
             ->and($orderTaxLine($oldOrder))->toBe(4000)
             ->and($itemTaxLine($newOrder))->toBe(4000)
             ->and((int) DB::table(shopper_table('discounts'))->where('id', $oldDiscount->id)->value('value'))->toBe($skipped(500))
+            ->and((int) DB::table(shopper_table('discounts'))->where('id', $oldCampaignDiscount->id)->value('value'))->toBe(50000)
             ->and((int) DB::table(shopper_table('discounts'))->where('id', $newDiscount->id)->value('value'))->toBe(50000)
             ->and($oldRule->refresh()->value)->toBe((string) $skipped(1500))
             ->and($newRule->refresh()->value)->toBe('150000');

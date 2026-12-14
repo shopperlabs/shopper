@@ -9,6 +9,7 @@ use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLineAdjustment;
 use Shopper\Cart\Models\CartLineTaxLine;
 use Shopper\Core\Enum\Rule;
+use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Collection;
@@ -259,6 +260,17 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
             ->toBe(5000);
     });
 
+    it('divides fixed amount `discounts` of a zone whose currency is disabled', function (): void {
+        $zone = Zone::factory()->create(['currency_id' => $this->xaf->id]);
+        $discount = Discount::factory()->create(['type' => 'fixed_amount', 'value' => 500000, 'zone_id' => $zone->id]);
+        DB::table(shopper_table('currencies'))->where('id', $this->xaf->id)->update(['is_enabled' => false]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000);
+    });
+
     it('divides zone-less fixed `discounts` and price `collection_rules` by 100 when the store currency is zero-decimal', function (): void {
         setupCurrencies(['USD', 'XAF'], 'XAF');
 
@@ -471,6 +483,24 @@ describe('shopper:upgrade:fix-zero-decimal-currencies', function (): void {
             ->and(DB::table(shopper_table('collection_rules'))->find($compareRule->id)->value)->toBe('20001')
             ->and(DB::table(shopper_table('collection_rules'))->find($stockRule->id)->value)->toBe('500')
             ->and(DB::table(shopper_table('settings'))->where('key', 'zero_decimal_fix_complement_applied')->exists())->toBeTrue();
+    });
+
+    it('keeps zone-less campaign `discounts` written before the 2.x fix ran', function (): void {
+        setupCurrencies(['USD', 'XAF'], 'XAF');
+        markZeroDecimalFixApplied('2026-04-10T09:30:00+00:00');
+
+        $discount = Discount::factory()->create([
+            'type' => 'fixed_amount',
+            'value' => 5000,
+            'zone_id' => null,
+            'campaign_id' => Campaign::factory()->create(['currency_code' => 'USD'])->id,
+            'created_at' => '2026-03-01 10:00:00',
+        ]);
+
+        $this->artisan('shopper:upgrade:fix-zero-decimal-currencies', ['--force' => true])
+            ->assertSuccessful();
+
+        expect(DB::table(shopper_table('discounts'))->find($discount->id)->value)->toBe(5000);
     });
 
     it('keeps rows created after the 2.x fix ran', function (): void {

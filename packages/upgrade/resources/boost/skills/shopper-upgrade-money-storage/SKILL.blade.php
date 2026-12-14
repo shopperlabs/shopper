@@ -164,6 +164,16 @@ Do not run it when:
 
 A store that ran Step 7 on 2.x or on a 3.0 RC before rc.10 (the `zero_decimal_fix_applied` setting exists without a matching `zero_decimal_fix_complement_applied`) treated HTG as a zero-decimal currency and skipped some HTG rows: item tax lines of orders written before that run and, when HTG is the store currency, zone-less fixed discounts and price collection rules written before it. When the store ran the Step 7 complement on rc.10, that run divided those rows like the others and the command converts them. Otherwise they still hold the amounts the old setters multiplied by 100, which is already in cents: the command leaves them out. A zone-less fixed HTG discount that someone corrected by hand after the first run is left out with them, its corrected value in whole gourdes: the developer sets it again in the admin after the conversion.
 
+The command converts the Shopper tables and the tables that add-ons register. Composer refuses this package next to Price lists 1.0.2 or older and POS 1.0.0 or older, which do not register their tables: update them in the same command (`composer update shopper/upgrade shopper/pricelist shopper/pos -W`). A store that already ran this command on 3.0.0-rc.11 or rc.12 with those versions installed kept their amounts in the old unit, and the command does not run twice: stop and let the developer correct those rows by hand. The command does not know the application's own tables: when the application stores amounts in its own tables (gift cards, wallets, fees), register each one in the `boot()` method of a service provider before the dry run, with its amount columns and a scope that keeps the rows in the given currency codes. `shopper/upgrade` is a development dependency, so the call checks that the class exists:
+```php
+use Illuminate\Database\Query\Builder;
+use Shopper\Upgrade\Console\ConvertCurrencyMinorUnits;
+
+if (class_exists(ConvertCurrencyMinorUnits::class)) {
+    ConvertCurrencyMinorUnits::add('gift_cards', ['balance'], fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes));
+}
+```
+
 Ask the developer to check one amount they know: a 500 HTG price stored as `500` needs the conversion, stored as `50000` does not (amounts written before 2.7 still hold HTG multiplied by 100, unless Step 7 ran on 2.x or on a 3.0 RC up to rc.10 and divided them). A 5.25 KWD price stored as `525` needs it, stored as `5250` does not. Check one amount per currency the store uses: when one needs the conversion and another does not, stop, the command converts all of them. Ask them to back up the database, then show them the dry run:
 ```bash
 php artisan shopper:upgrade:convert-currency-minor-units --dry-run
