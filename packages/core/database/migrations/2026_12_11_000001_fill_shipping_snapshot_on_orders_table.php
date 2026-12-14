@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Illuminate\Database\Query\Builder;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Helpers\Migration;
 
@@ -13,9 +13,10 @@ return new class extends Migration
         $orders = $this->getTableName('orders');
         $options = $this->getTableName('carrier_options');
 
-        $option = fn (string $column): Builder => DB::table($options)
+        $option = fn (string $column): Expression => DB::raw('('.DB::table($options)
             ->select($column)
-            ->whereColumn("{$options}.id", "{$orders}.shipping_option_id");
+            ->whereColumn("{$options}.id", "{$orders}.shipping_option_id")
+            ->toSql().')');
 
         DB::table($orders)
             ->whereNotNull('shipping_option_id')

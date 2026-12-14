@@ -10,6 +10,8 @@ use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\TestCase as BaseTestCase;
 use PDO;
 use PDOException;
+use ReflectionProperty;
+use Staudenmeir\LaravelCte\DatabaseServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -20,7 +22,7 @@ abstract class TestCase extends BaseTestCase
     {
         $app['config']->set('auth.providers.users.model', Core\Stubs\User::class);
         Passkeys::useUserModel(Core\Stubs\User::class);
-        (new \ReflectionProperty(Passkeys::class, 'registersRoutes'))->setValue(null, true);
+        (new ReflectionProperty(Passkeys::class, 'registersRoutes'))->setValue(null, true);
         $app['config']->set('view.paths', [
             ...$app['config']->get('view.paths'),
             __DIR__.'/../packages/admin/resources/views',
@@ -84,6 +86,7 @@ abstract class TestCase extends BaseTestCase
 
         $app['config']->set('database.default', $connection);
         $app['config']->set('database.connections.testing', $app['config']->get('database.connections.sqlite'));
+        $app->register(DatabaseServiceProvider::class);
 
         $this->registerPackageMigrations($app);
         $this->replaceModelsForTesting();
