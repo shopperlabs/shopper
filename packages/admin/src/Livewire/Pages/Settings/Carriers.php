@@ -98,7 +98,11 @@ class Carriers extends Component implements HasActions, HasSchemas, HasTable
                 TextColumn::make('driver')
                     ->label(__('shopper::forms.label.driver'))
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => $state ? Shipping::driver($state)->name() : __('shopper::words.manual'))
+                    ->formatStateUsing(fn (?string $state): string => match (true) {
+                        $state === null => __('shopper::words.manual'),
+                        in_array($state, Shipping::availableDrivers(), true) => Shipping::driver($state)->name(),
+                        default => $state,
+                    })
                     ->color(fn (?string $state, Carrier $record): string => match (true) {
                         $state === null || $state === 'manual' => 'gray',
                         resolve(CarrierRateService::class)->isDriverConfigured($record) => 'success',

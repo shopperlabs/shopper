@@ -41,7 +41,7 @@ final class SendProductImportCompletedNotification implements ShouldQueue
             ->actions([
                 Action::make('view')
                     ->label(__('shopper::notifications.database.view_products'))
-                    ->url(route('shopper.products.index'))
+                    ->url(shopper()->route('shopper.products.index'))
                     ->markAsRead(),
             ])
             ->sendToDatabase($recipients, isEventDispatched: true);

@@ -555,7 +555,7 @@ Enable/disable features in `config/shopper/features.php`:
 ### Artisan Commands
 
 - `{{ $assist->artisanCommand('shopper:install') }}` - Install Shopper
-- `{{ $assist->artisanCommand('shopper:user') }}` - Create admin user
+- `{{ $assist->artisanCommand('shopper:user') }}` - Create admin user (`--email`, `--first-name`, `--last-name` and `--password` skip the prompts, for CI or Docker)
 - `{{ $assist->artisanCommand('shopper:publish') }}` - Publish assets and config
 - `{{ $assist->artisanCommand('shopper:link') }}` - Create the storage link and link the panel assets to `public/vendor/shopper`
 - `{{ $assist->artisanCommand('make:shopper-page {PageName}') }}` - Create custom admin page

@@ -28,7 +28,7 @@ abstract class SendsOrderNotification implements ShouldQueue
             ->actions([
                 Action::make('view')
                     ->label(__('shopper::notifications.database.view_order'))
-                    ->url(route('shopper.orders.detail', $order))
+                    ->url(shopper()->route('shopper.orders.detail', $order))
                     ->markAsRead(),
             ])
             ->sendToDatabase($recipients, isEventDispatched: true);

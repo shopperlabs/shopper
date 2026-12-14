@@ -50,7 +50,7 @@ final class CarrierRateService
      */
     public function resolveDriver(Carrier $carrier): ?ShippingDriver
     {
-        if (! filled($carrier->driver) || $carrier->driver === 'manual') {
+        if (! in_array($carrier->driver, Shipping::availableDrivers(), true) || $carrier->driver === 'manual') {
             return null;
         }
 
@@ -164,6 +164,16 @@ final class CarrierRateService
         return new ZoneRateResult(
             rates: $rates->values(),
             failedCarriers: $failedCarriers,
+        );
+    }
+
+    public function canQuote(Zone $zone): bool
+    {
+        $zone->loadMissing(['carriers', 'shippingOptions']);
+
+        return $zone->carriers->where('is_enabled', true)->contains(
+            fn (Carrier $carrier): bool => $this->isDriverConfigured($carrier)
+                || $zone->shippingOptions->where('is_enabled', true)->contains('carrier_id', $carrier->id)
         );
     }
 

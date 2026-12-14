@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Livewire\Livewire;
+use Shopper\Core\Models\Carrier;
+use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Setting;
+use Shopper\Core\Models\Zone;
 use Shopper\Livewire\Components\Dashboard\SetupGuide;
 use Tests\Core\Stubs\User;
 
@@ -53,5 +56,70 @@ describe(SetupGuide::class, function (): void {
             ->assertSet('dismissed', true);
 
         expect(shopper_setting('setup_guide_done'))->toBe(true);
+    });
+
+    it('leaves the shipping step open while no enabled zone can ship', function (): void {
+        $this->actingAs(User::factory()->create(), config('shopper.auth.guard'));
+
+        $zone = Zone::factory()->create(['is_enabled' => true]);
+        $zone->carriers()->attach(Carrier::factory()->create(['is_enabled' => true])->id);
+        CarrierOption::factory()->create([
+            'carrier_id' => Carrier::factory()->create(['is_enabled' => true])->id,
+            'zone_id' => $zone->id,
+            'is_enabled' => true,
+        ]);
+
+        $steps = Livewire::test(SetupGuide::class)->get('steps');
+
+        expect(collect($steps)->firstWhere('key', 'setup_zones')['completed'])->toBeFalse();
+    });
+
+    it('completes the shipping step once a zone carrier has an enabled option in that zone', function (): void {
+        $this->actingAs(User::factory()->create(), config('shopper.auth.guard'));
+
+        $zone = Zone::factory()->create(['is_enabled' => true]);
+        $carrier = Carrier::factory()->create(['is_enabled' => true]);
+        $zone->carriers()->attach($carrier->id);
+        CarrierOption::factory()->create(['carrier_id' => $carrier->id, 'zone_id' => $zone->id, 'is_enabled' => true]);
+
+        $steps = Livewire::test(SetupGuide::class)->get('steps');
+
+        expect(collect($steps)->firstWhere('key', 'setup_zones')['completed'])->toBeTrue();
+    });
+
+    it('leaves the shipping step open when the only way to ship is disabled', function (string $disabled): void {
+        $this->actingAs(User::factory()->create(), config('shopper.auth.guard'));
+
+        $zone = Zone::factory()->create(['is_enabled' => $disabled !== 'zone']);
+        $carrier = Carrier::factory()->create(['is_enabled' => $disabled !== 'carrier']);
+        $zone->carriers()->attach($carrier->id);
+        CarrierOption::factory()->create([
+            'carrier_id' => $carrier->id,
+            'zone_id' => $zone->id,
+            'is_enabled' => $disabled !== 'option',
+        ]);
+
+        $steps = Livewire::test(SetupGuide::class)->get('steps');
+
+        expect(collect($steps)->firstWhere('key', 'setup_zones')['completed'])->toBeFalse();
+    })->with(['zone', 'carrier', 'option']);
+
+    it('completes the shipping step once a zone has a configured live-rate carrier', function (): void {
+        config()->set('shopper.ups', [
+            'enabled' => true,
+            'sandbox' => true,
+            'client_id' => 'client',
+            'client_secret' => 'secret',
+            'user_id' => 'user',
+            'account_number' => 'account',
+        ]);
+        $this->actingAs(User::factory()->create(), config('shopper.auth.guard'));
+
+        $zone = Zone::factory()->create(['is_enabled' => true]);
+        $zone->carriers()->attach(Carrier::factory()->create(['is_enabled' => true, 'driver' => 'ups'])->id);
+
+        $steps = Livewire::test(SetupGuide::class)->get('steps');
+
+        expect(collect($steps)->firstWhere('key', 'setup_zones')['completed'])->toBeTrue();
     });
 })->group('dashboard', 'setup-guide');

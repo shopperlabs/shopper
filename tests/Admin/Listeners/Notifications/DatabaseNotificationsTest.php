@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Shopper\Core\Enum\ImportStatus;
 use Shopper\Core\Events\Orders\OrderCreated;
@@ -99,6 +100,31 @@ it('warns when an import completed with errors even if every row was imported', 
     'image downloads failed' => [ImportStatus::CompletedWithErrors, 'warning'],
     'everything imported' => [ImportStatus::Completed, 'success'],
 ]);
+
+it('links the order from the app url whatever the request that placed it', function (): void {
+    config()->set('app.url', 'https://shop.test/boutique');
+    app('url')->setRequest(Request::create(
+        uri: 'https://attacker.test/boutique/api/store/carts/complete',
+        server: ['SCRIPT_FILENAME' => '/var/www/public/index.php', 'SCRIPT_NAME' => '/boutique/index.php'],
+    ));
+    $order = Order::factory()->create();
+
+    (new SendNewOrderNotification)->handle(new OrderCreated($order));
+
+    expect(data_get($this->admin->fresh()->notifications->first()->data, 'actions.0.url'))
+        ->toBe("https://shop.test/boutique/cpanel/orders/{$order->getRouteKey()}/detail");
+});
+
+it('links the products from the app url whatever the request that ran the import', function (): void {
+    config()->set('app.url', 'https://shop.test');
+    app('url')->setRequest(Request::create('https://attacker.test/cpanel/products/import'));
+    $import = new ProductImport(['status' => ImportStatus::Completed, 'imported_count' => 1, 'failed_count' => 0]);
+
+    (new SendProductImportCompletedNotification)->handle(new ProductImportCompleted($import));
+
+    expect(data_get($this->admin->fresh()->notifications->first()->data, 'actions.0.url'))
+        ->toBe('https://shop.test/cpanel/products');
+});
 
 it('does not send notifications when there is no administrator', function (): void {
     $this->admin->removeRole(config('shopper.admin.roles.admin'));
