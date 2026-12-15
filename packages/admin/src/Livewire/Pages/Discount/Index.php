@@ -34,6 +34,7 @@ use Shopper\Core\Enum\DiscountStatus;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\PromotionSource;
 use Shopper\Core\Models\Discount;
+use Shopper\Feature;
 use Shopper\Livewire\Pages\AbstractPageComponent;
 use Shopper\Traits\HandlesAuthorizationExceptions;
 use Shopper\Traits\HasAuthenticated;
@@ -125,6 +126,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                     ->toggledHiddenByDefault(),
                 TextColumn::make('campaign.name')
                     ->label(__('shopper::pages/discounts.campaign'))
+                    ->visible(Feature::enabled('campaign'))
                     ->placeholder('—')
                     ->toggleable()
                     ->url(fn (Discount $record): ?string => $record->campaign_id !== null
@@ -229,6 +231,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                     ]),
                 SelectFilter::make('campaign_id')
                     ->label(__('shopper::pages/discounts.campaign'))
+                    ->visible(Feature::enabled('campaign'))
                     ->relationship('campaign', 'name'),
                 SelectFilter::make('apply_to')
                     ->options(DiscountApplyTo::options()),

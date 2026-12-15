@@ -44,7 +44,9 @@ final readonly class DiscountValidator
 
     public function validateTerms(Discount $discount, CartPipelineContext $context): DiscountValidationResult
     {
-        if (! $discount->is_active) {
+        if (! $discount->is_active
+            || ! shopper_feature_enabled('discount')
+            || ($discount->campaign_id !== null && ! shopper_feature_enabled('campaign'))) {
             return new DiscountValidationResult(false, __('shopper-cart::messages.discount.not_active'));
         }
 

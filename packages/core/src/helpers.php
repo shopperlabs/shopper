@@ -155,6 +155,15 @@ if (! function_exists('is_no_division_currency')) {
     }
 }
 
+if (! function_exists('shopper_feature_enabled')) {
+    function shopper_feature_enabled(string $feature): bool
+    {
+        $state = config('shopper.features.'.$feature);
+
+        return ($state instanceof BackedEnum ? $state->value : $state) !== 'disabled';
+    }
+}
+
 if (! function_exists('shopper_svg_data_uri')) {
     function shopper_svg_data_uri(string $svg): string
     {
