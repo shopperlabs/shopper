@@ -10,10 +10,12 @@ use Shopper\Core\Enum\DiscountEligibility;
 use Shopper\Core\Enum\DiscountRequirement;
 use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Enum\PromotionSource;
+use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Product;
+use Shopper\Enum\FeatureState;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Cart\TestCase::class);
@@ -187,6 +189,18 @@ describe('Automatic promotions', function (): void {
         expect($order->promotions)->toHaveCount(1)
             ->and($order->promotions->first()->code)->toBe('EXCL30')
             ->and($automatic->refresh()->total_use)->toBe(0);
+    });
+
+    it('drops a running campaign promotion once the campaign feature is disabled', function (): void {
+        ($this->makeAutomatic)(['campaign_id' => Campaign::factory()->create()->id]);
+        $this->cartManager->add($this->cart, $this->product, quantity: 2);
+
+        expect($this->cartManager->calculate($this->cart->refresh())->discountTotal)->toBe(500);
+
+        config(['shopper.features.campaign' => FeatureState::Disabled]);
+
+        expect($this->cartManager->calculate($this->cart->refresh())->discountTotal)->toBe(0)
+            ->and($this->cart->refresh()->promotions)->toBeEmpty();
     });
 
     it('does not create a duplicate row when `calculate()` runs twice', function (): void {

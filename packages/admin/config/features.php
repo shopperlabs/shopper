@@ -16,6 +16,7 @@ return [
     |
     | Each feature has its own components, routes and views. Once you have disabled it,
     | its menu and all its views will no longer be accessible on the admin panel.
+    | Disabling "discount" or "campaign" also stops their promotions at checkout.
     |
     */
 

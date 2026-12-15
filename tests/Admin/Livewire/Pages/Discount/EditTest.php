@@ -15,6 +15,7 @@ use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Zone;
+use Shopper\Enum\FeatureState;
 use Shopper\Livewire\Pages\Discount\Edit;
 use Tests\Core\Stubs\User;
 
@@ -80,6 +81,31 @@ describe(Edit::class, function (): void {
             ->and($discount->combinable)->toBeTrue()
             ->and($discount->priority)->toBe(7)
             ->and($discount->campaign_id)->toBe($campaign->id);
+    });
+
+    it('keeps the campaign of a discount saved while the campaign feature is disabled', function (): void {
+        config(['shopper.features.campaign' => FeatureState::Disabled]);
+
+        $campaign = Campaign::factory()->create();
+        $discount = Discount::factory()->create([
+            'type' => DiscountType::Percentage,
+            'value' => 15,
+            'campaign_id' => $campaign->id,
+        ]);
+
+        Livewire::test(Edit::class, ['record' => $discount->id])
+            ->fillForm([
+                'apply_to' => DiscountApplyTo::Order,
+                'min_required' => DiscountRequirement::None,
+                'eligibility' => DiscountEligibility::Everyone,
+                'priority' => 3,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($discount->refresh())
+            ->priority->toBe(3)
+            ->campaign_id->toBe($campaign->id);
     });
 
     it('rejects a zone in another currency than the campaign of a used discount', function (): void {

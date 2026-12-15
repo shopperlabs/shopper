@@ -47,6 +47,7 @@ use Shopper\Core\Models\Contracts\Product;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Zone;
 use Shopper\Discounts\DiscountEligibilityFieldRegistry;
+use Shopper\Feature;
 use Shopper\Livewire\Concerns\InteractsWithDiscountItems;
 use Shopper\Traits\HandlesAuthorizationExceptions;
 
@@ -266,6 +267,7 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
                                 ]),
                         ]),
                     StepColumn::make(__('shopper::pages/discounts.wizard.campaign'))
+                        ->visible(Feature::enabled('campaign'))
                         ->icon(Untitledui::Announcement)
                         ->schema([
                             TextEntry::make('campaign_hint')

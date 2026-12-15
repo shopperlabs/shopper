@@ -17,6 +17,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderPromotion;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Zone;
+use Shopper\Enum\FeatureState;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Cart\TestCase::class);
@@ -421,6 +422,28 @@ describe(DiscountValidator::class, function (): void {
 
         expect($result->valid)->toBeFalse()
             ->and($result->failureReason)->toBe(__('shopper-cart::messages.discount.currency_mismatch'));
+    });
+
+    it('rejects every discount while the discount feature is disabled', function (): void {
+        config(['shopper.features.discount' => FeatureState::Disabled]);
+
+        $discount = Discount::factory()->create(validDiscountAttributes());
+
+        $result = $this->validator->validate($discount, $this->context);
+
+        expect($result->valid)->toBeFalse()
+            ->and($result->failureReason)->toBe(__('shopper-cart::messages.discount.not_active'));
+    });
+
+    it('rejects the discounts of a campaign while the campaign feature is disabled', function (): void {
+        config(['shopper.features.campaign' => FeatureState::Disabled]);
+
+        $campaign = Campaign::factory()->create();
+        $inCampaign = Discount::factory()->create(array_merge(validDiscountAttributes(), ['campaign_id' => $campaign->id]));
+        $standalone = Discount::factory()->create(array_merge(validDiscountAttributes(), ['code' => 'STANDALONE']));
+
+        expect($this->validator->validate($inCampaign, $this->context)->valid)->toBeFalse()
+            ->and($this->validator->validate($standalone, $this->context)->valid)->toBeTrue();
     });
 
     it('rejects a discount whose campaign is not running', function (array $campaignAttributes, string $reason): void {

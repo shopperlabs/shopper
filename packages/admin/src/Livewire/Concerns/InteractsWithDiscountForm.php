@@ -40,6 +40,7 @@ use Shopper\Core\Models\Contracts\Product;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Zone;
 use Shopper\Discounts\DiscountEligibilityFieldRegistry;
+use Shopper\Feature;
 
 trait InteractsWithDiscountForm
 {
@@ -281,8 +282,11 @@ trait InteractsWithDiscountForm
                             ->minValue(0)
                             ->default(0),
                     ]),
-                Separator::make(),
+                Separator::make()
+                    ->visible(Feature::enabled('campaign')),
                 Section::make(__('shopper::pages/discounts.campaign'))
+                    ->visible(Feature::enabled('campaign'))
+                    ->dehydratedWhenHidden()
                     ->aside()
                     ->compact()
                     ->extraAttributes(['class' => 'sh-section-aside'])

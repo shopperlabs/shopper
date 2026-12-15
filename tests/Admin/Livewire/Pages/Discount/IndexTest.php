@@ -17,6 +17,7 @@ use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Product;
+use Shopper\Enum\FeatureState;
 use Shopper\Livewire\Pages\Discount\Index;
 use Tests\Core\Stubs\User;
 
@@ -34,6 +35,17 @@ describe(Index::class, function (): void {
             ->assertOk()
             ->assertViewIs('shopper::livewire.pages.discounts.index')
             ->assertSee(__('shopper::pages/discounts.menu'));
+    });
+
+    it('hides the campaign column and filter while the campaign feature is disabled', function (): void {
+        config(['shopper.features.campaign' => FeatureState::Disabled]);
+
+        Discount::factory()->create(['campaign_id' => Campaign::factory()->create()->id]);
+
+        Livewire::test(Index::class)
+            ->assertOk()
+            ->assertTableColumnHidden('campaign.name')
+            ->assertTableFilterHidden('campaign_id');
     });
 
     it('can list discounts in table', function (): void {
