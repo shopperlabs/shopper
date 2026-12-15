@@ -174,6 +174,8 @@ if (class_exists(ConvertCurrencyMinorUnits::class)) {
 }
 ```
 
+A column that is not a plain amount, such as per-currency settings stored in the smallest unit inside a JSON column, takes a fourth argument: `fn (mixed $value, int $factor, array $codes): mixed` returns the converted value of each row in the scope.
+
 Ask the developer to check one amount they know: a 500 HTG price stored as `500` needs the conversion, stored as `50000` does not (amounts written before 2.7 still hold HTG multiplied by 100, unless Step 7 ran on 2.x or on a 3.0 RC up to rc.10 and divided them). A 5.25 KWD price stored as `525` needs it, stored as `5250` does not. Check one amount per currency the store uses: when one needs the conversion and another does not, stop, the command converts all of them. Ask them to back up the database, then show them the dry run:
 ```bash
 php artisan shopper:upgrade:convert-currency-minor-units --dry-run

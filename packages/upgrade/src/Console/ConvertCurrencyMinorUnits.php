@@ -30,8 +30,6 @@ final class ConvertCurrencyMinorUnits extends Command
 {
     public const string APPLIED = 'currency_minor_units_converted';
 
-    private const array TEXT_COLUMNS = ['discounts.min_required_value', 'collection_rules'];
-
     protected $signature = 'shopper:upgrade:convert-currency-minor-units
         {--dry-run : Show what would be changed without modifying data}
         {--force : Skip confirmation prompt}';
@@ -39,18 +37,19 @@ final class ConvertCurrencyMinorUnits extends Command
     protected $description = 'Store HTG amounts in cents (x100) and BHD, JOD, KWD, LYD, OMR, TND amounts in thousandths (x10)';
 
     /**
-     * @var array<string, array{string, array<int, string>, Closure(Builder, array<int, string>): Builder}>
+     * @var array<string, array{string, array<int, string>, Closure(Builder, array<int, string>): Builder, (Closure(mixed, int, array<int, string>): mixed)|null}>
      */
     private static array $tables = [];
 
     /**
      * @param  array<int, string>  $columns
      * @param  Closure(Builder, array<int, string>): Builder  $scope
+     * @param  (Closure(mixed, int, array<int, string>): mixed)|null  $using
      */
-    public static function add(string $table, array $columns, Closure $scope): void
+    public static function add(string $table, array $columns, Closure $scope, ?Closure $using = null): void
     {
         foreach ($columns as $column) {
-            self::$tables[$table.' ('.$column.')'] = [$table, [$column], $scope];
+            self::$tables[$table.' ('.$column.')'] = [$table, [$column], $scope, $using];
         }
     }
 
@@ -122,9 +121,11 @@ final class ConvertCurrencyMinorUnits extends Command
                 }
 
                 foreach (self::factors() as $factor => $codes) {
-                    foreach ($this->targets($codes) as $name => [$query, $columns]) {
-                        if (in_array($name, self::TEXT_COLUMNS, true)) {
-                            $this->multiplyText($query, $columns[0], $factor);
+                    foreach ($this->targets($codes) as $target) {
+                        [$query, $columns] = $target;
+
+                        if (isset($target[2])) {
+                            $this->convertEachRow($query, $columns[0], $target[2], $factor, $codes);
 
                             continue;
                         }
@@ -164,7 +165,7 @@ final class ConvertCurrencyMinorUnits extends Command
 
     /**
      * @param  array<int, string>  $codes
-     * @return array<string, array{Builder, array<int, string>}>
+     * @return array<string, array{0: Builder, 1: array<int, string>, 2?: (Closure(mixed, int, array<int, string>): mixed)|null}>
      */
     private function targets(array $codes): array
     {
@@ -179,6 +180,7 @@ final class ConvertCurrencyMinorUnits extends Command
         $campaignIds = DB::table(shopper_table('campaigns'))->whereIn('currency_code', $codes)->select('id');
         $inStoreCurrency = in_array(shopper_currency(), $codes, true);
         $fixedAmount = DiscountType::FixedAmount->value;
+        $multiplyText = fn (mixed $value, int $factor): string => (string) ((int) $value * $factor);
 
         $discounts = fn (): Builder => Discount::query()->whereCurrencyIn($codes)->toBase();
 
@@ -192,7 +194,7 @@ final class ConvertCurrencyMinorUnits extends Command
                         ->whereNot(fn (Builder $query): Builder => $query->whereNull('zone_id')->whereNull('campaign_id')->where($writtenBefore))),
                 ['value'],
             ],
-            'discounts.min_required_value' => [$discounts()->where('min_required', DiscountRequirement::Price->value)->whereNotNull('min_required_value')->where('min_required_value', '<>', ''), ['min_required_value']],
+            'discounts.min_required_value' => [$discounts()->where('min_required', DiscountRequirement::Price->value)->whereNotNull('min_required_value')->where('min_required_value', '<>', ''), ['min_required_value'], $multiplyText],
             'campaigns' => [DB::table(shopper_table('campaigns'))->whereIn('currency_code', $codes), ['budget_amount', 'spent_amount']],
             'campaign_budget_movements' => [DB::table(shopper_table('campaign_budget_movements'))->whereIn('campaign_id', $campaignIds), ['amount', 'balance_after']],
             'orders' => [DB::table(shopper_table('orders'))->whereIn('currency_code', $codes), ['price_amount', 'tax_amount', 'shipping_amount']],
@@ -223,8 +225,8 @@ final class ConvertCurrencyMinorUnits extends Command
             'cart_shipping_tax_lines' => [DB::table(shopper_table('cart_shipping_tax_lines'))->whereIn('cart_id', $cartIds), ['amount']],
         ];
 
-        foreach (self::$tables as $name => [$table, $columns, $scope]) {
-            $targets[$name] = [$scope(DB::table($table), $codes), $columns];
+        foreach (self::$tables as $name => [$table, $columns, $scope, $using]) {
+            $targets[$name] = [$scope(DB::table($table), $codes), $columns, $using];
         }
 
         if ($inStoreCurrency) {
@@ -236,6 +238,7 @@ final class ConvertCurrencyMinorUnits extends Command
                             ->where($writtenBefore)
                             ->where(fn (Builder $query): Builder => $query->where('updated_at', '<', $skippedBefore)->orWhereNull('updated_at')))),
                 ['value'],
+                $multiplyText,
             ];
         }
 
@@ -274,11 +277,15 @@ final class ConvertCurrencyMinorUnits extends Command
         return CarbonImmutable::parse(json_decode((string) $appliedAt))->setTimezone(config('app.timezone'));
     }
 
-    private function multiplyText(Builder $query, string $column, int $factor): void
+    /**
+     * @param  Closure(mixed, int, array<int, string>): mixed  $using
+     * @param  array<int, string>  $codes
+     */
+    private function convertEachRow(Builder $query, string $column, Closure $using, int $factor, array $codes): void
     {
         $query->get(['id', $column])->each(fn (object $row): int => DB::table((string) $query->from)
             ->where('id', $row->id)
-            ->update([$column => (string) ((int) $row->{$column} * $factor)]));
+            ->update([$column => $using($row->{$column}, $factor, $codes)]));
     }
 
     private function markAsRun(): bool

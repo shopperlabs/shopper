@@ -198,7 +198,7 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
         $converted = collect((fn (array $codes): array => $this->targets($codes))->call(app(ConvertCurrencyMinorUnits::class), ['KWD']))
             ->flatMap(fn (array $target): array => array_map(fn (string $column): string => $target[0]->from.'.'.$column, $target[1]));
 
-        $amounts = collect(Schema::getTables())
+        $amounts = collect(Schema::getTables(Schema::getCurrentSchemaName()))
             ->pluck('name')
             ->filter(fn (string $table): bool => str_starts_with($table, shopper_table('')))
             ->flatMap(fn (string $table): array => collect(Schema::getColumns($table))
@@ -230,6 +230,26 @@ describe('shopper:upgrade:convert-currency-minor-units', function (): void {
 
         expect(DB::table('gift_cards')->orderBy('id')->get(['balance', 'limit'])->map(fn (object $row): array => (array) $row)->all())
             ->toEqual([['balance' => 5000, 'limit' => 8000], ['balance' => 500, 'limit' => 800]]);
+    });
+
+    it('converts a registered column with its own converter', function (): void {
+        setupCurrencies(['USD', 'KWD']);
+
+        DB::table('gift_cards')->insert([
+            ['currency_code' => 'KWD', 'balance' => 500, 'limit' => 800],
+            ['currency_code' => 'USD', 'balance' => 500, 'limit' => 800],
+        ]);
+
+        ConvertCurrencyMinorUnits::add(
+            'gift_cards',
+            ['limit'],
+            fn (Builder $query, array $codes): Builder => $query->whereIn('currency_code', $codes),
+            fn (int $limit, int $factor, array $codes): int => $limit * $factor + count($codes),
+        );
+
+        $this->artisan('shopper:upgrade:convert-currency-minor-units', ['--force' => true])->assertSuccessful();
+
+        expect(DB::table('gift_cards')->orderBy('id')->pluck('limit')->all())->toEqual([8006, 800]);
     });
 
     it('converts nothing when a registered amount would exceed its integer column', function (): void {
