@@ -12,6 +12,7 @@ use Shopper\Core\Models\Address;
 use Shopper\Core\Models\Country;
 use Shopper\Core\Models\Order;
 use Shopper\Livewire\Pages\Customers\Show;
+use Shopper\Models\Role;
 use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Core\Stubs\User;
@@ -57,6 +58,25 @@ describe(Show::class, function (): void {
 
         $admin = User::factory()->create();
         $admin->assignRole(config('shopper.admin.roles.admin'));
+
+        Livewire::test(Show::class, ['user' => $admin->id]);
+    })->throws(ModelNotFoundException::class);
+
+    it('aborts when target user is a team member on a custom role', function (): void {
+        $this->withoutExceptionHandling();
+
+        $member = User::factory()->create();
+        $member->assignRole(Role::query()->create(['name' => 'order-manager']));
+
+        Livewire::test(Show::class, ['user' => $member->id]);
+    })->throws(ModelNotFoundException::class);
+
+    it('aborts when target user is an administrator who placed an order', function (): void {
+        $this->withoutExceptionHandling();
+
+        $admin = User::factory()->create();
+        $admin->assignRole(config('shopper.admin.roles.admin'));
+        Order::factory()->create(['customer_id' => $admin->id]);
 
         Livewire::test(Show::class, ['user' => $admin->id]);
     })->throws(ModelNotFoundException::class);

@@ -32,6 +32,16 @@ class OrderCustomer extends Component
             ->find($this->order->customer_id);
     }
 
+    #[Computed]
+    public function customerUrl(): ?string
+    {
+        $userModel = config('auth.providers.users.model');
+
+        return $userModel::query()->customers()->whereKey($this->order->customer_id)->exists()
+            ? route('shopper.customers.show', $this->order->customer_id)
+            : null;
+    }
+
     public function render(): View
     {
         $this->order->loadMissing(['shippingAddress', 'billingAddress']);
