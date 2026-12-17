@@ -35,6 +35,21 @@ describe(Detail::class, function (): void {
             ->assertViewIs('shopper::livewire.pages.orders.detail');
     });
 
+    it('links the buyer to the customer page only when the buyer is a customer', function (): void {
+        $customer = User::factory()->create();
+        $customer->assignRole(config('shopper.admin.roles.user'));
+
+        $admin = User::factory()->create();
+        $admin->assignRole(config('shopper.admin.roles.admin'));
+
+        Livewire::test(Detail::class, ['order' => Order::factory()->hasItems(1)->create(['customer_id' => $customer->id])])
+            ->assertSee(route('shopper.customers.show', $customer));
+
+        Livewire::test(Detail::class, ['order' => Order::factory()->hasItems(1)->create(['customer_id' => $admin->id])])
+            ->assertSee($admin->full_name)
+            ->assertDontSee(route('shopper.customers.show', $admin));
+    });
+
     it('loads order with relationships on mount', function (): void {
         $order = Order::factory()->hasItems(1)->create();
 

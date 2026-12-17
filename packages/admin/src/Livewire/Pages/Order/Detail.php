@@ -15,6 +15,7 @@ use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Support\Enums\Width;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
@@ -56,6 +57,16 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
         $this->authorize('orders.read');
 
         $this->order->load('customer', 'channel');
+    }
+
+    #[Computed]
+    public function customerUrl(): ?string
+    {
+        $userModel = config('auth.providers.users.model');
+
+        return $userModel::query()->customers()->whereKey($this->order->customer_id)->exists()
+            ? route('shopper.customers.show', $this->order->customer_id)
+            : null;
     }
 
     public function goToOrder(int $id): void

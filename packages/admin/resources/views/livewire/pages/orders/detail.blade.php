@@ -116,12 +116,16 @@
                     <span class="text-sh-fg-muted max-sm:hidden">&middot;</span>
                     <span>
                         {{ __('shopper::pages/orders.order_from', ['name' => '']) }}
-                        <x-shopper::link
-                            :href="route('shopper.customers.show', $customer)"
-                            class="text-sh-fg-secondary hover:text-sh-fg font-medium"
-                        >
-                            {{ $customer->full_name }}
-                        </x-shopper::link>
+                        @if ($this->customerUrl)
+                            <x-shopper::link
+                                :href="$this->customerUrl"
+                                class="text-sh-fg-secondary hover:text-sh-fg font-medium"
+                            >
+                                {{ $customer->full_name }}
+                            </x-shopper::link>
+                        @else
+                            <span class="text-sh-fg-secondary font-medium">{{ $customer->full_name }}</span>
+                        @endif
                     </span>
                 @endif
 

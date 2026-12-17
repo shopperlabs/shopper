@@ -17,7 +17,7 @@ it('assigns the customer role when a user places an order', function (): void {
 
     expect($admin->hasRole(config('shopper.admin.roles.user')))->toBeTrue()
         ->and($admin->hasRole(config('shopper.admin.roles.admin')))->toBeTrue()
-        ->and(User::customers()->whereKey($admin->id)->exists())->toBeTrue();
+        ->and(User::customers()->whereKey($admin->id)->exists())->toBeFalse();
 });
 
 it('does not duplicate the customer role on repeat orders', function (): void {

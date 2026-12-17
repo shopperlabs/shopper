@@ -14,14 +14,16 @@
                             {{ $this->customer->full_name }}
                         </p>
                     </div>
-                    <div>
-                        <x-shopper::link
-                            href="{{ route('shopper.customers.show', $this->customer) }}"
-                            class="border-sh-border bg-sh-surface text-sh-fg-secondary hover:bg-sh-muted inline-flex items-center rounded-md border px-2.5 py-0.5 text-sm font-medium"
-                        >
-                            {{ __('shopper::words.view') }}
-                        </x-shopper::link>
-                    </div>
+                    @if ($this->customerUrl)
+                        <div>
+                            <x-shopper::link
+                                href="{{ $this->customerUrl }}"
+                                class="border-sh-border bg-sh-surface text-sh-fg-secondary hover:bg-sh-muted inline-flex items-center rounded-md border px-2.5 py-0.5 text-sm font-medium"
+                            >
+                                {{ __('shopper::words.view') }}
+                            </x-shopper::link>
+                        </div>
+                    @endif
                 </div>
                 <p class="text-sh-fg-muted text-sm">
                     {{ __('shopper::pages/orders.customer_date', ['date' => $this->customer->created_at->diffForHumans()]) }},

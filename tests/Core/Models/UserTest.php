@@ -106,9 +106,18 @@ describe(User::class, function (): void {
         $buyingAdmin->assignRole($adminRole);
         $buyingAdmin->assignRole($customerRole);
 
-        expect(User::customers()->count())->toBe(6)
+        $member = User::factory()->create();
+        $member->assignRole(Role::query()->create(['name' => 'order-manager']));
+
+        $buyingMember = User::factory()->create();
+        $buyingMember->assignRole(Role::query()->firstOrCreate(['name' => 'order-manager']));
+        $buyingMember->assignRole($customerRole);
+
+        expect(User::customers()->count())->toBe(5)
             ->and(User::customers()->whereKey($admin->id)->exists())->toBeFalse()
-            ->and(User::customers()->whereKey($buyingAdmin->id)->exists())->toBeTrue();
+            ->and(User::customers()->whereKey($buyingAdmin->id)->exists())->toBeFalse()
+            ->and(User::customers()->whereKey($member->id)->exists())->toBeFalse()
+            ->and(User::customers()->whereKey($buyingMember->id)->exists())->toBeFalse();
     });
 
     it('scopes administrators correctly', function (): void {
