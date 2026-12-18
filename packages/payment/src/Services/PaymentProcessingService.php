@@ -156,6 +156,10 @@ final class PaymentProcessingService
      */
     public function refund(Order $order, string $reference, int $amount, ?RefundReason $reason = null, ?string $idempotencyKey = null): PaymentResult
     {
+        if ($amount <= 0) {
+            throw PaymentException::invalidRefundAmount($amount);
+        }
+
         $idempotencyKey ??= Str::uuid()->toString();
 
         return DB::transaction(function () use ($order, $reference, $amount, $reason, $idempotencyKey): PaymentResult {

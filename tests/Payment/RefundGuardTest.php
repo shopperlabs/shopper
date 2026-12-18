@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Actions\ReserveCampaignBudget;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
+use Shopper\Core\Jobs\SyncOrderPromotionsJob;
 use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
@@ -95,6 +97,64 @@ function paidOrder(PaymentMethod $method, int $amount = 5000): Order
 
     return $order;
 }
+
+it('rejects a non-positive refund amount without side effects', function (string $driver, int $amount): void {
+    $method = $driver === 'manual'
+        ? PaymentMethod::factory()->create(['driver' => 'manual'])
+        : $this->method;
+
+    $order = Order::factory()->create([
+        'payment_method_id' => $method->id,
+        'price_amount' => 5000,
+        'currency_code' => 'USD',
+        'payment_status' => PaymentStatus::Paid,
+    ]);
+
+    Bus::fake([SyncOrderPromotionsJob::class]);
+
+    expect(fn () => $this->service->refund($order, 'pi_guard', amount: $amount))
+        ->toThrow(PaymentException::class, "Cannot refund {$amount}: the amount must be greater than zero.");
+
+    expect($this->driverCalls)->toBeEmpty()
+        ->and($this->service->getTransactions($order))->toBeEmpty()
+        ->and($this->service->refundableAmount($order))->toBe(5000)
+        ->and($order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
+        ->and($order->refunds()->exists())->toBeFalse();
+
+    Bus::assertNotDispatched(SyncOrderPromotionsJob::class);
+})->with(['manual', 'guarded'])->with(['zero' => 0, 'negative' => -1000]);
+
+it('preserves the remaining balance and idempotency key after rejecting a refund amount', function (int $amount): void {
+    $order = paidOrder($this->method);
+
+    $this->service->refund($order, 'pi_guard', amount: 2000, idempotencyKey: 'refund-1');
+
+    expect(fn () => $this->service->refund($order, 'pi_guard', amount: $amount, idempotencyKey: 'refund-2'))
+        ->toThrow(PaymentException::class, "Cannot refund {$amount}: the amount must be greater than zero.");
+
+    expect($this->driverCalls->all())->toBe(['refund'])
+        ->and($this->service->getTransactions($order))->toHaveCount(2)
+        ->and($this->service->refundableAmount($order))->toBe(3000)
+        ->and($order->refresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded);
+
+    $this->service->refund($order, 'pi_guard', amount: 3000, idempotencyKey: 'refund-2');
+
+    expect($this->driverCalls->all())->toBe(['refund', 'refund'])
+        ->and($this->service->refundableAmount($order))->toBe(0)
+        ->and($order->refresh()->payment_status)->toBe(PaymentStatus::Refunded);
+})->with(['zero' => 0, 'negative' => -1000]);
+
+it('allows a refund of one minor currency unit', function (): void {
+    $order = paidOrder($this->method);
+
+    $refund = $this->service->refund($order, 'pi_guard', amount: 1);
+
+    expect($refund->success)->toBeTrue()
+        ->and($refund->amount)->toBe(1)
+        ->and($this->driverCalls->all())->toBe(['refund'])
+        ->and($this->service->refundableAmount($order))->toBe(4999)
+        ->and($order->refresh()->payment_status)->toBe(PaymentStatus::PartiallyRefunded);
+});
 
 it('rejects a refund on an order that was never paid', function (): void {
     $order = Order::factory()->create([

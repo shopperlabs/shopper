@@ -53,6 +53,11 @@ class PaymentException extends Exception
         return new self("Cannot refund an order whose payment is [{$status}].");
     }
 
+    public static function invalidRefundAmount(int $amount): self
+    {
+        return new self("Cannot refund {$amount}: the amount must be greater than zero.");
+    }
+
     public static function refundExceedsRefundable(int $requested, int $refundable): self
     {
         return new self("Cannot refund {$requested}: only {$refundable} remains refundable on this order.");
