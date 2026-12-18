@@ -12,7 +12,7 @@ trait SerializesMedia
     /**
      * @return list<string>
      */
-    public static function mediaEagerLoads(Model $model): array
+    public static function mediaEagerLoads(object $model): array
     {
         return method_exists($model, 'getMedia') ? ['media'] : [];
     }
