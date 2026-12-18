@@ -27,8 +27,10 @@ class ScoutIndexer
     }
 
     /**
-     * @param  Builder<covariant Model>  $query
-     * @return Builder<covariant Model>
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function makeAllSearchableUsing(Builder $query): Builder
     {

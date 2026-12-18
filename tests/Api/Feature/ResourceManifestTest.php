@@ -9,6 +9,7 @@ use Shopper\Api\Http\Resources\BrandResource;
 use Shopper\Api\Http\Resources\ProductResource;
 use Shopper\Core\Models\Brand;
 use Shopper\Core\Models\Category;
+use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Product;
@@ -17,6 +18,17 @@ use Tests\Api\Stubs\CustomProductResource;
 use Tests\Api\Stubs\ProductStubResource;
 
 uses(Tests\Api\TestCase::class);
+
+it('serves a configured product model without media support', function (): void {
+    config(['shopper.models.product' => Product::class]);
+    $this->app->bind(ProductContract::class, Product::class);
+
+    $product = Product::factory()->publish()->create();
+
+    $this->getJson('/store/products/'.$product->slug)
+        ->assertOk()
+        ->assertJsonPath('data.attributes.images', []);
+});
 
 it('serializes the listing and the detail with the replacement resource', function (): void {
     ApiResource::replace(ProductResource::class, CustomProductResource::class);

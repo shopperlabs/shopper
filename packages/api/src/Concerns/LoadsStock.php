@@ -23,7 +23,7 @@ trait LoadsStock
      * per-variant stock of any loaded `variants` relation is batched too.
      * Query count is constant regardless of page size or variant count.
      *
-     * @param  Collection<int, Model>  $products
+     * @param  Collection<int, covariant Model>  $products
      */
     protected function loadStockForProducts(Collection $products): void
     {
@@ -59,7 +59,7 @@ trait LoadsStock
      * Batch-load stock for the products rendered through a loaded relation
      * (e.g. categories or brands serialized with `include=products`).
      *
-     * @param  Collection<int, Model>  $models
+     * @param  Collection<int, covariant Model>  $models
      */
     protected function loadStockThroughRelation(Collection $models, string $relation = 'products'): void
     {

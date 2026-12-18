@@ -79,7 +79,7 @@ final class AssignDefaultChannel extends Command
     }
 
     /**
-     * @return Builder<Model&Product>
+     * @return Builder<covariant Model&Product>
      */
     private function productsWithoutChannel(): Builder
     {

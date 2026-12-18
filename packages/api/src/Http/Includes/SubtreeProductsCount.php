@@ -17,7 +17,7 @@ final class SubtreeProductsCount implements IncludeInterface
     public function __invoke(Builder $query, string $include): void {}
 
     /**
-     * @param  Collection<int, Model>  $categories
+     * @param  Collection<int, covariant Model>  $categories
      */
     public static function load(Collection $categories): void
     {
@@ -35,7 +35,7 @@ final class SubtreeProductsCount implements IncludeInterface
     }
 
     /**
-     * @param  Collection<int, Model>  $roots
+     * @param  Collection<int, covariant Model>  $roots
      * @return array<int|string, int>
      */
     private static function counts(Collection $roots): array

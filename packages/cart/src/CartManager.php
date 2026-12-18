@@ -1002,6 +1002,7 @@ final readonly class CartManager
      */
     private function preload(Cart $cart, iterable $lines, ?string $currencyCode = null): void
     {
+        /** @var PriceResolver $resolver */
         $resolver = resolve(PriceResolver::class);
 
         $purchasables = (new Collection($lines))

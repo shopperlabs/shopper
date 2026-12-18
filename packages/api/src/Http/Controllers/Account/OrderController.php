@@ -10,6 +10,7 @@ use Shopper\Api\Concerns\RespondsWithOrder;
 use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Api\Http\Resources\OrderResource;
+use Shopper\Api\Http\Resources\ProductResource;
 use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Order;
 
@@ -57,7 +58,7 @@ final class OrderController
             $product = resolve(ProductContract::class);
 
             $order->items->loadMorph('product', [
-                $product::class => method_exists($product, 'getMedia') ? ['media'] : [],
+                $product::class => ProductResource::mediaEagerLoads($product),
             ]);
         }
 

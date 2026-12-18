@@ -21,7 +21,7 @@ trait LoadsPriceRange
      * currency marks every product with a null range, keeping the payload
      * shape stable on shops without a resolvable currency.
      *
-     * @param  Collection<int, Model>  $products
+     * @param  Collection<int, covariant Model>  $products
      */
     protected function loadPriceRangeForProducts(Collection $products, ?int $currencyId): void
     {
