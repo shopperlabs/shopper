@@ -92,7 +92,7 @@ trait InteractsWithDiscountItems
     }
 
     /**
-     * @return EloquentCollection<int, Model>
+     * @return EloquentCollection<int, covariant Model&Product>
      */
     #[Computed]
     public function selectedProducts(): EloquentCollection

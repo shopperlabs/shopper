@@ -431,7 +431,7 @@ final class ProductRowImporter
     }
 
     /**
-     * @param  Builder<Model>  $query
+     * @param  Builder<covariant Model>  $query
      * @param  array<string, ?string>  $codes
      */
     private function ensureCodesAreFree(ProductRow $row, Builder $query, array $codes, mixed $ignore): void

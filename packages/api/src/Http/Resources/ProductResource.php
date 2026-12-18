@@ -89,7 +89,7 @@ class ProductResource extends JsonApiResource
     {
         return [
             'prices.currency',
-            ...(method_exists(resolve(ProductContract::class), 'getMedia') ? ['media'] : []),
+            ...static::mediaEagerLoads(resolve(ProductContract::class)),
         ];
     }
 

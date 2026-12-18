@@ -360,7 +360,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
     }
 
     /**
-     * @return Builder<Model>
+     * @return Builder<covariant Model&Product>
      */
     private function productNameSubQuery(): Builder
     {

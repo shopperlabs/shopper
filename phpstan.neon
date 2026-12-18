@@ -7,6 +7,7 @@ parameters:
 
     paths:
         - packages
+        - tests/ScoutBuilderMethodsExtension.php
 
     excludePaths:
         - packages/admin/src/Events
@@ -55,3 +56,9 @@ parameters:
             path: packages/stripe/src/StripeDriver.php
 
     reportUnmatchedIgnoredErrors: false
+
+services:
+    -
+        class: Tests\ScoutBuilderMethodsExtension
+        tags:
+            - phpstan.broker.methodsClassReflectionExtension

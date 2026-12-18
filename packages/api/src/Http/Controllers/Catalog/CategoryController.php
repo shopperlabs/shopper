@@ -18,6 +18,7 @@ use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Contracts\Category as CategoryContract;
 use Shopper\Core\Queries\CategoryTree;
+use stdClass;
 
 final class CategoryController
 {
@@ -27,7 +28,7 @@ final class CategoryController
 
     public function index(): JsonApiResourceCollection
     {
-        $categories = $this->paginated(CategoryResource::class, $this->publicQuery());
+        $categories = $this->paginated(CategoryResource::class, $this->publicQuery(resolve(CategoryContract::class)::query()));
 
         $this->loadStockThroughRelation($categories->getCollection());
         $this->loadSubtreeProductsCount($categories->getCollection());
@@ -52,7 +53,7 @@ final class CategoryController
 
     public function show(string $slug): JsonApiResource
     {
-        $query = $this->publicQuery();
+        $query = $this->publicQuery(resolve(CategoryContract::class)::query());
 
         $this->applyPublicIncludes(CategoryResource::class, $query);
 
@@ -65,7 +66,7 @@ final class CategoryController
     }
 
     /**
-     * @param  Collection<int|string, Collection<int, object>>  $byParent
+     * @param  Collection<int|string, Collection<int, stdClass>>  $byParent
      * @return array<int, array<string, mixed>>
      */
     private function buildTree(Collection $byParent, int|string $parent): array
@@ -86,7 +87,7 @@ final class CategoryController
     }
 
     /**
-     * @param  Collection<int, Model>  $categories
+     * @param  Collection<int, covariant Model>  $categories
      */
     private function loadSubtreeProductsCount(Collection $categories): void
     {
@@ -96,13 +97,16 @@ final class CategoryController
     }
 
     /**
-     * @return Builder<Model>
+     * @template TCategory of Model&CategoryContract
+     *
+     * @param  Builder<TCategory>  $query
+     * @return Builder<TCategory>
      */
-    private function publicQuery(): Builder
+    private function publicQuery(Builder $query): Builder
     {
         $hidden = resolve(CategoryTree::class)->hiddenIds();
 
-        $query = resolve(CategoryContract::class)::query()
+        $query
             ->when($hidden !== [], fn (Builder $query) => $query->whereKeyNot($hidden))
             ->with(['parent' => EnabledRelation::constraint()]);
 

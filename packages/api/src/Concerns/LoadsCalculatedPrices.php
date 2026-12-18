@@ -26,6 +26,7 @@ trait LoadsCalculatedPrices
             return;
         }
 
+        /** @var PriceResolver $prices */
         $prices = resolve(PriceResolver::class);
         $rules = resolve(QuantityRuleResolver::class);
 

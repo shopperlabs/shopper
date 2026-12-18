@@ -10,6 +10,14 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 trait SerializesMedia
 {
     /**
+     * @return list<string>
+     */
+    public static function mediaEagerLoads(Model $model): array
+    {
+        return method_exists($model, 'getMedia') ? ['media'] : [];
+    }
+
+    /**
      * Every media in the default (images) collection.
      *
      * @return array<int, array<string, mixed>>

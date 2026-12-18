@@ -64,8 +64,8 @@ trait Searchable
     }
 
     /**
-     * @param  Builder<covariant static>  $query
-     * @return Builder<covariant static>
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     protected function makeAllSearchableUsing(Builder $query): Builder
     {

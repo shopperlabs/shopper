@@ -56,7 +56,7 @@ final class ResolvePurchasableAction
             ->wherePublicId($publicId)
             ->first();
 
-        if (! $variant instanceof Model || ! $variant instanceof Priceable) {
+        if ($variant === null) {
             return null;
         }
 

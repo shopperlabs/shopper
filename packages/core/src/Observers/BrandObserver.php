@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Shopper\Core\Observers;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Models\Contracts\Brand;
 use Shopper\Core\Models\Contracts\Product;
+use Shopper\Core\Models\Product as ProductModel;
 
 class BrandObserver
 {
@@ -30,7 +30,9 @@ class BrandObserver
     }
 
     /**
-     * @param  Builder<covariant Model>  $products
+     * @template TProduct of ProductModel
+     *
+     * @param  Builder<TProduct>  $products
      */
     private function reindexProducts(Builder $products): void
     {

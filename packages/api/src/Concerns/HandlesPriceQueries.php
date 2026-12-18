@@ -46,8 +46,10 @@ trait HandlesPriceQueries
     }
 
     /**
+     * @template TModel of Model
+     *
      * @param  class-string<JsonApiResource>  $resource
-     * @param  Builder<Model>  $query
+     * @param  Builder<TModel>  $query
      * @return array{min: int, max: int}|null
      */
     protected function priceRange(string $resource, Builder $query, int $currencyId): ?array
