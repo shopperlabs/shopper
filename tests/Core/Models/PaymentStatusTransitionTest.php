@@ -12,6 +12,15 @@ use Shopper\Core\Models\Order;
 uses(Tests\Core\TestCase::class);
 
 describe('PaymentStatus transitions', function (): void {
+    it('keeps a partial payment distinct from payment and refund completion', function (): void {
+        expect(PaymentStatus::Pending->canTransitionTo(PaymentStatus::PartiallyPaid))->toBeTrue()
+            ->and(PaymentStatus::Authorized->canTransitionTo(PaymentStatus::PartiallyPaid))->toBeTrue()
+            ->and(PaymentStatus::PartiallyPaid->canTransitionTo(PaymentStatus::Paid))->toBeTrue()
+            ->and(PaymentStatus::PartiallyPaid->canTransitionTo(PaymentStatus::Refunded))->toBeTrue()
+            ->and(PaymentStatus::PartiallyPaid->canTransitionTo(PaymentStatus::PartiallyRefunded))->toBeFalse()
+            ->and(PaymentStatus::PartiallyPaid->canTransitionTo(PaymentStatus::Voided))->toBeFalse();
+    });
+
     it('allows a `Pending` payment to be authorized, paid, or voided', function (): void {
         expect(PaymentStatus::Pending->canTransitionTo(PaymentStatus::Authorized))->toBeTrue()
             ->and(PaymentStatus::Pending->canTransitionTo(PaymentStatus::Paid))->toBeTrue()
@@ -110,5 +119,5 @@ describe('Order::transitionPaymentTo', function (): void {
         Order::factory()->create(['payment_status' => PaymentStatus::Pending])->transitionPaymentTo($to);
 
         Event::assertNotDispatched(OrderRefunded::class);
-    })->with([PaymentStatus::Authorized, PaymentStatus::Paid]);
+    })->with([PaymentStatus::Authorized, PaymentStatus::PartiallyPaid, PaymentStatus::Paid]);
 });

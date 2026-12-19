@@ -83,6 +83,7 @@
                                 @if ($carrier)
                                     {{ $carrier->name }} &mdash;
                                 @endif
+
                                 <span class="text-sh-fg-muted">{{ $shippingServiceName }}</span>
                             </span>
                         </div>
@@ -136,6 +137,17 @@
                 {{ shopper_money_format($total, $order->currency_code) }}
             </span>
         </div>
+
+        @if ($order->payment_status === \Shopper\Core\Enum\PaymentStatus::PartiallyPaid)
+            <div class="flex items-center justify-between p-4">
+                <span class="text-sh-fg text-sm font-semibold">
+                    {{ __('shopper::pages/orders.amount_due') }}
+                </span>
+                <span class="text-sh-fg text-sm font-semibold tabular-nums">
+                    {{ shopper_money_format($amountDue, $order->currency_code) }}
+                </span>
+            </div>
+        @endif
 
         @if ($refunds->isNotEmpty())
             <div class="space-y-3 p-4">

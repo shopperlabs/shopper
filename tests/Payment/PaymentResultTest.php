@@ -22,6 +22,8 @@ it('reports a result as pending only when it succeeded without being settled', f
     [false, 'pending', false],
     [true, 'refunded', false],
     [true, 'requires_action', true],
+    [true, 'processing', true],
+    [false, 'processing', false],
 ]);
 
 it('builds a pending refund under the provider refund id', function (): void {

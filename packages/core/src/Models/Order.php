@@ -191,8 +191,8 @@ class Order extends Model implements OrderContract
 
     public function isAwaitingPayment(): bool
     {
-        return $this->payment_status === PaymentStatus::Pending
-            && $this->status === OrderStatus::New;
+        return in_array($this->payment_status, [PaymentStatus::Pending, PaymentStatus::Authorized, PaymentStatus::PartiallyPaid], true)
+            && in_array($this->status, [OrderStatus::New, OrderStatus::Processing], true);
     }
 
     public function isRefunded(): bool
@@ -388,8 +388,8 @@ class Order extends Model implements OrderContract
     protected function awaitingPayment(Builder $query): Builder
     {
         return $query
-            ->where('payment_status', PaymentStatus::Pending)
-            ->where('status', OrderStatus::New);
+            ->whereIn('payment_status', [PaymentStatus::Pending, PaymentStatus::Authorized, PaymentStatus::PartiallyPaid])
+            ->whereIn('status', [OrderStatus::New, OrderStatus::Processing]);
     }
 
     protected function casts(): array

@@ -17,7 +17,9 @@ use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\OrderShippingEvent;
 use Shopper\Core\Models\OrderTaxLine;
 use Shopper\Core\Models\PaymentMethod;
+use Shopper\Payment\DataTransferObjects\WebhookResult;
 use Shopper\Payment\Enum\RefundReason;
+use Shopper\Payment\Enum\WebhookAction;
 use Shopper\Payment\Services\PaymentProcessingService;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Core\Stubs\User;
@@ -203,6 +205,30 @@ it('lists only the customer orders with computed totals', function (): void {
         ->and($row['attributes']['status'])->toBe($order->status->value);
 
     expect(collect($response->json('included'))->pluck('type'))->toContain('order-items');
+});
+
+it('exposes the balance of a partially paid order in the detail and account list', function (): void {
+    $order = Order::factory()->create([
+        'customer_id' => $this->customer->id,
+        'payment_method_id' => PaymentMethod::factory()->create(['driver' => 'manual'])->id,
+        'price_amount' => 5000,
+        'payment_status' => PaymentStatus::Pending,
+    ]);
+    resolve(PaymentProcessingService::class)->apply($order, 'manual', new WebhookResult(
+        action: WebhookAction::Captured,
+        reference: 'partial_payment',
+        amount: 2000,
+    ));
+
+    Sanctum::actingAs($this->customer, ['store']);
+    $this->getJson("/store/customers/me/orders/{$order->public_id}")
+        ->assertOk()
+        ->assertJsonPath('data.attributes.payment_status', 'partially_paid')
+        ->assertJsonPath('data.attributes.amount_due', 3000);
+    $this->getJson('/store/customers/me/orders')
+        ->assertOk()
+        ->assertJsonPath('data.0.attributes.payment_status', 'partially_paid')
+        ->assertJsonPath('data.0.attributes.amount_due', 3000);
 });
 
 it('exposes the shipping tax and the carrier service the order was bought with', function (): void {

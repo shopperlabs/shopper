@@ -222,6 +222,11 @@ URLs never contain a customer id.
 Every store endpoint answers `401` to a token without the `store` ability or issued to a model
 other than `auth.providers.users.model`.
 
+Order resources expose `amount_due` in minor units. A confirmed payment below the order
+total has `payment_status: "partially_paid"`; it does not enable downloads or complete the
+order. Returning all collected funds closes the payment as `refunded` with no balance due,
+unless a capture is still pending.
+
 ## Payment webhooks
 
 `POST /store/webhooks/{driver}` passes the payload and headers to the configured payment driver.

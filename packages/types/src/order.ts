@@ -18,6 +18,7 @@ export enum OrderStatus {
 export enum PaymentStatus {
   PENDING = 'pending',
   AUTHORIZED = 'authorized',
+  PARTIALLY_PAID = 'partially_paid',
   PAID = 'paid',
   PARTIALLY_REFUNDED = 'partially_refunded',
   REFUNDED = 'refunded',
@@ -96,6 +97,7 @@ export interface Order extends Entity {
   status: OrderStatus
   /** The payment status. */
   payment_status: PaymentStatus
+  amount_due?: number
   /** The shipping status. */
   shipping_status: ShippingStatus
   /** The date the order was cancelled. */

@@ -6,6 +6,7 @@ namespace Shopper\Api\Http\Resources;
 
 use Illuminate\Http\Request;
 use Shopper\Core\Models\Order;
+use Shopper\Payment\Services\PaymentProcessingService;
 use Spatie\QueryBuilder\AllowedFilter;
 
 /**
@@ -58,6 +59,7 @@ class OrderResource extends JsonApiResource
             'number' => $this->number,
             'status' => $this->status->value,
             'payment_status' => $this->payment_status->value,
+            'amount_due' => resolve(PaymentProcessingService::class)->amountDue($this->resource),
             'shipping_status' => $this->shipping_status->value,
             'total' => (int) $this->resource->getAttribute('items_total'),
             'tax_amount' => $this->tax_amount,

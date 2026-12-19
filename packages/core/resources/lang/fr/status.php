@@ -18,6 +18,7 @@ return [
     'rejected' => 'Rejeté(e)',
 
     'payment' => [
+        'partially_paid' => 'Partiellement payé(e)',
         'pending' => 'Paiement en attente',
         'authorized' => 'Autorisé',
         'paid' => 'Payé(e)',

@@ -18,6 +18,7 @@ return [
     'rejected' => 'Avvisad',
 
     'payment' => [
+        'partially_paid' => 'Delvis betald',
         'pending' => 'Väntande betalning',
         'authorized' => 'Auktoriserad',
         'paid' => 'Betald',

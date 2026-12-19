@@ -50,7 +50,7 @@ describe(CancelOrderAction::class, function (): void {
         Event::assertNotDispatched(OrderCancelled::class);
     });
 
-    it('keeps an order paid while its payment was being released', function (): void {
+    it('keeps an order paid while its payment was being released', function (PaymentStatus $paymentStatus): void {
         Event::fake();
 
         $order = Order::factory()->create([
@@ -61,14 +61,14 @@ describe(CancelOrderAction::class, function (): void {
 
         Order::query()->whereKey($order->id)->update([
             'status' => OrderStatus::Processing,
-            'payment_status' => PaymentStatus::Paid,
+            'payment_status' => $paymentStatus,
         ]);
 
         expect(resolve(CancelOrderAction::class)->execute($order))->toBeFalse()
             ->and($order->refresh()->status)->toBe(OrderStatus::Processing);
 
         Event::assertNotDispatched(OrderCancelled::class);
-    });
+    })->with([PaymentStatus::Paid, PaymentStatus::PartiallyPaid]);
 
     it('never asks the provider to release the payment of an order it cannot cancel', function (): void {
         $order = Order::factory()->create([

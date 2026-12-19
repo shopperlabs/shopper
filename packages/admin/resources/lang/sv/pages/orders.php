@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'amount_due' => 'Återstående belopp',
 
     'menu' => 'Beställningar',
     'single' => 'order',
@@ -107,6 +108,7 @@ return [
     ],
 
     'notifications' => [
+        'capture_pending' => 'Debiteringen väntar hos betalningsleverantören.',
         'shipment_empty' => 'Dessa artiklar finns redan i en annan leverans. Uppdatera ordern och försök igen.',
         'archived' => 'Beställningarna har arkiverats!',
         'cancelled' => 'Beställningen har avbrutits!',
