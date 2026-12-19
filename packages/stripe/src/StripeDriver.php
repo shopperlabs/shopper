@@ -136,7 +136,7 @@ final class StripeDriver extends Driver implements RetrievesRefunds
                 reference: $intent->id,
                 clientSecret: $intent->client_secret,
                 redirectUrl: $intent->next_action?->redirect_to_url?->url, // @phpstan-ignore property.notFound
-                amount: $intent->amount,
+                amount: $intent->status === 'succeeded' ? $intent->amount_received : $intent->amount,
                 data: ['stripe_status' => $intent->status],
             );
         } catch (ApiErrorException $e) {
@@ -151,8 +151,8 @@ final class StripeDriver extends Driver implements RetrievesRefunds
             $intent = $this->getClient()->paymentIntents->capture($reference, $params);
 
             return new PaymentResult(
-                success: $intent->status === 'succeeded',
-                status: 'captured',
+                success: in_array($intent->status, ['succeeded', 'processing'], true),
+                status: $this->mapIntentStatus($intent->status),
                 reference: $intent->id,
                 amount: $intent->amount_received,
                 data: ['stripe_status' => $intent->status],
@@ -221,7 +221,7 @@ final class StripeDriver extends Driver implements RetrievesRefunds
                 status: $this->mapIntentStatus($intent->status),
                 reference: $intent->id,
                 clientSecret: $intent->client_secret,
-                amount: $intent->amount_received ?: $intent->amount,
+                amount: $intent->status === 'succeeded' ? $intent->amount_received : $intent->amount,
                 data: [
                     'stripe_status' => $intent->status,
                     'payment_method' => $intent->payment_method,

@@ -213,7 +213,9 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
                 $this->dispatch('order.updated');
 
                 Notification::make()
-                    ->title(__('shopper::pages/orders.notifications.captured'))
+                    ->title(__($result->isPending()
+                        ? 'shopper::pages/orders.notifications.capture_pending'
+                        : 'shopper::pages/orders.notifications.captured'))
                     ->success()
                     ->send();
             });
@@ -240,12 +242,12 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->modalSubmitActionLabel(__('shopper::forms.actions.refund'))
             ->modalWidth(Width::Large)
             ->fillForm(fn (): array => [
-                'amount' => $service->refundableAmount($this->order),
+                'amount' => $service->refundableAmount($this->order, $service->getRefundableReference($this->order)),
                 'reason' => RefundReason::RequestedByCustomer->value,
                 'idempotency_key' => Str::uuid()->toString(),
             ])
             ->schema(function () use ($service, $currency, $unit): array {
-                $refundable = $service->refundableAmount($this->order);
+                $refundable = $service->refundableAmount($this->order, $service->getRefundableReference($this->order));
 
                 return [
                     MoneyInput::make('amount')
@@ -270,7 +272,7 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             })
             ->action(function (array $data, Action $action) use ($service): void {
                 $driver = Payment::driver($this->order->paymentMethod->driver ?? 'manual');
-                $reference = $service->getLatestReference($this->order)
+                $reference = $service->getRefundableReference($this->order)
                     ?? ($driver->code() === 'manual' ? $this->order->number : null);
 
                 if (! $reference) {

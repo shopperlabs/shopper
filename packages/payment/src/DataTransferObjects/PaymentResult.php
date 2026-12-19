@@ -46,7 +46,7 @@ final readonly class PaymentResult
 
     public function isPending(): bool
     {
-        return $this->success && in_array($this->status, ['pending', 'requires_action'], true);
+        return $this->success && in_array($this->status, ['pending', 'requires_action', 'processing'], true);
     }
 
     public function requiresAction(): bool

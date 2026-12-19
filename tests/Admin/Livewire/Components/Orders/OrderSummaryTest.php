@@ -7,6 +7,7 @@ use Shopper\Cart\Actions\CreateOrderFromCartAction;
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Models\Cart;
 use Shopper\Core\Enum\AddressType;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Country;
@@ -17,6 +18,9 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
 use Shopper\Livewire\Components\Orders\OrderSummary;
+use Shopper\Payment\DataTransferObjects\WebhookResult;
+use Shopper\Payment\Enum\WebhookAction;
+use Shopper\Payment\Services\PaymentProcessingService;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Admin\TestCase::class);
@@ -30,6 +34,24 @@ beforeEach(function (): void {
 });
 
 describe(OrderSummary::class, function (): void {
+    it('shows the remaining balance of a partially paid order', function (): void {
+        $order = Order::factory()->create([
+            'payment_status' => PaymentStatus::Pending,
+            'payment_method_id' => Shopper\Core\Models\PaymentMethod::factory()->create(['driver' => 'manual'])->id,
+            'price_amount' => 5000,
+            'currency_code' => 'USD',
+        ]);
+        resolve(PaymentProcessingService::class)->apply($order, 'manual', new WebhookResult(
+            action: WebhookAction::Captured,
+            reference: 'partial_payment',
+            amount: 2000,
+        ));
+
+        Livewire::test(OrderSummary::class, ['order' => $order->refresh()])
+            ->assertSeeText(__('shopper-core::status.payment.partially_paid'))
+            ->assertSeeTextInOrder([__('shopper::pages/orders.amount_due'), shopper_money_format(3000, 'USD')]);
+    });
+
     it('shows the tax charged on shipping under the tax total', function (): void {
         $currency = Currency::query()->where('code', 'USD')->first();
         $inventory = Inventory::factory()->create();

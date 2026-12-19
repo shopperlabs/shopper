@@ -39,6 +39,19 @@ function createDashboardOrder(array $attributes = []): Order
 }
 
 describe(StatCards::class, function (): void {
+    it('counts the funds received on a partial payment instead of the full order price', function (): void {
+        $order = createDashboardOrder(['price_amount' => 5000, 'payment_status' => PaymentStatus::PartiallyPaid]);
+        PaymentTransaction::factory()->create([
+            'order_id' => $order->id,
+            'amount' => 2000,
+            'currency_code' => shopper_currency(),
+        ]);
+
+        $cards = Livewire::test(StatCards::class)->instance()->cards;
+
+        expect($cards[0]['value'])->toBe(shopper_money_format(2000, shopper_currency()));
+    });
+
     it('only shows the cards of the resources the user can browse', function (): void {
         $this->user->syncPermissions('products.browse');
 

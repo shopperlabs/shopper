@@ -191,7 +191,7 @@ it('refuses a key that already names a refund of another amount', function (): v
     $this->service->refund($this->order, 'pay_1', amount: 2000, idempotencyKey: 'req_1');
 
     expect(fn () => $this->service->refund($this->order, 'pay_1', amount: 3000, idempotencyKey: 'req_1'))
-        ->toThrow(PaymentException::class, 'another amount');
+        ->toThrow(PaymentException::class, 'different refund request');
 
     expect($this->keys)->toHaveCount(1)
         ->and(pendingRefundRows($this->order)->sole()->amount)->toBe(2000);

@@ -214,7 +214,7 @@ final class ReconcilePaymentsCommand extends Command
         $queue = config('shopper.payment.reconciliation.queue');
 
         resolve(OrderContract::class)::query()
-            ->awaitingPayment()
+            ->where($this->awaitingPaymentOrCapture(...))
             ->where('created_at', '<', now()->subMinutes($minutes))
             ->whereHas('paymentMethod', function (Builder $query): void {
                 $query->whereNotNull('driver')->where('driver', '<>', 'manual');
@@ -222,21 +222,33 @@ final class ReconcilePaymentsCommand extends Command
             ->chunkById(100, function (Collection $orders) use (&$queued, $queue): void {
                 /** @var Order $order */
                 foreach ($orders as $order) {
-                    $reference = PaymentTransaction::query()
+                    $references = PaymentTransaction::query()
                         ->where('order_id', $order->getKey())
-                        ->where('type', TransactionType::Initiate)
-                        ->latest()
-                        ->value('reference');
+                        ->whereIn('type', [TransactionType::Initiate, TransactionType::Authorize, TransactionType::Capture])
+                        ->whereIn('status', [TransactionStatus::Pending, TransactionStatus::Success])
+                        ->whereNotNull('reference')
+                        ->distinct()
+                        ->pluck('reference');
 
-                    if (! is_string($reference)) {
-                        continue;
+                    foreach ($references as $reference) {
+                        SyncPendingPaymentJob::dispatch($order->getKey(), $reference)->onQueue($queue);
+                        $queued++;
                     }
-
-                    SyncPendingPaymentJob::dispatch($order->getKey(), $reference)->onQueue($queue);
-                    $queued++;
                 }
             });
 
         return $queued;
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    private function awaitingPaymentOrCapture(Builder $query): void
+    {
+        $query->awaitingPayment()
+            ->orWhereIn(shopper_table('orders').'.id', PaymentTransaction::query()
+                ->select('order_id')
+                ->where('type', TransactionType::Capture)
+                ->where('status', TransactionStatus::Pending));
     }
 }

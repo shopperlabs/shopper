@@ -12,6 +12,7 @@ use Shopper\Core\Enum\OrderRefundStatus;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
+use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Events\Orders\OrderRefundFailed;
 use Shopper\Core\Jobs\SyncOrderPromotionsJob;
 use Shopper\Core\Models\Contracts\Order;
@@ -60,11 +61,18 @@ final class PaymentProcessingService
      */
     public function initiate(Order $order, array $context = []): PaymentResult
     {
+        $order->refresh();
+        $amount = $this->amountDue($order);
+
+        if ($amount <= 0 || ! $order->isAwaitingPayment()) {
+            throw PaymentException::initiationNotAllowed($order->payment_status->value);
+        }
+
         $paymentMethod = $order->paymentMethod;
         $driver = $this->resolveDriver($paymentMethod);
 
         $result = $driver->initiatePayment(
-            amount: $order->price_amount,
+            amount: $amount,
             currency: $order->currency_code,
             context: [
                 'order_number' => $order->number,
@@ -79,7 +87,7 @@ final class PaymentProcessingService
             driverCode: $driver->code(),
             type: TransactionType::Initiate,
             result: $result,
-            amount: $order->price_amount,
+            amount: $amount,
             actorId: auth()->id(),
         );
 
@@ -98,17 +106,32 @@ final class PaymentProcessingService
 
         $result = $driver->authorizePayment($reference, $data);
 
-        $this->recordTransaction(
-            order: $order,
-            paymentMethod: $paymentMethod,
-            driverCode: $driver->code(),
-            type: TransactionType::Authorize,
-            result: $result,
-            amount: $result->amount ?? $order->price_amount,
-            actorId: auth()->id(),
-        );
+        DB::transaction(function () use ($order, $paymentMethod, $driver, $result, $reference): void {
+            resolve(Order::class)::query()->lockForUpdate()->findOrFail($order->getKey());
+            $order->refresh();
 
-        $this->syncPaymentStatus($order, TransactionType::Authorize, $result);
+            if ($result->success && $result->status === 'captured') {
+                if ($result->amount === null) {
+                    throw PaymentException::invalidResponse($driver->code());
+                }
+
+                $this->recordCaptureOutcome($order, $driver->code(), $result->reference ?? $reference, $result, $result->amount, auth()->id());
+
+                return;
+            }
+
+            $this->recordTransaction(
+                order: $order,
+                paymentMethod: $paymentMethod,
+                driverCode: $driver->code(),
+                type: TransactionType::Authorize,
+                result: $result,
+                amount: $result->amount ?? $order->price_amount,
+                actorId: auth()->id(),
+            );
+
+            $this->syncPaymentStatus($order, TransactionType::Authorize, $result);
+        });
 
         return $result;
     }
@@ -118,37 +141,77 @@ final class PaymentProcessingService
      */
     public function capture(Order $order, string $reference, ?int $amount = null): PaymentResult
     {
-        if ($order->payment_status === PaymentStatus::Paid) {
-            return new PaymentResult(
-                success: true,
-                status: 'captured',
-                reference: $reference,
-                amount: $amount ?? $order->price_amount,
+        if ($amount !== null && $amount <= 0) {
+            throw PaymentException::invalidCaptureAmount($amount);
+        }
+
+        $reservation = DB::transaction(function () use ($order, $reference, $amount): PaymentTransaction|PaymentResult {
+            resolve(Order::class)::query()->lockForUpdate()->findOrFail($order->getKey());
+            $order->refresh();
+
+            $paymentMethod = $order->paymentMethod;
+            $driver = $this->resolveDriver($paymentMethod);
+            $capture = $this->findCapture($order, $driver->code(), $reference);
+
+            if ($capture !== null) {
+                return $this->captureResult($capture);
+            }
+
+            if ($order->payment_status === PaymentStatus::Paid) {
+                return new PaymentResult(success: true, status: 'captured', reference: $reference, amount: $this->capturedTotal($order));
+            }
+
+            if (! $order->isAwaitingPayment()) {
+                throw PaymentException::captureNotAllowed($order->status->value);
+            }
+
+            $due = $this->amountDue($order);
+            $requested = $amount ?? $due;
+
+            if ($requested <= 0) {
+                throw PaymentException::invalidCaptureAmount($requested);
+            }
+
+            $pending = $this->pendingCaptureTotal($order);
+
+            if ($requested > $due - $pending) {
+                throw PaymentException::captureExceedsDue($requested, $due - $pending);
+            }
+
+            return $this->recordTransaction(
+                order: $order,
+                paymentMethod: $paymentMethod,
+                driverCode: $driver->code(),
+                type: TransactionType::Capture,
+                result: new PaymentResult(success: true, status: 'processing', reference: $reference),
+                amount: $requested,
+                actorId: auth()->id(),
+                status: TransactionStatus::Pending,
             );
+        });
+
+        if ($reservation instanceof PaymentResult) {
+            return $reservation;
         }
 
-        if (in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Archived], strict: true)) {
-            throw PaymentException::captureNotAllowed($order->status->value);
-        }
+        $result = Payment::driver($reservation->driver)->capturePayment($reference, $reservation->amount);
 
-        $paymentMethod = $order->paymentMethod;
-        $driver = $this->resolveDriver($paymentMethod);
+        return DB::transaction(function () use ($order, $reservation, $result): PaymentResult {
+            resolve(Order::class)::query()->lockForUpdate()->findOrFail($order->getKey());
+            $order->refresh();
+            $capture = $this->recordCaptureOutcome(
+                $order,
+                $reservation->driver,
+                (string) $reservation->reference,
+                $result,
+                $result->amount ?? $reservation->amount,
+                $reservation->user_id,
+            );
 
-        $result = $driver->capturePayment($reference, $amount);
-
-        $this->recordTransaction(
-            order: $order,
-            paymentMethod: $paymentMethod,
-            driverCode: $driver->code(),
-            type: TransactionType::Capture,
-            result: $result,
-            amount: $amount ?? $order->price_amount,
-            actorId: auth()->id(),
-        );
-
-        $this->syncPaymentStatus($order, TransactionType::Capture, $result);
-
-        return $result;
+            return $capture->isSuccessful()
+                ? $this->captureResult($capture)
+                : $result;
+        });
     }
 
     /**
@@ -171,14 +234,16 @@ final class PaymentProcessingService
             $retried = $this->findRefundByKey($order, $idempotencyKey);
 
             if ($retried instanceof PaymentTransaction) {
-                if ($retried->amount !== $amount) {
+                $paymentReference = $retried->data['payment_reference'] ?? $retried->data['payment_intent'] ?? null;
+
+                if ($retried->amount !== $amount || ($paymentReference !== null && $paymentReference !== $reference)) {
                     throw PaymentException::idempotencyKeyReused($idempotencyKey);
                 }
 
                 return $this->refundResult($retried);
             }
 
-            $this->assertRefundable($order, $amount);
+            $this->assertRefundable($order, $reference, $amount);
 
             $paymentMethod = $order->paymentMethod;
             $driver = $this->resolveDriver($paymentMethod);
@@ -215,6 +280,7 @@ final class PaymentProcessingService
                 status: $pending ? TransactionStatus::Pending : null,
                 idempotencyKey: $idempotencyKey,
                 metadata: $this->refundMetadata($reason),
+                paymentReference: $reference,
             );
 
             if ($pending) {
@@ -313,20 +379,74 @@ final class PaymentProcessingService
             ->value('reference');
     }
 
-    public function refundableAmount(Order $order): int
+    public function refundableAmount(Order $order, ?string $reference = null): int
     {
+        if ($reference !== null) {
+            $captures = PaymentTransaction::query()
+                ->where('order_id', $order->getKey())
+                ->where('type', TransactionType::Capture)
+                ->where('status', TransactionStatus::Success);
+
+            if ($captures->clone()->exists()) {
+                $captured = (int) $captures->where('reference', $reference)->sum('amount');
+                $refunds = PaymentTransaction::query()
+                    ->where('order_id', $order->getKey())
+                    ->where('type', TransactionType::Refund)
+                    ->whereIn('status', [TransactionStatus::Success, TransactionStatus::Pending])
+                    ->get()
+                    ->filter(fn (PaymentTransaction $refund): bool => in_array($refund->data['payment_reference'] ?? $refund->data['payment_intent'] ?? null, [null, $reference], true));
+
+                return $captured - (int) $refunds->sum('amount');
+            }
+        }
+
         return $this->capturedTotal($order) - $this->refundedTotal($order) - $this->pendingRefundTotal($order);
+    }
+
+    public function getRefundableReference(Order $order): ?string
+    {
+        $captures = PaymentTransaction::query()
+            ->where('order_id', $order->getKey())
+            ->where('type', TransactionType::Capture)
+            ->where('status', TransactionStatus::Success)
+            ->whereNotNull('reference')
+            ->latest('id')
+            ->get();
+
+        foreach ($captures as $capture) {
+            if ($this->refundableAmount($order, $capture->reference) > 0) {
+                return $capture->reference;
+            }
+        }
+
+        return $captures->isEmpty() ? $this->getLatestReference($order) : null;
     }
 
     public function capturedTotal(Order $order): int
     {
-        $captured = (int) PaymentTransaction::query()
-            ->where('order_id', $order->getKey())
-            ->where('type', TransactionType::Capture)
-            ->where('status', TransactionStatus::Success)
-            ->sum('amount');
+        $captured = array_key_exists('payment_captured_amount', $order->getAttributes())
+            ? $order->getAttribute('payment_captured_amount')
+            : PaymentTransaction::query()
+                ->where('order_id', $order->getKey())
+                ->where('type', TransactionType::Capture)
+                ->where('status', TransactionStatus::Success)
+                ->selectRaw('SUM(amount) as captured_amount')
+                ->value('captured_amount');
 
-        return $captured ?: $order->price_amount;
+        if ($captured !== null) {
+            return (int) $captured;
+        }
+
+        return in_array($order->payment_status, PaymentStatus::revenueBearing(), true) ? $order->price_amount : 0;
+    }
+
+    public function amountDue(Order $order): int
+    {
+        if (in_array($order->payment_status, PaymentStatus::revenueBearing(), true)) {
+            return 0;
+        }
+
+        return max(0, $order->price_amount - $this->capturedTotal($order) + $this->refundedTotal($order));
     }
 
     private function resolveDriver(PaymentMethod $method): PaymentDriver
@@ -334,9 +454,99 @@ final class PaymentProcessingService
         return Payment::driver($method->driver ?? 'manual');
     }
 
+    private function findCapture(Order $order, string $driver, string $reference): ?PaymentTransaction
+    {
+        return PaymentTransaction::query()
+            ->where('order_id', $order->getKey())
+            ->where('driver', $driver)
+            ->where('type', TransactionType::Capture)
+            ->whereIn('status', [TransactionStatus::Success, TransactionStatus::Pending])
+            ->where('reference', $reference)
+            ->latest('id')
+            ->first();
+    }
+
+    private function captureResult(PaymentTransaction $capture): PaymentResult
+    {
+        return new PaymentResult(
+            success: true,
+            status: $capture->isSuccessful() ? 'captured' : 'processing',
+            reference: $capture->reference,
+            amount: $capture->amount,
+            data: $capture->data ?? [],
+        );
+    }
+
+    private function recordCaptureOutcome(Order $order, string $driver, string $reference, PaymentResult $result, int $amount, ?int $actorId = null): PaymentTransaction
+    {
+        if ($amount < 0 || ($result->success && ! $result->isPending() && $result->status !== 'captured')) {
+            throw PaymentException::invalidResponse($driver);
+        }
+
+        $capture = $this->findCapture($order, $driver, $reference);
+
+        if ($capture?->isSuccessful()) {
+            if ($result->success && $result->status === 'captured' && $amount > $capture->amount) {
+                $capture->update(['amount' => $amount, 'data' => $result->data ?: $capture->data]);
+            }
+
+            if ($actorId !== null && $capture->user_id === null) {
+                $capture->update(['user_id' => $actorId]);
+            }
+
+            $this->syncPaymentStatus($order, TransactionType::Capture, $this->captureResult($capture));
+
+            return $capture;
+        }
+
+        $status = match (true) {
+            ! $result->success => TransactionStatus::Failed,
+            $result->isPending() => TransactionStatus::Pending,
+            default => TransactionStatus::Success,
+        };
+
+        if ($capture !== null) {
+            $capture->update([
+                'status' => $status,
+                'amount' => $status === TransactionStatus::Pending ? $capture->amount : $amount,
+                'data' => $result->data ?: null,
+                'notes' => $result->message,
+                'user_id' => $capture->user_id ?? $actorId,
+            ]);
+        } else {
+            $capture = $this->recordTransaction(
+                order: $order,
+                paymentMethod: $order->paymentMethod,
+                driverCode: $driver,
+                type: TransactionType::Capture,
+                result: new PaymentResult(success: $result->success, status: $result->status, reference: $reference, data: $result->data, message: $result->message),
+                amount: $amount,
+                actorId: $actorId,
+                status: $status,
+            );
+        }
+
+        $this->syncPaymentStatus($order, TransactionType::Capture, $result);
+
+        return $capture;
+    }
+
     private function syncPaymentStatus(Order $order, TransactionType $type, PaymentResult $result): void
     {
+        $releasedPromotions = $order->releasesPromotions();
+
         if (! $result->success) {
+            if ($type === TransactionType::Capture
+                && $order->payment_status === PaymentStatus::PartiallyPaid
+                && $this->determineCaptureStatus($order) === PaymentStatus::Refunded
+            ) {
+                $order->transitionPaymentTo(PaymentStatus::Refunded);
+            }
+
+            if ($releasedPromotions !== $order->releasesPromotions()) {
+                SyncOrderPromotionsJob::dispatch($order->getKey());
+            }
+
             if (in_array($type, [TransactionType::Authorize, TransactionType::Capture, TransactionType::Refund], strict: true)) {
                 event(new PaymentFailed($order, $type, $result->message));
             }
@@ -344,27 +554,71 @@ final class PaymentProcessingService
             return;
         }
 
+        if ($type !== TransactionType::Refund && $result->isPending()) {
+            return;
+        }
+
         $newPaymentStatus = match ($type) {
-            TransactionType::Authorize => PaymentStatus::Authorized,
-            TransactionType::Capture => PaymentStatus::Paid,
+            TransactionType::Authorize => $result->status === 'authorized' ? PaymentStatus::Authorized : null,
+            TransactionType::Capture => $result->status === 'captured' ? $this->determineCaptureStatus($order) : null,
             TransactionType::Refund => $this->determineRefundStatus($order),
             TransactionType::Cancel => PaymentStatus::Voided,
             default => null,
         };
 
-        // An invalid transition is skipped, not thrown: webhooks arrive out of
-        // order, and a late `captured` must never pull a refunded order back
-        // to paid. The transaction row above keeps the full audit trail.
+        if ($type === TransactionType::Capture
+            && $order->payment_status === PaymentStatus::Refunded
+            && in_array($newPaymentStatus, [PaymentStatus::PartiallyPaid, PaymentStatus::Paid], true)
+        ) {
+            $order->update(['payment_status' => PaymentStatus::PartiallyPaid]);
+        }
+
+        if ($type === TransactionType::Capture
+            && $newPaymentStatus === PaymentStatus::Refunded
+            && $order->canTransitionPaymentTo(PaymentStatus::PartiallyPaid)
+        ) {
+            $order->transitionPaymentTo(PaymentStatus::PartiallyPaid);
+        }
+
+        // Provider events can arrive out of order. An older state does not
+        // undo a confirmed collection or refund.
         if ($newPaymentStatus !== null && $order->canTransitionPaymentTo($newPaymentStatus)) {
             $order->transitionPaymentTo($newPaymentStatus);
         }
+
+        if ($type === TransactionType::Refund && $newPaymentStatus === PaymentStatus::PartiallyPaid) {
+            event(new OrderRefunded($order));
+        }
+
+        if ($type !== TransactionType::Refund && $releasedPromotions !== $order->releasesPromotions()) {
+            SyncOrderPromotionsJob::dispatch($order->getKey());
+        }
+    }
+
+    private function determineCaptureStatus(Order $order): ?PaymentStatus
+    {
+        $captured = $this->capturedTotal($order);
+
+        if ($captured === 0) {
+            return null;
+        }
+
+        $refunded = $this->refundedTotal($order);
+
+        if ($refunded >= $captured) {
+            return $this->pendingCaptureTotal($order) === 0 ? PaymentStatus::Refunded : PaymentStatus::PartiallyPaid;
+        }
+
+        return $captured - $refunded >= $order->price_amount ? PaymentStatus::Paid : PaymentStatus::PartiallyPaid;
     }
 
     private function determineRefundStatus(Order $order): PaymentStatus
     {
-        return $this->refundedTotal($order) >= $this->capturedTotal($order)
-            ? PaymentStatus::Refunded
-            : PaymentStatus::PartiallyRefunded;
+        return match (true) {
+            $this->refundedTotal($order) >= $this->capturedTotal($order) && $this->pendingCaptureTotal($order) === 0 => PaymentStatus::Refunded,
+            $order->payment_status === PaymentStatus::PartiallyPaid => PaymentStatus::PartiallyPaid,
+            default => PaymentStatus::PartiallyRefunded,
+        };
     }
 
     /**
@@ -373,13 +627,13 @@ final class PaymentProcessingService
      * refunds can never exceed what was captured. Orders marked paid manually
      * carry no capture transaction, so the order total is the ceiling there.
      */
-    private function assertRefundable(Order $order, int $amount): void
+    private function assertRefundable(Order $order, string $reference, int $amount): void
     {
-        if (! in_array($order->payment_status, [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded], strict: true)) {
+        if (! in_array($order->payment_status, [PaymentStatus::Paid, PaymentStatus::PartiallyPaid, PaymentStatus::PartiallyRefunded], strict: true)) {
             throw PaymentException::refundNotAllowed($order->payment_status->value);
         }
 
-        $refundable = $this->refundableAmount($order);
+        $refundable = min($this->refundableAmount($order), $this->refundableAmount($order, $reference));
 
         if ($amount > $refundable) {
             throw PaymentException::refundExceedsRefundable($amount, $refundable);
@@ -388,6 +642,10 @@ final class PaymentProcessingService
 
     private function refundedTotal(Order $order): int
     {
+        if (array_key_exists('payment_refunded_amount', $order->getAttributes())) {
+            return (int) $order->getAttribute('payment_refunded_amount');
+        }
+
         return (int) PaymentTransaction::query()
             ->where('order_id', $order->getKey())
             ->where('type', TransactionType::Refund)
@@ -400,6 +658,15 @@ final class PaymentProcessingService
         return (int) PaymentTransaction::query()
             ->where('order_id', $order->getKey())
             ->where('type', TransactionType::Refund)
+            ->where('status', TransactionStatus::Pending)
+            ->sum('amount');
+    }
+
+    private function pendingCaptureTotal(Order $order): int
+    {
+        return (int) PaymentTransaction::query()
+            ->where('order_id', $order->getKey())
+            ->where('type', TransactionType::Capture)
             ->where('status', TransactionStatus::Pending)
             ->sum('amount');
     }
@@ -486,19 +753,30 @@ final class PaymentProcessingService
         ?TransactionStatus $status = null,
         ?string $idempotencyKey = null,
         ?array $metadata = null,
-    ): void {
+        ?string $paymentReference = null,
+    ): PaymentTransaction {
+        $transactionData = $paymentReference === null ? $result->data : [...$result->data, 'payment_reference' => $paymentReference];
+
+        if ($type === TransactionType::Refund) {
+            $transactionData['payment_was_paid'] = $order->isPaid();
+        }
+
         $transaction = PaymentTransaction::query()->create([
             'order_id' => $order->id,
             'payment_method_id' => $paymentMethod->id,
             'user_id' => $actorId,
             'driver' => $driverCode,
             'type' => $type,
-            'status' => $status ?? ($result->success ? TransactionStatus::Success : TransactionStatus::Failed),
+            'status' => $status ?? match (true) {
+                ! $result->success => TransactionStatus::Failed,
+                in_array($type, [TransactionType::Authorize, TransactionType::Capture], true) && $result->isPending() => TransactionStatus::Pending,
+                default => TransactionStatus::Success,
+            },
             'amount' => $amount,
             'currency_code' => $order->currency_code,
             'reference' => $result->reference,
             'idempotency_key' => $idempotencyKey,
-            'data' => $result->data ?: null,
+            'data' => $transactionData ?: null,
             'notes' => $result->message,
             'metadata' => $metadata,
         ]);
@@ -506,6 +784,8 @@ final class PaymentProcessingService
         if ($type === TransactionType::Refund) {
             $this->syncOrderRefund($order, $transaction);
         }
+
+        return $transaction;
     }
 
     private function syncOrderRefund(Order $order, PaymentTransaction $refund): void
@@ -535,11 +815,8 @@ final class PaymentProcessingService
     }
 
     /**
-     * A provider settles a reference once: a second successful authorize,
-     * capture or cancel for the same payment reference is a redelivery, and
-     * a second refund under the same refund id is the webhook confirming a
-     * refund already journalized. Either duplicate would inflate a total the
-     * refund ceiling is computed from.
+     * A refund's identifier keeps its webhook confirmation from being counted
+     * again after the refund was already issued through the service.
      */
     private function alreadyRecorded(Order $order, TransactionType $type, ?string $reference): bool
     {
@@ -557,6 +834,16 @@ final class PaymentProcessingService
 
     private function recordWebhookOutcome(Order $order, string $driver, TransactionType $type, WebhookResult $result): void
     {
+        if ($type === TransactionType::Capture) {
+            if ($result->reference === null || $result->amount === null) {
+                throw PaymentException::invalidResponse($driver);
+            }
+
+            $this->recordCaptureOutcome($order, $driver, $result->reference, $result->toPaymentResult(), $result->amount);
+
+            return;
+        }
+
         $reference = $type === TransactionType::Refund ? $result->refundId() : $result->reference;
 
         if ($this->alreadyRecorded($order, $type, $reference)) {
@@ -573,6 +860,7 @@ final class PaymentProcessingService
             result: $paymentResult,
             amount: $result->amount ?? $order->price_amount,
             idempotencyKey: $type === TransactionType::Refund ? $this->webhookIdempotencyKey($order, $driver, $result) : null,
+            paymentReference: $type === TransactionType::Refund ? $result->reference : null,
         );
 
         $this->syncPaymentStatus($order, $type, $paymentResult);
@@ -629,6 +917,7 @@ final class PaymentProcessingService
                 result: $paymentResult,
                 amount: $result->amount ?? 0,
                 idempotencyKey: $this->webhookIdempotencyKey($order, $driver, $result),
+                paymentReference: $result->reference,
             );
         }
 
@@ -647,7 +936,23 @@ final class PaymentProcessingService
             return;
         }
 
-        $status = $this->refundedTotal($order) === 0 ? PaymentStatus::Paid : $this->determineRefundStatus($order);
+        $captured = $this->capturedTotal($order);
+        $refunds = PaymentTransaction::query()
+            ->where('order_id', $order->getKey())
+            ->where('type', TransactionType::Refund)
+            ->get();
+        $refunded = (int) $refunds->filter->isSuccessful()->sum('amount');
+        $knownPaymentState = $refunds->contains(fn (PaymentTransaction $refund): bool => array_key_exists('payment_was_paid', $refund->data ?? []));
+        $wasPaid = $order->isPaid()
+            || $refunds->contains(fn (PaymentTransaction $refund): bool => ($refund->data['payment_was_paid'] ?? false) === true)
+            || (! $knownPaymentState && $captured >= $order->price_amount);
+
+        $status = match (true) {
+            $refunded >= $captured => $this->pendingCaptureTotal($order) === 0 ? PaymentStatus::Refunded : PaymentStatus::PartiallyPaid,
+            $captured - $refunded >= $order->price_amount => PaymentStatus::Paid,
+            ! $wasPaid => PaymentStatus::PartiallyPaid,
+            default => PaymentStatus::PartiallyRefunded,
+        };
 
         if ($order->payment_status === $status) {
             return;
@@ -660,6 +965,18 @@ final class PaymentProcessingService
 
     private function processWebhookCancellation(Order $order, string $driver, WebhookResult $result): void
     {
+        $capture = $result->reference === null ? null : $this->findCapture($order, $driver, $result->reference);
+
+        if ($capture?->status === TransactionStatus::Pending) {
+            $this->recordCaptureOutcome(
+                $order,
+                $driver,
+                (string) $capture->reference,
+                PaymentResult::failed('Payment canceled.', $capture->reference),
+                $capture->amount,
+            );
+        }
+
         $this->recordWebhookOutcome($order, $driver, TransactionType::Cancel, $result);
 
         if ($order->isShippingPending()) {
@@ -685,7 +1002,9 @@ final class PaymentProcessingService
      */
     private function processWebhookFailure(Order $order, string $driver, WebhookResult $result): void
     {
-        if ($order->payment_status !== PaymentStatus::Pending) {
+        if (! in_array($order->payment_status, [PaymentStatus::Pending, PaymentStatus::Authorized, PaymentStatus::PartiallyPaid], true)
+            && ($result->reference === null || $this->findCapture($order, $driver, $result->reference)?->status !== TransactionStatus::Pending)
+        ) {
             return;
         }
 
@@ -695,6 +1014,12 @@ final class PaymentProcessingService
             is_string($message) ? $message : 'Payment failed.',
             $result->reference,
         );
+
+        if ($result->reference !== null) {
+            $this->recordCaptureOutcome($order, $driver, $result->reference, $paymentResult, $result->amount ?? $order->price_amount);
+
+            return;
+        }
 
         $this->recordTransaction(
             order: $order,
@@ -710,7 +1035,8 @@ final class PaymentProcessingService
 
     private function cancelOrder(Order $order): void
     {
-        if ($order->payment_status === PaymentStatus::Paid
+        if ($order->isPaid()
+            || $order->payment_status === PaymentStatus::PartiallyPaid
             || ! $order->canBeCancelled()
             || ! $order->canTransitionTo(OrderStatus::Cancelled)
         ) {

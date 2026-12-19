@@ -15,6 +15,9 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Product;
 use Shopper\Livewire\Pages\Order\Detail;
+use Shopper\Payment\Facades\Payment;
+use Shopper\Payment\Models\PaymentTransaction;
+use Tests\Api\Stubs\FakePaymentDriver;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 use Tests\Core\Stubs\User;
 
@@ -507,6 +510,30 @@ describe(Detail::class, function (): void {
 
         Livewire::test(Detail::class, ['order' => $order])
             ->assertActionHidden('capturePayment');
+    });
+
+    it('shows a pending capture without announcing a confirmed collection', function (): void {
+        $driver = new FakePaymentDriver;
+        $driver->captureStatus = 'processing';
+        Payment::extend('fake', fn (): FakePaymentDriver => $driver);
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Authorized,
+            'price_amount' => 5000,
+            'payment_method_id' => PaymentMethod::factory()->create(['driver' => 'fake'])->id,
+        ]);
+        PaymentTransaction::factory()->create([
+            'order_id' => $order->id,
+            'driver' => 'fake',
+            'reference' => 'pi_pending',
+            'type' => Shopper\Payment\Enum\TransactionType::Authorize,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('capturePayment')
+            ->assertNotified(__('shopper::pages/orders.notifications.capture_pending'));
+
+        expect($order->refresh()->payment_status)->toBe(PaymentStatus::Authorized);
     });
 
     it('mounts the action given in the `action` query parameter on load', function (): void {

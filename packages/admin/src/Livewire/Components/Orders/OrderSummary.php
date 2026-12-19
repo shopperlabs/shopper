@@ -54,6 +54,7 @@ class OrderSummary extends Component
                 ? $this->order->price_amount
                 : ($subtotal + $shippingPrice + ($this->order->tax_inclusive ? 0 : $taxAmount)),
             'refunds' => $refunds,
+            'amountDue' => resolve(PaymentProcessingService::class)->amountDue($this->order),
             'netCollected' => $refunds->isEmpty()
                 ? null
                 : resolve(PaymentProcessingService::class)->capturedTotal($this->order)

@@ -25,6 +25,24 @@ beforeEach(function (): void {
 afterEach(fn () => Carbon::setTestNow());
 
 describe(RevenueChart::class, function (): void {
+    it('counts only the collected funds on a partially paid order', function (): void {
+        $order = Order::factory()->create([
+            'payment_status' => PaymentStatus::PartiallyPaid,
+            'created_at' => Carbon::now(),
+            'price_amount' => 5000,
+            'currency_code' => shopper_currency(),
+        ]);
+        PaymentTransaction::factory()->create([
+            'order_id' => $order->id,
+            'amount' => 2000,
+            'currency_code' => shopper_currency(),
+        ]);
+
+        $options = Livewire::test(RevenueChart::class)->get('options');
+
+        expect($options['series'][0]['data'][11])->toBe(20.0);
+    });
+
     it('nets successful refunds against the month the refund was issued', function (): void {
         $currency = shopper_currency();
 

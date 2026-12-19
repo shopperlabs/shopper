@@ -90,6 +90,7 @@ describe(ArchiveOrderAction::class, function (): void {
         Event::assertNotDispatched(OrderArchived::class);
     })->with([
         'paid' => [OrderStatus::Processing, PaymentStatus::Paid],
+        'partially paid' => [OrderStatus::Processing, PaymentStatus::PartiallyPaid],
         'completed' => [OrderStatus::Completed, PaymentStatus::Pending],
         'archived' => [OrderStatus::Archived, PaymentStatus::Pending],
     ]);

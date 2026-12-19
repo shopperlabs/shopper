@@ -27,6 +27,8 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
 
     case Authorized = 'authorized';
 
+    case PartiallyPaid = 'partially_paid';
+
     case Paid = 'paid';
 
     case PartiallyRefunded = 'partially_refunded';
@@ -65,12 +67,13 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
     public static function transitions(): array
     {
         return [
-            self::Pending->value => [self::Authorized, self::Paid, self::Voided],
-            self::Authorized->value => [self::Paid, self::Voided],
+            self::Pending->value => [self::Authorized, self::PartiallyPaid, self::Paid, self::Voided],
+            self::Authorized->value => [self::PartiallyPaid, self::Paid, self::Voided],
+            self::PartiallyPaid->value => [self::Paid, self::Refunded],
             self::Paid->value => [self::PartiallyRefunded, self::Refunded],
             self::PartiallyRefunded->value => [self::PartiallyRefunded, self::Refunded],
             self::Refunded->value => [],
-            self::Voided->value => [self::Paid],
+            self::Voided->value => [self::PartiallyPaid, self::Paid],
         ];
     }
 
@@ -84,6 +87,7 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::Pending => 'warning',
             self::Authorized => 'info',
+            self::PartiallyPaid => 'warning',
             self::Paid => 'success',
             self::PartiallyRefunded => 'orange',
             self::Refunded => 'gray',
@@ -96,6 +100,7 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::Pending => 'untitledui-hourglass-03',
             self::Authorized => 'untitledui-shield-tick',
+            self::PartiallyPaid => 'heroicon-o-banknotes',
             self::Paid => 'heroicon-o-banknotes',
             self::PartiallyRefunded, self::Refunded => 'untitledui-coins-swap-02',
             self::Voided => 'heroicon-o-minus-circle',
@@ -107,6 +112,7 @@ enum PaymentStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::Pending => __('shopper-core::status.payment.pending'),
             self::Authorized => __('shopper-core::status.payment.authorized'),
+            self::PartiallyPaid => __('shopper-core::status.payment.partially_paid'),
             self::Paid => __('shopper-core::status.payment.paid'),
             self::PartiallyRefunded => __('shopper-core::status.payment.partially_refunded'),
             self::Refunded => __('shopper-core::status.payment.refunded'),

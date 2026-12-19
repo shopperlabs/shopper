@@ -267,6 +267,29 @@ describe(StripeDriver::class, function (): void {
                 ->and($result->requiresAction())->toBeTrue();
         });
 
+        it('returns the received amount when confirmation also captures the payment', function (): void {
+            $driver = createDriver(captureMethod: 'automatic');
+            $mocks = injectMockClient($driver);
+
+            $mocks->paymentIntents->shouldReceive('confirm')
+                ->once()
+                ->with('pi_test_123', [])
+                ->andReturn(PaymentIntent::constructFrom([
+                    'id' => 'pi_test_123',
+                    'status' => 'succeeded',
+                    'client_secret' => 'secret',
+                    'next_action' => null,
+                    'amount' => 5000,
+                    'amount_received' => 3000,
+                ]));
+
+            $result = $driver->authorizePayment('pi_test_123');
+
+            expect($result->success)->toBeTrue()
+                ->and($result->status)->toBe('captured')
+                ->and($result->amount)->toBe(3000);
+        });
+
         it('returns not successful when status is canceled', function (): void {
             $driver = createDriver();
             $mocks = injectMockClient($driver);
@@ -359,6 +382,27 @@ describe(StripeDriver::class, function (): void {
             $result = $driver->capturePayment('pi_test_123');
 
             expect($result->success)->toBeFalse();
+        });
+
+        it('keeps an asynchronous capture pending until Stripe confirms settlement', function (): void {
+            $driver = createDriver();
+            $mocks = injectMockClient($driver);
+
+            $mocks->paymentIntents->shouldReceive('capture')
+                ->once()
+                ->with('pi_test_123', [])
+                ->andReturn(PaymentIntent::constructFrom([
+                    'id' => 'pi_test_123',
+                    'status' => 'processing',
+                    'amount_received' => 0,
+                ]));
+
+            $result = $driver->capturePayment('pi_test_123');
+
+            expect($result->success)->toBeTrue()
+                ->and($result->status)->toBe('processing')
+                ->and($result->isPending())->toBeTrue()
+                ->and($result->amount)->toBe(0);
         });
 
         it('throws `StripeException` on API error', function (): void {
@@ -684,6 +728,29 @@ describe(StripeDriver::class, function (): void {
             $result = $driver->retrievePayment('pi_test_123');
 
             expect($result->amount)->toBe(3000);
+        });
+
+        it('preserves a zero received amount instead of substituting the intended amount', function (): void {
+            $driver = createDriver();
+            $mocks = injectMockClient($driver);
+
+            $mocks->paymentIntents->shouldReceive('retrieve')
+                ->once()
+                ->with('pi_test_123')
+                ->andReturn(PaymentIntent::constructFrom([
+                    'id' => 'pi_test_123',
+                    'status' => 'succeeded',
+                    'client_secret' => 'secret',
+                    'amount' => 5000,
+                    'amount_received' => 0,
+                    'payment_method' => 'pm_test',
+                    'latest_charge' => 'ch_test',
+                ]));
+
+            $result = $driver->retrievePayment('pi_test_123');
+
+            expect($result->status)->toBe('captured')
+                ->and($result->amount)->toBe(0);
         });
 
         it('throws `StripeException` on API error', function (): void {

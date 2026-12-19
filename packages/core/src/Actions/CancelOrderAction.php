@@ -35,7 +35,10 @@ final readonly class CancelOrderAction
             /** @var Order|null $locked */
             $locked = resolve(Order::class)::query()->lockForUpdate()->find($order->getKey());
 
-            if (! $locked?->canBeCancelled() || ($locked->isPaid() && ! $order->isPaid())) {
+            if (! $locked?->canBeCancelled()
+                || ($locked->isPaid() && ! $order->isPaid())
+                || ($locked->payment_status === PaymentStatus::PartiallyPaid && $order->payment_status !== PaymentStatus::PartiallyPaid)
+            ) {
                 return false;
             }
 

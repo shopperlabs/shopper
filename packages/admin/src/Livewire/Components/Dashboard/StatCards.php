@@ -7,12 +7,14 @@ namespace Shopper\Livewire\Components\Dashboard;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Core\Models\Contracts\Product as ProductContract;
+use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Enum\TransactionType;
 use Shopper\Payment\Models\PaymentTransaction;
 
@@ -152,11 +154,19 @@ final class StatCards extends Component
      */
     private function netRevenue(string $currency, array $period): int
     {
-        $collected = (int) resolve(Order::class)::query()
-            ->whereIn('payment_status', PaymentStatus::revenueBearing())
+        $orders = resolve(Order::class)::query()
+            ->select(['price_amount'])
+            ->selectSub(PaymentTransaction::query()
+                ->selectRaw('SUM(amount)')
+                ->where('type', TransactionType::Capture)
+                ->where('status', TransactionStatus::Success)
+                ->whereColumn('order_id', shopper_table('orders').'.id'), 'captured_amount')
+            ->whereIn('payment_status', [...PaymentStatus::revenueBearing(), PaymentStatus::PartiallyPaid])
             ->where('currency_code', $currency)
-            ->whereBetween('created_at', $period)
-            ->sum('price_amount');
+            ->whereBetween('created_at', $period);
+
+        $collected = (int) DB::query()->fromSub($orders, 'collected_orders')
+            ->sum(DB::raw('COALESCE(captured_amount, price_amount)'));
 
         $refunded = (int) PaymentTransaction::query()
             ->ofType(TransactionType::Refund)
