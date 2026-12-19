@@ -214,13 +214,7 @@ final class ReconcilePaymentsCommand extends Command
         $queue = config('shopper.payment.reconciliation.queue');
 
         resolve(OrderContract::class)::query()
-            ->where(function (Builder $query): void {
-                $query->awaitingPayment()
-                    ->orWhereIn(shopper_table('orders').'.id', PaymentTransaction::query()
-                        ->select('order_id')
-                        ->where('type', TransactionType::Capture)
-                        ->where('status', TransactionStatus::Pending));
-            })
+            ->where($this->awaitingPaymentOrCapture(...))
             ->where('created_at', '<', now()->subMinutes($minutes))
             ->whereHas('paymentMethod', function (Builder $query): void {
                 $query->whereNotNull('driver')->where('driver', '<>', 'manual');
@@ -244,5 +238,17 @@ final class ReconcilePaymentsCommand extends Command
             });
 
         return $queued;
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    private function awaitingPaymentOrCapture(Builder $query): void
+    {
+        $query->awaitingPayment()
+            ->orWhereIn(shopper_table('orders').'.id', PaymentTransaction::query()
+                ->select('order_id')
+                ->where('type', TransactionType::Capture)
+                ->where('status', TransactionStatus::Pending));
     }
 }
