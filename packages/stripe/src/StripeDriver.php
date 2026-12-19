@@ -14,6 +14,7 @@ use Shopper\Payment\Enum\WebhookAction;
 use Shopper\Stripe\Exceptions\StripeException;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\SignatureVerificationException;
+use Stripe\Exception\UnexpectedValueException;
 use Stripe\Refund;
 use Stripe\StripeClient;
 use Stripe\Webhook;
@@ -247,7 +248,7 @@ final class StripeDriver extends Driver implements RetrievesRefunds
 
         try {
             $event = Webhook::constructEvent($rawBody, $signature, $this->webhookSecret);
-        } catch (SignatureVerificationException $e) {
+        } catch (SignatureVerificationException|UnexpectedValueException $e) {
             throw StripeException::invalidWebhookPayload($e->getMessage());
         }
 

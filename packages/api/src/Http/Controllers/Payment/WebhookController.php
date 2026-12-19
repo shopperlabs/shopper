@@ -7,8 +7,8 @@ namespace Shopper\Api\Http\Controllers\Payment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Shopper\Payment\Actions\IngestPaymentEvent;
+use Shopper\Payment\Exceptions\PaymentException;
 use Shopper\Payment\Facades\Payment;
-use Throwable;
 
 final class WebhookController
 {
@@ -27,7 +27,7 @@ final class WebhookController
                 [...$request->all(), '_raw_body' => $request->getContent()],
                 $this->headers($request),
             );
-        } catch (Throwable) {
+        } catch (PaymentException) {
             return response()->json(['error' => 'Invalid webhook payload.'], 400);
         }
 
