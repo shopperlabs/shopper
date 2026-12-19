@@ -27,6 +27,8 @@ final class FakePaymentDriver extends Driver implements RetrievesRefunds
 
     public ?Closure $onRetrieve = null;
 
+    public ?Closure $onWebhook = null;
+
     public bool $retrieval = true;
 
     public ?string $retrievedStatus = null;
@@ -168,7 +170,11 @@ final class FakePaymentDriver extends Driver implements RetrievesRefunds
     {
         // Simulate signature verification failure for a malformed payload.
         if (($payload['action'] ?? null) === 'invalid') {
-            throw new RuntimeException('Invalid webhook signature.');
+            throw PaymentException::webhookVerificationFailed($this->code());
+        }
+
+        if ($this->onWebhook !== null) {
+            ($this->onWebhook)();
         }
 
         return new WebhookResult(

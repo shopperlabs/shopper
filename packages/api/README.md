@@ -222,6 +222,16 @@ URLs never contain a customer id.
 Every store endpoint answers `401` to a token without the `store` ability or issued to a model
 other than `auth.providers.users.model`.
 
+## Payment webhooks
+
+`POST /store/webhooks/{driver}` passes the payload and headers to the configured payment driver.
+Drivers reject a payload or signature by throwing `PaymentException` or a subclass; the route
+answers `400 Invalid webhook payload.` without reporting the exception. Other exceptions reach
+Laravel's exception handler for reporting and a `500` response, allowing the provider to retry.
+
+A driver that journals and queues its own processing can return `WebhookResult::ignored()`.
+The route then acknowledges the delivery with `200 {"received":true}` without settling the event.
+
 ## JavaScript SDK
 
 The [`@shopperlabs/shopper-sdk`](https://www.npmjs.com/package/@shopperlabs/shopper-sdk)

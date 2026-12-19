@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Exceptions;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
@@ -17,7 +19,8 @@ uses(Tests\Api\TestCase::class);
 beforeEach(function (): void {
     setupCurrencies();
 
-    Payment::extend('fake', fn (): FakePaymentDriver => new FakePaymentDriver);
+    $driver = $this->driver = new FakePaymentDriver;
+    Payment::extend('fake', fn (): FakePaymentDriver => $driver);
 
     $this->method = PaymentMethod::factory()->create(['driver' => 'fake', 'is_enabled' => true]);
     $this->order = Order::factory()->create([
@@ -52,10 +55,60 @@ it('returns 404 for a registered driver that is not configured', function (): vo
 });
 
 it('rejects an unverified payload with a 400', function (): void {
-    $this->postJson('/store/webhooks/fake', ['action' => 'invalid'])
-        ->assertStatus(400);
+    Exceptions::fake();
 
-    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Pending);
+    $this->postJson('/store/webhooks/fake', ['action' => 'invalid'])
+        ->assertBadRequest()
+        ->assertExactJson(['error' => 'Invalid webhook payload.']);
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Pending)
+        ->and(PaymentWebhookEvent::query()->count())->toBe(0)
+        ->and(PaymentTransaction::query()->count())->toBe(1);
+
+    Exceptions::assertNothingReported();
+});
+
+it('reports a driver failure and returns 500', function (Throwable $exception): void {
+    Exceptions::fake();
+
+    $this->driver->onWebhook = static function () use ($exception): never {
+        throw $exception;
+    };
+
+    $this->postJson('/store/webhooks/fake', [
+        'action' => 'captured',
+        'reference' => 'pi_abc',
+        'amount' => 5000,
+        'event_id' => 'evt_driver_failure',
+    ])->assertInternalServerError();
+
+    Exceptions::assertReported($exception::class);
+    Exceptions::assertReportedCount(1);
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Pending)
+        ->and(PaymentWebhookEvent::query()->count())->toBe(0)
+        ->and(PaymentTransaction::query()->count())->toBe(1);
+})->with([
+    'database' => fn (): QueryException => new QueryException('testing', 'insert into webhook_events default values', [], new PDOException('Database unavailable.')),
+    'queue' => fn (): RuntimeException => new RuntimeException('Queue unavailable.'),
+    'driver error' => fn (): Error => new Error('Driver failed.'),
+]);
+
+it('acknowledges an ignored event without settling it again', function (): void {
+    Exceptions::fake();
+
+    $this->postJson('/store/webhooks/fake', [
+        'action' => 'ignored',
+        'reference' => 'pi_abc',
+        'amount' => 5000,
+        'event_id' => 'evt_deferred',
+    ])->assertOk()->assertExactJson(['received' => true]);
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Pending)
+        ->and(PaymentWebhookEvent::query()->count())->toBe(0)
+        ->and(PaymentTransaction::query()->count())->toBe(1);
+
+    Exceptions::assertNothingReported();
 });
 
 it('advances the order to Paid on a captured event', function (): void {

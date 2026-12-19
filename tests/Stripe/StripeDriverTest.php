@@ -926,6 +926,17 @@ describe(StripeDriver::class, function (): void {
                 ['stripe-signature' => 't=123,v1=invalid'],
             );
         })->throws(StripeException::class);
+
+        it('rejects invalid JSON as an invalid webhook payload', function (): void {
+            $payload = '{"type":';
+            $timestamp = time();
+            $signature = hash_hmac('sha256', "{$timestamp}.{$payload}", 'whsec_test_123');
+
+            expect(fn (): WebhookResult => createDriver()->handleWebhook(
+                ['_raw_body' => $payload],
+                ['stripe-signature' => "t={$timestamp},v1={$signature}"],
+            ))->toThrow(StripeException::class, 'Invalid Stripe webhook payload:');
+        });
     });
 
     describe('status mapping', function (): void {

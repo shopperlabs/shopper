@@ -7,6 +7,7 @@ namespace Shopper\Payment\Contracts;
 use Shopper\Payment\DataTransferObjects\PaymentResult;
 use Shopper\Payment\DataTransferObjects\WebhookResult;
 use Shopper\Payment\Enum\PaymentMode;
+use Shopper\Payment\Exceptions\PaymentException;
 
 interface PaymentDriver
 {
@@ -74,6 +75,8 @@ interface PaymentDriver
      *
      * @param  array<string, mixed>  $payload
      * @param  array<string, mixed>  $headers
+     *
+     * @throws PaymentException If the webhook payload or signature is refused.
      */
     public function handleWebhook(array $payload, array $headers = []): WebhookResult;
 }
