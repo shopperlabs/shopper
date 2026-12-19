@@ -48,6 +48,21 @@ class PaymentException extends Exception
         return new self("Cannot capture the payment of an order whose status is [{$status}].");
     }
 
+    public static function initiationNotAllowed(string $status): self
+    {
+        return new self("Cannot initiate a payment for an order whose payment is [{$status}].");
+    }
+
+    public static function invalidCaptureAmount(int $amount): self
+    {
+        return new self("Cannot capture {$amount}: the amount must be greater than zero.");
+    }
+
+    public static function captureExceedsDue(int $requested, int $due): self
+    {
+        return new self("Cannot capture {$requested}: only {$due} remains due and unreserved on this order.");
+    }
+
     public static function refundNotAllowed(string $status): self
     {
         return new self("Cannot refund an order whose payment is [{$status}].");
@@ -70,7 +85,7 @@ class PaymentException extends Exception
 
     public static function idempotencyKeyReused(string $idempotencyKey): self
     {
-        return new self("The idempotency key [{$idempotencyKey}] already names a refund of another amount on this order.");
+        return new self("The idempotency key [{$idempotencyKey}] already names a different refund request on this order.");
     }
 
     public static function duplicateRefund(string $driver, string $idempotencyKey): self

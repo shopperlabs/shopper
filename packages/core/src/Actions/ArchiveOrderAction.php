@@ -63,6 +63,7 @@ final readonly class ArchiveOrderAction
 
     public function canArchive(Order $order): bool
     {
-        return ! $order->isArchived() && ! $order->isCompleted() && ! $order->isPaid();
+        return ! $order->isArchived() && ! $order->isCompleted() && ! $order->isPaid()
+            && $order->payment_status !== PaymentStatus::PartiallyPaid;
     }
 }

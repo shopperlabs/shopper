@@ -18,6 +18,7 @@ return [
     'rejected' => 'Reddedildi',
 
     'payment' => [
+        'partially_paid' => 'Kısmen ödendi',
         'pending' => 'Ödeme bekliyor',
         'authorized' => 'Yetkilendirildi',
         'paid' => 'Ödendi',

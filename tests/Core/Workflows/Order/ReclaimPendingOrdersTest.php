@@ -63,9 +63,9 @@ describe('shopper:orders:reclaim', function (): void {
         expect($order->refresh()->status)->toBe(OrderStatus::New);
     });
 
-    it('leaves paid and processing orders untouched regardless of age', function (): void {
+    it('leaves paid and processing orders untouched regardless of age', function (PaymentStatus $paymentStatus): void {
         $paid = pendingOrder([
-            'payment_status' => PaymentStatus::Paid,
+            'payment_status' => $paymentStatus,
             'created_at' => now()->subHours(100),
         ]);
         $processing = pendingOrder([
@@ -77,7 +77,7 @@ describe('shopper:orders:reclaim', function (): void {
 
         expect($paid->refresh()->status)->toBe(OrderStatus::New)
             ->and($processing->refresh()->status)->toBe(OrderStatus::Processing);
-    });
+    })->with([PaymentStatus::Paid, PaymentStatus::Authorized, PaymentStatus::PartiallyPaid]);
 
     it('never reclaims an offline payment order regardless of age', function (): void {
         $cashOnDelivery = pendingOrder(['created_at' => now()->subDays(30)], driver: 'manual');

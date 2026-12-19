@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'amount_due' => 'Kalan tutar',
 
     'menu' => 'Siparişler',
     'single' => 'sipariş',
@@ -105,6 +106,7 @@ return [
     ],
 
     'notifications' => [
+        'capture_pending' => 'Tahsilat ödeme sağlayıcısında beklemede.',
         'archived' => 'Siparişler başarıyla arşivlendi!',
         'cancelled' => 'Sipariş başarıyla iptal edildi!',
         'cancel_refused' => 'Sipariş iptal edilmedi: ödemesi tahsil edilmiş ya da durumu değişmiş olabilir. Son durumu görmek için siparişi yenileyin.',

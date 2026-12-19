@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'amount_due' => 'Solde restant',
 
     'menu' => 'Commandes',
     'single' => 'commande',
@@ -107,6 +108,7 @@ return [
     ],
 
     'notifications' => [
+        'capture_pending' => 'La capture est en attente chez le prestataire de paiement.',
         'shipment_empty' => 'Ces articles sont déjà rattachés à une autre expédition. Actualisez la commande et réessayez.',
         'archived' => 'La commande a été archivée avec succès !',
         'cancelled' => 'La commande a été annulée avec succès !',

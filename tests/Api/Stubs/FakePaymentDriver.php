@@ -46,6 +46,8 @@ final class FakePaymentDriver extends Driver implements RetrievesRefunds
 
     public string $refundStatus = 'refunded';
 
+    public string $captureStatus = 'captured';
+
     public bool $failRefund = false;
 
     public bool $timeOutNextRefund = false;
@@ -149,6 +151,11 @@ final class FakePaymentDriver extends Driver implements RetrievesRefunds
             reference: 're_'.count($this->refunds),
             amount: $amount,
         );
+    }
+
+    public function capturePayment(string $reference, ?int $amount = null): PaymentResult
+    {
+        return new PaymentResult(success: true, status: $this->captureStatus, reference: $reference, amount: $amount);
     }
 
     public function retrieveRefund(string $refundId): PaymentResult

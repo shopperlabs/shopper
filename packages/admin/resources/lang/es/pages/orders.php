@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'amount_due' => 'Saldo pendiente',
 
     'menu' => 'Pedidos',
     'single' => 'pedido',
@@ -107,6 +108,7 @@ return [
     ],
 
     'notifications' => [
+        'capture_pending' => 'La captura está pendiente en el proveedor de pago.',
         'shipment_empty' => 'Estos artículos ya están en otro envío. Actualiza el pedido e inténtalo de nuevo.',
         'archived' => '¡El pedido se ha archivado exitosamente!',
         'cancelled' => '¡El pedido se ha cancelado exitosamente!',

@@ -59,6 +59,7 @@ it('dispatches `PaymentFailed` when a capture fails', function (): void {
         'payment_method_id' => $method->id,
         'status' => OrderStatus::Processing,
         'payment_status' => PaymentStatus::Authorized,
+        'price_amount' => 5000,
     ]);
 
     resolve(PaymentProcessingService::class)->capture($order, 'ref_123', amount: 1000);

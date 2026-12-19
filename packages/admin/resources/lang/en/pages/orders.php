@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'amount_due' => 'Amount due',
 
     'menu' => 'Orders',
     'single' => 'order',
@@ -107,6 +108,7 @@ return [
     ],
 
     'notifications' => [
+        'capture_pending' => 'The capture is pending with the payment provider.',
         'shipment_empty' => 'These items are already on another shipment. Refresh the order and try again.',
         'archived' => 'The orders has successfully archived !',
         'cancelled' => 'The order has successfully cancelled !',

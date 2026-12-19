@@ -14,6 +14,7 @@ use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Contracts\Order;
 use Shopper\Core\Models\Currency;
+use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Enum\TransactionType;
 use Shopper\Payment\Models\PaymentTransaction;
 
@@ -107,19 +108,27 @@ final class RevenueChart extends ApexChartWidget
             "dashboard:revenue:{$currency}",
             [300, 1800],
             function () use ($currency, $startDate, $endDate): array {
-                $collectedExpr = $this->monthlyTotalExpressions('price_amount');
+                $collectedExpr = $this->monthlyTotalExpressions('COALESCE(captured_amount, price_amount)');
                 $refundedExpr = $this->monthlyTotalExpressions('amount');
 
-                $collected = resolve(Order::class)::query()
-                    ->selectRaw($collectedExpr['select'])
-                    ->whereIn('payment_status', PaymentStatus::revenueBearing())
+                $orders = resolve(Order::class)::query()
+                    ->select(['created_at', 'price_amount'])
+                    ->selectSub(PaymentTransaction::query()
+                        ->selectRaw('SUM(amount)')
+                        ->where('type', TransactionType::Capture)
+                        ->where('status', TransactionStatus::Success)
+                        ->whereColumn('order_id', shopper_table('orders').'.id'), 'captured_amount')
+                    ->whereIn('payment_status', [...PaymentStatus::revenueBearing(), PaymentStatus::PartiallyPaid])
                     ->where('currency_code', $currency)
                     ->where('created_at', '>=', $startDate)
-                    ->where('created_at', '<=', $endDate)
+                    ->where('created_at', '<=', $endDate);
+
+                $collected = DB::query()->fromSub($orders, 'collected_orders')
+                    ->selectRaw($collectedExpr['select'])
                     ->groupByRaw($collectedExpr['groupBy'])
                     ->get()
-                    ->keyBy(fn ($row): string => $row->getAttribute('year').'-'.$row->getAttribute('month'))
-                    ->map(fn ($row): int => (int) $row->getAttribute('total'));
+                    ->keyBy(fn ($row): string => $row->year.'-'.$row->month)
+                    ->map(fn ($row): int => (int) $row->total);
 
                 $refunded = PaymentTransaction::query()
                     ->selectRaw($refundedExpr['select'])
