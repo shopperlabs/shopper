@@ -131,6 +131,7 @@ return [
     'locales' => [
         'en' => ['label' => 'English', 'flag' => 'gb'],
         'fr' => ['label' => 'Français', 'flag' => 'fr'],
+        'it' => ['label' => 'Italiano', 'flag' => 'it'],
     ],
 
     /*
