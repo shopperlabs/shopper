@@ -14,6 +14,14 @@ return [
         'failed' => 'Bu kimlik bilgileri kayıtlarımızla eşleşmiyor.',
         'throttled' => 'Çok fazla giriş denemesi. Lütfen :seconds saniye sonra tekrar deneyin.',
         'return_login' => 'Giriş sayfasına dön',
+        'passkey_action' => 'Passkey ile giriş yap',
+    ],
+
+    'session_expired' => [
+        'title' => 'Oturumunuza devam edin',
+        'description' => 'Oturumunuzun süresi doldu. Kaldığınız yerden devam etmek için şifrenizi girin.',
+        'submit' => 'Giriş yap',
+        'submitting' => 'Giriş yapılıyor…',
     ],
 
     'reset' => [
@@ -74,6 +82,21 @@ return [
         'two_factor_activation_message' => 'İki faktörlü doğrulama etkinleştirildiğinde, kimlik doğrulama sırasında güvenli, rastgele bir token istenecektir. Bu token\'ı telefonunuzun Google Authenticator uygulamasından alabilirsiniz.',
         'two_factor_is_enabled' => 'İki faktörlü doğrulama artık etkin. Telefonunuzun kimlik doğrulama uygulamasını kullanarak aşağıdaki QR kodunu tarayın.',
         'two_factor_store_recovery_codes' => 'Bu kurtarma kodlarını güvenli bir şifre yöneticisinde saklayın. İki faktörlü doğrulama cihazınızı kaybederseniz hesabınıza erişimi kurtarmak için kullanılabilirler.',
+
+        'passkeys_title' => 'Passkey’ler',
+        'passkeys_description' => 'Face ID, Touch ID, Windows Hello veya donanım güvenlik anahtarı kullanarak şifresiz giriş yapın.',
+        'passkeys_count' => '{0} Kayıtlı passkey yok|{1} :count passkey kayıtlı|[2,*] :count passkey kayıtlı',
+        'passkeys_secure' => 'Passkey’ler, cihazınızda saklanan ve kimlik avına dayanıklı kimlik bilgileridir. Girişi yalnızca siz, parmak iziniz, yüzünüz veya cihaz PIN’inizle onaylayabilirsiniz.',
+        'passkeys_unsupported' => 'Tarayıcınız passkey’leri desteklemiyor.',
+        'passkey_add' => 'Passkey ekle',
+        'passkey_add_description' => 'Daha sonra tanıyabilmeniz için bu passkey’e bir ad verin, ardından tarayıcınızın talimatlarını izleyin.',
+        'passkey_name_placeholder' => 'örn. MacBook Pro',
+        'passkey_added' => ':date tarihinde eklendi',
+        'passkey_last_used' => 'Son kullanım: :date',
+        'passkey_never_used' => 'Hiç kullanılmadı',
+        'passkey_delete' => 'Passkey’i sil',
+        'passkey_delete_confirmation' => 'Bu passkey artık hesabınıza giriş yapmak için kullanılamayacak. Onaylamak için şifrenizi girin.',
+        'passkey_password_confirmation_required' => 'Passkey’leri yönetmeden önce lütfen şifrenizi onaylayın.',
 
         'profile_title' => 'Profil Bilgileri',
         'profile_description' => 'Hesabınızın profil bilgilerini ve e-posta adresini güncelleyin.',

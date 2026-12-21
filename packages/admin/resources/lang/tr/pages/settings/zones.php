@@ -8,6 +8,8 @@ return [
     'single' => 'Bölge',
     'description' => 'Bölgeler, faaliyet göstereceğiniz pazarları temsil eder.',
     'add_action' => 'Bölge ekle',
+    'search_placeholder' => 'Bölge veya ülke ara',
+    'countries_count' => '1 ülke|:count ülke',
     'empty_heading' => 'Bölge yok',
     'providers' => 'Sağlayıcılar',
     'providers_description' => 'Bu alanda bulunması gereken teslimat ve ödeme yöntemlerini ekleyin.',

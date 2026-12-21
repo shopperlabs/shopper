@@ -37,5 +37,10 @@ return [
     'permissions_in_role' => ':name rolünde',
     'custom_permission' => 'Özel izin',
     'delete_team_member' => 'Bu üyeyi silmek istediğinizden emin misiniz?',
+    'joined' => 'Katıldı',
+    'last_signed_in' => 'Son giriş',
+    'copy_user_id' => 'Kullanıcı kimliğini kopyala',
+    'view_profile' => 'Profili görüntüle',
+    'delete_user' => 'Kullanıcıyı sil',
 
 ];

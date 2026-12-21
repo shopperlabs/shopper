@@ -40,8 +40,8 @@ return [
     'legal' => 'Votre politique juridique a été mise à jour avec succès',
 
     'users_roles' => [
-        'role_deleted' => 'Rôle supprimé avec succès',
         'role_added' => 'Un nouveau rôle a été ajouté avec succès',
+        'role_deleted' => 'Rôle supprimé avec succès',
         'admin_deleted' => 'Admin supprimé avec succès',
         'user_id_copied' => 'Identifiant copié dans le presse-papiers',
         'permission_add' => 'Une nouvelle autorisation a été créée et ajoutée à ce rôle',

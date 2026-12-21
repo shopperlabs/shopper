@@ -32,6 +32,7 @@ return [
 
     'inventory' => [
         'removed' => 'Envanter başarıyla kaldırıldı.',
+        'updated' => 'Stok başarıyla güncellendi.',
     ],
 
     'initialize' => 'Mağaza başarıyla kuruldu, artık her şeyi yönetebilirsiniz.',
@@ -42,6 +43,7 @@ return [
         'role_added' => 'Bir rol başarıyla oluşturuldu',
         'role_deleted' => 'Rol başarıyla silindi.',
         'admin_deleted' => 'Yönetici başarıyla silindi',
+        'user_id_copied' => 'Kullanıcı kimliği panoya kopyalandı',
         'permission_add' => 'Yeni bir izin oluşturuldu ve bu role eklendi',
         'permission_revoke' => ':permission izni bu rolden kaldırıldı',
         'permission_allow' => ':permission izni bu role verildi',
@@ -51,6 +53,12 @@ return [
         'two_factor_enabled' => 'İki faktörlü doğrulamayı başarıyla etkinleştirdiniz',
         'two_factor_disabled' => 'İki faktörlü doğrulamayı başarıyla devre dışı bıraktınız',
         'two_factor_generate' => 'İki faktörlü doğrulama kurtarma kodlarınızı başarıyla yeniden oluşturdunuz.',
+    ],
+
+    'passkeys' => [
+        'registered' => 'Passkey’iniz başarıyla kaydedildi',
+        'deleted' => 'Passkey’iniz başarıyla silindi',
+        'failed' => 'Passkey’iniz kaydedilemedi',
     ],
 
     'orders' => [
@@ -71,6 +79,10 @@ return [
         'remove' => ':item başarıyla kaldırıldı.',
     ],
 
+    'shipments' => [
+        'label_created' => 'Kargo etiketi oluşturuldu',
+    ],
+
     'unauthorized' => [
         'title' => 'Yetkisiz',
         'body' => 'Bu işlemi gerçekleştirme izniniz bulunmuyor.',
@@ -79,6 +91,36 @@ return [
         'administrator_only' => 'Yalnızca bir yönetici izin oluşturabilir veya silebilir.',
         'permission_scope' => 'Yalnızca kendinizde bulunan bir izni verebilirsiniz.',
         'protected_permission' => 'Bu izin panel için gereklidir ve silinemez.',
+    ],
+
+    'database' => [
+        'view_products' => 'Ürünleri görüntüle',
+        'product_import' => [
+            'title' => 'Ürün içe aktarma tamamlandı',
+            'body' => ':imported ürün içe aktarıldı, :failed başarısız oldu.',
+        ],
+        'open' => 'Bildirimleri aç',
+        'view_order' => 'Siparişi görüntüle',
+        'order_created' => [
+            'title' => 'Yeni sipariş alındı',
+            'body' => ':number numaralı sipariş az önce verildi.',
+        ],
+        'order_paid' => [
+            'title' => 'Sipariş ödendi',
+            'body' => ':number numaralı siparişin ödemesi alındı.',
+        ],
+        'payment_failed' => [
+            'title' => 'Ödeme başarısız',
+            'body' => ':number numaralı sipariş için bir ödeme denemesi başarısız oldu.',
+        ],
+        'payment_voided' => [
+            'title' => 'Ödeme iptal edildi',
+            'body' => ':number numaralı siparişin ödeme yetkilendirmesi, sipariş kargoya verildikten sonra iptal edildi. Ödemeyi başka bir yolla tahsil edin, ardından siparişi ödendi olarak işaretleyin.',
+        ],
+        'refund_failed' => [
+            'title' => 'İade başarısız',
+            'body' => ':number numaralı sipariş için bir iade denemesi başarısız oldu.',
+        ],
     ],
 
 ];
