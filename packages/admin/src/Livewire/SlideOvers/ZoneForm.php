@@ -164,7 +164,7 @@ class ZoneForm extends SlideOverComponent implements HasActions, HasSchemas, Sli
                     ]),
                 Separator::make(),
                 KeyValue::make('metadata')
-                    ->label('Metadata')
+                    ->label(__('shopper::words.metadata'))
                     ->reorderable(),
             ])
             ->statePath('data')

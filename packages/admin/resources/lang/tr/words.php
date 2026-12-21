@@ -44,6 +44,8 @@ return [
     'number' => 'Numara',
     'results' => 'sonuç',
     'media' => 'Medya',
+    'metadata' => 'Meta veri',
+    'hex' => 'Hex',
     'hide' => 'Gizle',
     'show' => 'Göster',
 

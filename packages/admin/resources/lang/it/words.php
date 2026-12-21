@@ -44,6 +44,8 @@ return [
     'number' => 'Numero',
     'results' => 'risultati',
     'media' => 'Media',
+    'metadata' => 'Metadati',
+    'hex' => 'Hex',
     'hide' => 'Nascondi',
     'show' => 'Mostra',
 
