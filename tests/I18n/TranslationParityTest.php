@@ -57,7 +57,7 @@ function i18nFiles(string $dir): array
 
     foreach ($iterator as $file) {
         if ($file->isFile() && $file->getExtension() === 'php') {
-            $files[] = substr($file->getPathname(), strlen($dir) + 1);
+            $files[] = mb_substr($file->getPathname(), mb_strlen($dir) + 1);
         }
     }
 
@@ -145,7 +145,7 @@ it('keeps key, placeholder and plural parity with english for every locale', fun
                     $violations[] = $package.'/'.$locale.'/'.$file.' '.$key.' placeholder mismatch';
                 }
 
-                if (substr_count((string) $value, '|') !== substr_count((string) $translated[$key], '|')) {
+                if (mb_substr_count((string) $value, '|') !== mb_substr_count((string) $translated[$key], '|')) {
                     $violations[] = $package.'/'.$locale.'/'.$file.' '.$key.' plural segment mismatch';
                 }
             }
