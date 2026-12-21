@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    'title' => 'Ruoli utente e gestione degli accessi',
+    'header_title' => 'Amministratori e ruoli',
+    'role_available' => 'Ruolo amministratore disponibile',
+    'role_available_summary' => 'Un ruolo fornisce l\'accesso a menu e funzionalità predefiniti, in modo che, in base al ruolo e ai permessi assegnati, un amministratore possa accedere a ciò di cui ha bisogno.',
+    'new_role' => 'Aggiungi nuovo ruolo',
+    'admin_accounts' => 'Account amministratori',
+    'admin_accounts_summary' => 'Questi sono i membri già presenti nel tuo negozio con i relativi ruoli associati. Qui puoi assegnare nuovi ruoli ai membri esistenti.',
+    'add_admin' => 'Aggiungi amministratore',
+    'users_role' => 'Utenti e ruoli',
+    'login_information' => 'Informazioni di accesso',
+    'login_information_summary' => 'Queste informazioni saranno utili all\'amministratore per accedere all\'amministrazione di Shopper.',
+    'send_invite' => 'Invia invito',
+    'send_invite_summary' => 'Invia a questo amministratore un\'email con un link per scegliere la password. Senza di essa, potrà utilizzare il link per il recupero della password nella pagina di accesso.',
+    'invitation_not_sent' => 'Il membro del team è stato creato, ma l\'email di invito non è stata inviata.',
+    'personal_information' => 'Informazioni personali',
+    'personal_information_summary' => 'Informazioni relative al profilo dell\'amministratore.',
+    'role_information' => 'Informazioni sul ruolo',
+    'role_information_summary' => 'Assegna ruoli a questo amministratore che limiteranno le azioni che potrà compiere.',
+    'roles' => 'Ruoli',
+    'role' => 'Ruolo',
+    'permission' => 'Permesso',
+    'permissions' => 'Permessi',
+    'choose_role' => 'Scegli un ruolo per questo amministratore',
+    'create_permission' => 'Crea permesso',
+    'generate_permissions' => 'Genera permessi',
+    'generate_permissions_description' => 'Inserisci il nome di una risorsa per generare automaticamente i 5 permessi CRUD standard e assegnarli a questo ruolo.',
+    'resource_name' => 'Nome risorsa',
+    'permissions_preview' => 'Permessi che verranno creati',
+    'role_alert_msg' => 'Stai per aggiornare il ruolo dell\'amministratore: questo potrebbe bloccare il tuo accesso alla dashboard.',
+    'with_role_name' => 'con ruolo :name',
+    'permissions_in_role' => 'nel ruolo :name',
+    'custom_permission' => 'Permesso personalizzato',
+    'delete_team_member' => 'Sei sicuro di voler eliminare questo membro?',
+    'joined' => 'Iscritto il',
+    'last_signed_in' => 'Ultimo accesso',
+    'copy_user_id' => 'Copia ID utente',
+    'view_profile' => 'Visualizza profilo',
+    'delete_user' => 'Elimina utente',
+
+];
