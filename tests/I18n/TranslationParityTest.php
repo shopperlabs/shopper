@@ -188,7 +188,7 @@ it('registers every shipped locale in the default admin locales config', functio
     }
 
     foreach (['en', ...i18nLocales()] as $locale) {
-        expect($registered)->toHaveKey($locale, 'Locale '.$locale.' is shipped but not registered in config locales')
+        expect($registered)->toHaveKey($locale, message: 'Locale '.$locale.' is shipped but not registered in config locales')
             ->and(file_exists($root.'/packages/admin/public/images/flags/'.$registered[$locale].'.svg'))
             ->toBeTrue('Missing flag for locale '.$locale);
     }
