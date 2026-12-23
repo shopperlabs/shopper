@@ -130,8 +130,11 @@ return [
 
     'locales' => [
         'en' => ['label' => 'English', 'flag' => 'gb'],
+        'es' => ['label' => 'Español', 'flag' => 'es'],
         'fr' => ['label' => 'Français', 'flag' => 'fr'],
         'it' => ['label' => 'Italiano', 'flag' => 'it'],
+        'sv' => ['label' => 'Svenska', 'flag' => 'se'],
+        'tr' => ['label' => 'Türkçe', 'flag' => 'tr'],
     ],
 
     /*

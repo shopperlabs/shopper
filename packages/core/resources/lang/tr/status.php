@@ -69,5 +69,15 @@ return [
         'disabled' => 'Devre Dışı',
         'expired' => 'Süresi Doldu',
         'limit_reached' => 'Limite ulaşıldı',
+        'inapplicable' => 'Uygulanamaz',
+    ],
+
+    'campaign' => [
+        'draft' => 'Taslak',
+        'scheduled' => 'Planlandı',
+        'active' => 'Aktif',
+        'disabled' => 'Devre Dışı',
+        'expired' => 'Süresi Doldu',
+        'budget_exhausted' => 'Bütçe tükendi',
     ],
 ];

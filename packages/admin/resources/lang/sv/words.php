@@ -44,6 +44,8 @@ return [
     'number' => 'Nummer',
     'results' => 'resultat',
     'media' => 'Media',
+    'metadata' => 'Metadata',
+    'hex' => 'Hex',
     'hide' => 'Dölj',
     'show' => 'Visa',
 

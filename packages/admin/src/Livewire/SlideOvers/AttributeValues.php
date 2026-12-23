@@ -90,7 +90,7 @@ class AttributeValues extends SlideOverComponent implements HasActions, HasSchem
                 TextColumn::make('key')
                     ->label(__('shopper::forms.label.key')),
                 ColorColumn::make('hex')
-                    ->label('Hex')
+                    ->label(__('shopper::words.hex'))
                     ->state(fn (AttributeValue $record): string => $record->key)
                     ->visible($this->attribute->type === FieldType::ColorPicker),
                 TextColumn::make('value')

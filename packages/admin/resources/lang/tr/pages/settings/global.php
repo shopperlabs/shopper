@@ -6,6 +6,7 @@ return [
 
     'menu' => 'Ayarlar',
     'single' => 'ayar',
+    'site' => 'Site',
 
     'empty_country_selector' => 'Lütfen bir ülke seçin',
     'logo_description' => 'Sitenizde görünecek mağaza logonuz. Bu öğeler faturalarınızda görünecektir.',

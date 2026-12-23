@@ -66,6 +66,8 @@ return [
 
     'shipment' => [
         'detail_title' => 'Gönderi Detayı',
+        'empty' => 'Henüz gönderi yok',
+        'empty_description' => 'Siparişler paketlenip bir kargo şirketine teslim edildiğinde gönderiler burada görünür.',
         'shipping_from' => 'Gönderen',
         'shipping_to' => 'Alıcı',
         'timeline' => 'Gönderi Zaman Çizelgesi',
@@ -107,6 +109,7 @@ return [
 
     'notifications' => [
         'capture_pending' => 'Tahsilat ödeme sağlayıcısında beklemede.',
+        'shipment_empty' => 'Bu ürünler zaten başka bir gönderide. Siparişi yenileyip tekrar deneyin.',
         'archived' => 'Siparişler başarıyla arşivlendi!',
         'cancelled' => 'Sipariş başarıyla iptal edildi!',
         'cancel_refused' => 'Sipariş iptal edilmedi: ödemesi tahsil edilmiş ya da durumu değişmiş olabilir. Son durumu görmek için siparişi yenileyin.',

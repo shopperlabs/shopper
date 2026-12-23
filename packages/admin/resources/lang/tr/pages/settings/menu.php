@@ -6,6 +6,8 @@ return [
 
     'general' => 'Genel',
     'general_description' => 'Mağaza bilgilerinizi görüntüleyin ve güncelleyin.',
+    'appearance' => 'Görünüm',
+    'appearance_description' => 'Yönetim panelinin renklerini ve görünümünü kişiselleştirin.',
     'staff' => 'Personel ve izinler',
     'staff_description' => 'Personelin mağazanızda neleri görebileceğini veya yapabileceğini görüntüleyin ve yönetin.',
     'location' => 'Envanterler',
@@ -26,5 +28,7 @@ return [
     'currency_description' => 'Para birimlerini etkinleştirin ve döviz kurlarını yönetin.',
     'sales' => 'Satış kanalları',
     'sales_description' => 'Ürün sattığınız çevrimiçi ve çevrimdışı kanalları yönetin.',
+    'webhooks' => 'Webhook’lar',
+    'webhooks_description' => 'Mağazanızda olaylar gerçekleştiğinde harici sistemleri bilgilendirin.',
 
 ];

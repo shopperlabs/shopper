@@ -44,6 +44,8 @@ return [
     'number' => 'Numéro',
     'results' => 'résultats',
     'media' => 'Média',
+    'metadata' => 'Métadonnées',
+    'hex' => 'Hex',
     'hide' => 'Masquer',
     'show' => 'Afficher',
 

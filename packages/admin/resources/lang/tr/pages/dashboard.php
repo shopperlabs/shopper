@@ -15,7 +15,7 @@ return [
     'guide' => [
         'title' => 'Kurulum rehberi',
         'description' => 'Satışa başlamak için bu adımları tamamlayın.',
-        'progress' => ':total üzerinden :count tamamlandı',
+        'progress' => '/ :total tamamlandı',
         'dismiss' => 'Kapat',
         'footer_hint' => 'Bu ayarlara daha sonra her zaman erişebilirsiniz.',
 
