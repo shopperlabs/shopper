@@ -110,6 +110,31 @@ it('releases an unpaid payment session before changing the total', function (): 
         ->and($this->cart->lines()->count())->toBe(2);
 });
 
+it('releases an unpaid payment session when the billing address of a cart that does not ship changes', function (): void {
+    $cart = Cart::factory()->create(['currency_code' => 'USD']);
+    $this->cartManager->add($cart, Product::factory()->virtual()->create());
+    $this->cartManager->setPaymentSession($cart, $this->session);
+
+    $this->cartManager->addAddress($cart, AddressType::Billing, $this->address);
+
+    expect($this->gateway->releases)->toBe(1)
+        ->and($cart->refresh()->payment_session)->toBeNull()
+        ->and($cart->billingAddress())->not->toBeNull();
+});
+
+it('refuses to change the billing address of a cart that does not ship once its payment is collected', function (): void {
+    $cart = Cart::factory()->create(['currency_code' => 'USD']);
+    $this->cartManager->add($cart, Product::factory()->virtual()->create());
+    $this->gateway->paid = true;
+    $this->cartManager->setPaymentSession($cart, $this->session);
+
+    expect(fn () => $this->cartManager->addAddress($cart, AddressType::Billing, $this->address))
+        ->toThrow(PaymentSessionCollectedException::class);
+
+    expect($cart->refresh()->payment_session)->toEqual($this->session)
+        ->and($cart->addresses()->count())->toBe(0);
+});
+
 it('releases the payment session another request opened while the change was waiting', function (): void {
     DB::table($this->cart->getTable())->where('id', $this->cart->id)->update(['payment_session' => json_encode($this->session)]);
 
@@ -161,6 +186,13 @@ it('keeps the payment session when a change leaves the total as it is', function
     'billing address' => [
         fn (): null => null,
         fn () => $this->cartManager->addAddress($this->cart, AddressType::Billing, $this->address),
+    ],
+    'shipping address of a cart that does not ship' => [
+        function (): void {
+            $this->cartManager->remove($this->cart, $this->line->id);
+            $this->cartManager->add($this->cart, Product::factory()->virtual()->create());
+        },
+        fn () => $this->cartManager->addAddress($this->cart, AddressType::Shipping, $this->address),
     ],
     'no coupon to remove' => [
         fn (): null => null,

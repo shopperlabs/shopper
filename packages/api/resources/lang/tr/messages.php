@@ -9,6 +9,7 @@ return [
         'nothing_to_collect' => 'Sepette tahsil edilecek bir tutar yok.',
         'no_zone' => 'Sepetin bir gönderim bölgesi yok, bu nedenle hiçbir gönderim seçeneği geçerli değil.',
         'email_required' => 'Sepeti tamamlamadan önce bir e-posta adresi belirtin.',
+        'billing_address_required' => 'Ödemeyi tamamlamadan önce sepete bir fatura adresi ekleyin: gönderilmeyen bir sepetin vergilerini bu adres belirler.',
         'metadata_invalid' => 'Meta veriler, NUL karakteri içermeyen JSON olmalıdır.',
         'metadata_too_large' => 'Meta veri yükü çok büyük.',
     ],

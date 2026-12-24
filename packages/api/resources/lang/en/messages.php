@@ -9,6 +9,7 @@ return [
         'nothing_to_collect' => 'The cart has no amount to collect.',
         'no_zone' => 'The cart has no shipping zone, so no shipping option applies to it.',
         'email_required' => 'Provide an email address before completing the cart.',
+        'billing_address_required' => 'Set a billing address on the cart before checking out: it sets the taxes of a cart that does not ship.',
         'metadata_invalid' => 'The metadata must be JSON without NUL characters.',
         'metadata_too_large' => 'The metadata payload is too large.',
     ],

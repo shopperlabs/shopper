@@ -23,11 +23,21 @@ final readonly class RefreshCartShippingAction
      */
     public function execute(Cart $cart, Closure $isCollected): void
     {
-        if (! $this->shippingOptions->requiresShipping($cart)) {
+        if (! $cart->requiresShipping()) {
             if ($cart->shipping_option_id !== null && $isCollected() === false) {
                 $this->cartManager->removeShippingMethod($cart);
             }
 
+            if (! $cart->billingAddress() && $isCollected() === false) {
+                throw ApiValidationException::withCode(ErrorCode::BillingAddressRequired, [
+                    'billing_address' => __('shopper-api::messages.cart.billing_address_required'),
+                ]);
+            }
+
+            return;
+        }
+
+        if ((! $cart->shipping_option_id || ! $cart->shippingAddress()) && $isCollected() !== false) {
             return;
         }
 

@@ -10,10 +10,7 @@ use Shopper\Api\Support\CartPackagesBuilder;
 use Shopper\Api\Support\ShippingAddressFactory;
 use Shopper\Api\Support\ShippingOption;
 use Shopper\Cart\Models\Cart;
-use Shopper\Cart\Models\CartLine;
-use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Carrier;
-use Shopper\Core\Models\Product;
 use Shopper\Http\Enum\ErrorCode;
 use Shopper\Http\Exceptions\ApiException;
 use Shopper\Shipping\DataTransferObjects\ShippingRate;
@@ -45,7 +42,7 @@ final readonly class GetCartShippingOptionsAction
             abort(Response::HTTP_UNPROCESSABLE_ENTITY, __('shopper-api::messages.cart.no_zone'));
         }
 
-        $lines = $this->shippableLines($cart);
+        $lines = $cart->shippableLines();
 
         if ($lines->isEmpty()) {
             return ['options' => collect(), 'warnings' => [], 'unavailable_carriers' => []];
@@ -135,35 +132,5 @@ final readonly class GetCartShippingOptionsAction
                 ['Retry-After' => 5],
             );
         }
-    }
-
-    /**
-     * Whether the cart holds at least one line that physically ships, and so
-     * cannot complete without a delivery choice.
-     */
-    public function requiresShipping(Cart $cart): bool
-    {
-        return $this->shippableLines($cart)->isNotEmpty();
-    }
-
-    /**
-     * Virtual and external products never ship; a cart holding only those
-     * needs no delivery choice at all.
-     *
-     * @return Collection<int, CartLine>
-     */
-    private function shippableLines(Cart $cart): Collection
-    {
-        return $cart->lines
-            ->filter(function (CartLine $line): bool {
-                $purchasable = $line->purchasable;
-
-                if ($purchasable instanceof Product) {
-                    return ! in_array($purchasable->type, [ProductType::Virtual, ProductType::External], true);
-                }
-
-                return $purchasable !== null;
-            })
-            ->values();
     }
 }

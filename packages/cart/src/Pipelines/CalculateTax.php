@@ -23,34 +23,26 @@ final readonly class CalculateTax
     public function handle(CartPipelineContext $context, Closure $next): mixed
     {
         $cart = $context->cart;
-        $frozen = $cart->holdsProviderPaymentSession();
+        $taxContext = $cart->taxContext();
 
-        if (! $frozen) {
-            $this->clearTaxLines($cart);
-        }
+        if ($cart->holdsProviderPaymentSession()) {
+            $context->taxTotal += (int) $cart->lines->sum(fn (CartLine $line): int => (int) $line->taxLines->sum('amount'));
+            $context->taxTotal += (int) $cart->shippingTaxLines->sum('amount');
+            $context->taxInclusive = $cart->heldTaxInclusive()
+                ?? ($taxContext instanceof TaxCalculationContext && ($this->calculator->resolveZone($taxContext)->is_tax_inclusive ?? false));
 
-        $shippingAddress = $cart->shippingAddress();
-        $countryCode = $shippingAddress?->country?->cca2;
-
-        if (! $countryCode) {
             return $next($context);
         }
 
-        $taxContext = new TaxCalculationContext(
-            countryCode: $countryCode,
-            provinceCode: $shippingAddress->state,
-            customerId: $cart->customer_id,
-        );
+        $this->clearTaxLines($cart);
 
-        if ($frozen) {
-            $context->taxTotal += (int) $cart->lines->sum(fn (CartLine $line): int => (int) $line->taxLines->sum('amount'));
-            $context->taxTotal += (int) $cart->shippingTaxLines->sum('amount');
-        } else {
-            $this->taxLines($context, $taxContext);
-            $this->shippingTaxLines($context, $taxContext);
+        if (! $taxContext instanceof TaxCalculationContext) {
+            return $next($context);
         }
 
-        $context->taxInclusive = $cart->heldTaxInclusive() ?? $this->calculator->resolveZone($taxContext)->is_tax_inclusive ?? false;
+        $this->taxLines($context, $taxContext);
+        $this->shippingTaxLines($context, $taxContext);
+        $context->taxInclusive = $this->calculator->resolveZone($taxContext)->is_tax_inclusive ?? false;
 
         return $next($context);
     }

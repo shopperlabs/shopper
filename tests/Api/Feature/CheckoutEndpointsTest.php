@@ -103,6 +103,19 @@ function checkoutAddressPayload(): array
     ];
 }
 
+function billingAddressIn(Country $country): array
+{
+    return [
+        'type' => AddressType::Billing,
+        'first_name' => 'John',
+        'last_name' => 'Doe',
+        'address_1' => '1 Main Street',
+        'city' => 'New York',
+        'postal_code' => '10001',
+        'country_id' => $country->id,
+    ];
+}
+
 function readyCart(Cart $cart, CarrierOption $option, PaymentMethod $method): void
 {
     $cart->addresses()->create([
@@ -1019,6 +1032,7 @@ it('cancels the session opened with a delivery fee once its product stopped ship
     $driver = cardCheckout($this->cart, $this->zone, $this->option);
     $this->postJson("/store/carts/{$this->cart->public_id}/payment-session")->assertCreated();
     $this->product->update(['type' => ProductType::Virtual]);
+    $this->cart->addresses()->create(billingAddressIn($this->country));
 
     $this->postJson("/store/carts/{$this->cart->public_id}/complete")
         ->assertUnprocessable()
@@ -1045,6 +1059,24 @@ it('keeps the paid delivery fee of a product that stopped shipping after payment
     'driver without retrieval' => [fn (FakePaymentDriver $driver): false => $driver->retrieval = false],
 ]);
 
+it('completes a paid cart whose product stopped shipping with the tax it collected', function (): void {
+    $taxZone = TaxZone::factory()->create(['country_id' => $this->country->id, 'is_tax_inclusive' => false]);
+    TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.0, 'is_default' => true]);
+    $driver = cardCheckout($this->cart, $this->zone, $this->option);
+    $this->cart->addresses()->update(['country_id' => $this->country->id]);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/payment-session")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.amount', 3520);
+    $driver->retrievedStatus = 'captured';
+    $this->product->update(['type' => ProductType::Virtual]);
+
+    $this->postJson("/store/carts/{$this->cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.price_amount', 3520)
+        ->assertJsonPath('data.attributes.tax_amount', 320);
+});
+
 it('drops the delivery fee once the cart holds nothing to ship', function (): void {
     $virtual = Product::factory()->virtual()->publish()->create();
     $virtual->prices()->create([
@@ -1059,6 +1091,7 @@ it('drops the delivery fee once the cart holds nothing to ship', function (): vo
         'unit_price_amount' => 2500,
     ]);
     $this->cart->lines()->where('purchasable_id', $this->product->id)->delete();
+    $this->cart->addresses()->create(billingAddressIn($this->country));
 
     $this->postJson("/store/carts/{$this->cart->public_id}/payment-session")
         ->assertCreated()
@@ -1109,15 +1142,122 @@ it('requires a shipping address to complete a shippable cart', function (): void
     expect($this->cart->refresh()->isCompleted())->toBeFalse();
 });
 
-it('completes a cart of virtual products without any shipping method', function (): void {
-    $virtual = Product::factory()->virtual()->publish()->create();
-    $cart = checkoutCart($this->zone, $virtual);
+it('completes a cart of virtual products without any shipping method, taxed at its billing address', function (): void {
+    $taxZone = TaxZone::factory()->create(['country_id' => $this->country->id, 'is_tax_inclusive' => false]);
+    TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.0, 'is_default' => true]);
+    $cart = checkoutCart($this->zone, Product::factory()->virtual()->publish()->create());
+    $cart->addresses()->create(billingAddressIn($this->country));
     $cart->update(['payment_method_id' => $this->paymentMethod->id]);
 
     $this->postJson("/store/carts/{$cart->public_id}/complete")
         ->assertCreated()
         ->assertJsonPath('data.attributes.shipping_amount', null)
-        ->assertJsonPath('data.attributes.price_amount', 2500);
+        ->assertJsonPath('data.attributes.price_amount', 2750)
+        ->assertJsonPath('data.attributes.tax_amount', 250);
+});
+
+it('requires a billing address to complete a cart of virtual products, whatever its shipping address', function (): void {
+    $cart = checkoutCart($this->zone, Product::factory()->virtual()->publish()->create());
+    $cart->addresses()->create([...billingAddressIn($this->country), 'type' => AddressType::Shipping]);
+    $cart->update(['payment_method_id' => $this->paymentMethod->id]);
+
+    $this->postJson("/store/carts/{$cart->public_id}/complete")
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', 'billing_address_required')
+        ->assertJsonPath('errors.0.source.pointer', '/data/attributes/billing_address');
+
+    expect($cart->refresh()->isCompleted())->toBeFalse();
+});
+
+it('requires a billing address before opening a payment session for a cart of virtual products', function (): void {
+    Payment::extend('fake', fn (): FakePaymentDriver => new FakePaymentDriver);
+    $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $cart = checkoutCart($this->zone, Product::factory()->virtual()->publish()->create());
+    $cart->update(['payment_method_id' => $method->id]);
+
+    $this->postJson("/store/carts/{$cart->public_id}/payment-session")
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.0.code', 'billing_address_required');
+
+    expect($cart->refresh()->payment_session)->toBeNull();
+});
+
+it('completes a collected cart of virtual products that lost its billing address', function (): void {
+    $taxZone = TaxZone::factory()->create(['country_id' => $this->country->id, 'is_tax_inclusive' => false]);
+    TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.0, 'is_default' => true]);
+    $driver = new FakePaymentDriver;
+    Payment::extend('fake', fn (): FakePaymentDriver => $driver);
+    $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $cart = checkoutCart($this->zone, Product::factory()->virtual()->publish()->create());
+    $cart->addresses()->create(billingAddressIn($this->country));
+    $cart->update(['payment_method_id' => $method->id]);
+
+    $this->postJson("/store/carts/{$cart->public_id}/payment-session")->assertCreated();
+    $cart->addresses()->delete();
+    $driver->retrievedStatus = 'captured';
+
+    $this->postJson("/store/carts/{$cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.price_amount', 2750)
+        ->assertJsonPath('data.attributes.tax_amount', 250);
+});
+
+it('completes a collected cart of virtual products whose product started shipping', function (): void {
+    $taxZone = TaxZone::factory()->create(['country_id' => $this->country->id, 'is_tax_inclusive' => false]);
+    TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.0, 'is_default' => true]);
+    $driver = new FakePaymentDriver;
+    Payment::extend('fake', fn (): FakePaymentDriver => $driver);
+    $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $product = Product::factory()->virtual()->publish()->create();
+    $cart = checkoutCart($this->zone, $product);
+    $cart->addresses()->create(billingAddressIn($this->country));
+    $cart->update(['payment_method_id' => $method->id]);
+
+    $this->postJson("/store/carts/{$cart->public_id}/payment-session")->assertCreated();
+    $product->update(['type' => ProductType::Standard]);
+    $product->mutateStock($this->inventory->id, 10);
+    $driver->retrievedStatus = 'captured';
+
+    $this->postJson("/store/carts/{$cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.price_amount', 2750)
+        ->assertJsonPath('data.attributes.tax_amount', 250);
+});
+
+it('keeps the address a collected cart was taxed at once its product started shipping', function (): void {
+    $taxZone = TaxZone::factory()->create(['country_id' => $this->country->id, 'is_tax_inclusive' => false]);
+    TaxRate::factory()->create(['tax_zone_id' => $taxZone->id, 'rate' => 10.0, 'is_default' => true]);
+    $driver = new FakePaymentDriver;
+    Payment::extend('fake', fn (): FakePaymentDriver => $driver);
+    $method = PaymentMethod::factory()->create(['title' => 'Card', 'is_enabled' => true, 'driver' => 'fake']);
+    $method->zones()->attach($this->zone);
+    $product = Product::factory()->virtual()->publish()->create();
+    $cart = checkoutCart($this->zone, $product);
+    $cart->addresses()->create(billingAddressIn($this->country));
+    $cart->update(['payment_method_id' => $method->id]);
+
+    $this->postJson("/store/carts/{$cart->public_id}/payment-session")->assertCreated();
+    $product->update(['type' => ProductType::Standard]);
+    $product->mutateStock($this->inventory->id, 10);
+    $driver->retrievedStatus = 'captured';
+
+    $this->postJson("/store/carts/{$cart->public_id}/addresses", [
+        'billing_address' => [...checkoutAddressPayload(), 'city' => 'Boston'],
+    ])->assertConflict()->assertJsonPath('errors.0.code', 'payment_session_collected');
+
+    $this->postJson("/store/carts/{$cart->public_id}/addresses", [
+        'shipping_address' => checkoutAddressPayload(),
+    ])->assertOk();
+
+    $this->postJson("/store/carts/{$cart->public_id}/complete")
+        ->assertCreated()
+        ->assertJsonPath('data.attributes.price_amount', 2750)
+        ->assertJsonPath('data.attributes.tax_amount', 250);
+
+    expect(Order::query()->sole()->shipping_address_id)->not->toBeNull();
 });
 
 it('requires a payment method to complete the cart', function (): void {
