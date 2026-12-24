@@ -121,7 +121,7 @@ abstract class NavigationManager
             $buckets->push([
                 'group' => $group,
                 'label' => $resolved->getLabel(),
-                'items' => $items->filter(fn (NavigationItem $item): bool => $item->group() === $group)->values(),
+                'items' => $this->itemsInGroup($items, $group),
             ]);
         }
 
@@ -134,13 +134,11 @@ abstract class NavigationManager
             $buckets->push([
                 'group' => $group,
                 'label' => Str::headline($group),
-                'items' => $items->filter(fn (NavigationItem $item): bool => $item->group() === $group)->values(),
+                'items' => $this->itemsInGroup($items, $group),
             ]);
         }
 
-        $ungrouped = $items
-            ->filter(fn (NavigationItem $item): bool => $item->group() === null)
-            ->values();
+        $ungrouped = $this->itemsInGroup($items, null);
 
         if ($ungrouped->isNotEmpty()) {
             $buckets->push([
@@ -160,5 +158,17 @@ abstract class NavigationManager
     public function registered(): array
     {
         return $this->items;
+    }
+
+    /**
+     * @param  Collection<int, TItem>  $items
+     * @return Collection<int, TItem>
+     */
+    private function itemsInGroup(Collection $items, ?string $group): Collection
+    {
+        /** @var Collection<int, TItem> $grouped */
+        $grouped = $items->filter(fn (NavigationItem $item): bool => $item->group() === $group)->values();
+
+        return $grouped;
     }
 }
