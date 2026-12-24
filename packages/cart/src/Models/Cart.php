@@ -15,12 +15,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Shopper\Cart\Database\Factories\CartFactory;
 use Shopper\Cart\Models\Contracts\Cart as CartContract;
 use Shopper\Core\Enum\AddressType;
+use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\PaymentMethod;
+use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Traits\HasPublicId;
 use Shopper\Core\Models\Zone;
 use Shopper\Core\Pricing\PricingContext;
+use Shopper\Core\Taxes\TaxCalculationContext;
 use Shopper\Core\Traits\HasModelContract;
 
 /**
@@ -154,6 +157,63 @@ class Cart extends Model implements CartContract
     public function billingAddress(): ?CartAddress
     {
         return $this->addresses->firstWhere('type', AddressType::Billing);
+    }
+
+    /**
+     * Whether the cart holds at least one line that physically ships, and so
+     * cannot complete without a delivery choice.
+     */
+    public function requiresShipping(): bool
+    {
+        return $this->shippableLines()->isNotEmpty();
+    }
+
+    /**
+     * Virtual and external products never ship; a cart holding only those
+     * needs no delivery choice at all.
+     *
+     * @return Collection<int, CartLine>
+     */
+    public function shippableLines(): Collection
+    {
+        $this->loadMissing('lines.purchasable');
+
+        return $this->lines
+            ->filter(function (CartLine $line): bool {
+                $purchasable = $line->purchasable;
+
+                if ($purchasable instanceof Product) {
+                    return ! in_array($purchasable->type, [ProductType::Virtual, ProductType::External], true);
+                }
+
+                return $purchasable !== null;
+            })
+            ->values();
+    }
+
+    public function taxAddressType(): AddressType
+    {
+        if ($this->holdsProviderPaymentSession() && isset($this->payment_session['tax_address'])) {
+            return AddressType::from($this->payment_session['tax_address']);
+        }
+
+        return $this->requiresShipping() ? AddressType::Shipping : AddressType::Billing;
+    }
+
+    public function taxContext(): ?TaxCalculationContext
+    {
+        $address = $this->addresses->firstWhere('type', $this->taxAddressType());
+        $countryCode = $address?->country?->cca2;
+
+        if (! $countryCode) {
+            return null;
+        }
+
+        return new TaxCalculationContext(
+            countryCode: $countryCode,
+            provinceCode: $address->state,
+            customerId: $this->customer_id,
+        );
     }
 
     /**

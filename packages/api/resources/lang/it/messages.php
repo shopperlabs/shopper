@@ -9,6 +9,7 @@ return [
         'nothing_to_collect' => 'Il carrello non ha alcun importo da riscuotere.',
         'no_zone' => 'Il carrello non ha una zona di spedizione, quindi nessuna opzione di spedizione è applicabile.',
         'email_required' => 'Fornisci un indirizzo email prima di completare il carrello.',
+        'billing_address_required' => 'Imposta un indirizzo di fatturazione sul carrello prima di completare l\'acquisto: determina le imposte di un carrello che non viene spedito.',
         'metadata_invalid' => 'I metadati devono essere JSON senza caratteri NUL.',
         'metadata_too_large' => 'Il payload dei metadati è troppo grande.',
     ],

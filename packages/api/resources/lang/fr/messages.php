@@ -9,6 +9,7 @@ return [
         'nothing_to_collect' => 'Le panier n\'a aucun montant à encaisser.',
         'no_zone' => 'Le panier n\'a pas de zone de livraison, aucune option de livraison ne s\'y applique.',
         'email_required' => 'Renseignez une adresse e-mail avant de finaliser le panier.',
+        'billing_address_required' => 'Renseignez une adresse de facturation sur le panier avant de le finaliser : elle détermine les taxes d\'un panier qui n\'est pas expédié.',
         'metadata_invalid' => 'Les métadonnées doivent être du JSON sans caractère NUL.',
         'metadata_too_large' => 'Les métadonnées sont trop volumineuses.',
     ],

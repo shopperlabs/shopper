@@ -9,6 +9,7 @@ return [
         'nothing_to_collect' => 'Det finns inget belopp att samla in i varukorgen.',
         'no_zone' => 'Varukorgen har ingen fraktzon, så inget fraktalternativ är tillämpligt.',
         'email_required' => 'E-postadress måste anges innan varukorgen kan slutföras.',
+        'billing_address_required' => 'Ange en faktureringsadress i varukorgen innan köpet slutförs: den avgör skatten för en varukorg som inte skickas.',
         'metadata_invalid' => 'Metadata måste vara JSON utan NUL-tecken.',
         'metadata_too_large' => 'Metadata-belastningen är för stor.',
     ],

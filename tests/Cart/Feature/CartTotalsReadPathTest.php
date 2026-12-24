@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Models\Cart;
@@ -63,6 +64,24 @@ beforeEach(function (): void {
 });
 
 describe('Cart totals read path', function (): void {
+    it('reads cached totals of a cart with several lines without loading their products one at a time', function (): void {
+        $other = Product::factory()->standard()->create();
+        $other->prices()->create(['amount' => 5000, 'currency_id' => $this->currency->id]);
+        $other->mutateStock($this->inventory->id, 10);
+        $this->cartManager->add($this->cart, $other->load('prices'));
+        $this->cartManager->calculate($this->cart->refresh());
+
+        Model::preventLazyLoading();
+
+        try {
+            $context = $this->cartManager->totals(Cart::query()->findOrFail($this->cart->id));
+        } finally {
+            Model::preventLazyLoading(false);
+        }
+
+        expect($context->total)->toBe(18000);
+    });
+
     it('serves fresh totals without a single write statement', function (): void {
         $this->cartManager->calculate($this->cart->refresh());
 

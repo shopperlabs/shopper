@@ -49,7 +49,6 @@ use Shopper\Core\Models\Contracts\Stockable;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Pricing\QuantityRule;
 use Shopper\Core\Pricing\ResolvedPrice;
-use Shopper\Core\Taxes\TaxCalculationContext;
 use Shopper\Core\Taxes\TaxCalculator;
 use Throwable;
 
@@ -206,7 +205,7 @@ final readonly class CartManager
 
                 $cart->addresses()->updateOrCreate(['type' => $type], $attributes);
             },
-            fn (): bool => $type === AddressType::Shipping
+            fn (): bool => $type === $cart->taxAddressType()
                 && ($cart->addresses()->where('type', $type)->first()?->fill($attributes)->isDirty() ?? true),
         );
     }
@@ -317,6 +316,10 @@ final readonly class CartManager
     public function setPaymentSession(Cart $cart, ?array $session): bool
     {
         $attributes = ['payment_session' => $session, 'payment_reference' => $session['reference'] ?? null];
+
+        if ($session === null) {
+            $attributes['calculated_at'] = null;
+        }
 
         $written = $cart->newQuery()
             ->whereKey($cart->getKey())
@@ -1255,20 +1258,13 @@ final readonly class CartManager
 
     private function resolveTaxInclusive(Cart $cart): bool
     {
-        $shippingAddress = $cart->shippingAddress();
-        $countryCode = $shippingAddress?->country?->cca2;
+        $taxContext = $cart->taxContext();
 
-        if (! $countryCode) {
+        if (! $taxContext) {
             return false;
         }
 
-        $zone = resolve(TaxCalculator::class)->resolveZone(new TaxCalculationContext(
-            countryCode: $countryCode,
-            provinceCode: $shippingAddress->state,
-            customerId: $cart->customer_id,
-        ));
-
-        return $zone->is_tax_inclusive ?? false;
+        return resolve(TaxCalculator::class)->resolveZone($taxContext)->is_tax_inclusive ?? false;
     }
 
     private function guardQuantity(int $quantity): void
