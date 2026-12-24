@@ -1,9 +1,9 @@
 import type { Address, Customer, Order, ResourceId } from '@shopperlabs/shopper-types'
 
-import type { HttpClient } from '../client'
-import type { RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
-import { CollectionResource } from './collection'
+import type { HttpClient } from '../client.js'
+import type { RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
+import { CollectionResource } from './collection.js'
 
 class CustomerAddressResource {
   public constructor(

@@ -1,6 +1,6 @@
-import { AuthModule } from './auth'
-import { HttpClient, type ShopperConfig } from './client'
-import { StoreModule } from './store'
+import { AuthModule } from './auth.js'
+import { HttpClient, type ShopperConfig } from './client.js'
+import { StoreModule } from './store/index.js'
 
 /**
  * Shopper SDK client.
@@ -48,10 +48,10 @@ export default class Shopper {
   }
 }
 
-export type { ShopperConfig, TokenStorage } from './client'
-export { AuthModule } from './auth'
-export type { RegisterPayload, LoginPayload, ResetPasswordPayload } from './auth'
-export { StoreModule, CustomerModule, CartModule, SingletonResource, type Paginated } from './store'
+export type { ShopperConfig, TokenStorage } from './client.js'
+export { AuthModule } from './auth.js'
+export type { RegisterPayload, LoginPayload, ResetPasswordPayload } from './auth.js'
+export { StoreModule, CustomerModule, CartModule, SingletonResource, type Paginated } from './store/index.js'
 export type {
   CartTransfer,
   CreateCartPayload,
@@ -59,11 +59,11 @@ export type {
   UpdateCartLinePayload,
   UpdateCartPayload,
   ShippingOptionList,
-} from './store'
-export { ShopperApiError, buildQuery } from './http'
-export type { RequestParams, FetchOptions, FetchRequestOptions, FetchInit } from './http'
+} from './store/index.js'
+export { ShopperApiError, buildQuery } from './http.js'
+export type { RequestParams, FetchOptions, FetchRequestOptions, FetchInit } from './http.js'
 export type * from '@shopperlabs/shopper-types'
-export { flatten } from './json-api'
+export { flatten } from './json-api.js'
 export type {
   JsonApiDocument,
   JsonApiResource,
@@ -71,4 +71,4 @@ export type {
   JsonApiErrorDocument,
   Flattened,
   ResourceIdentifier,
-} from './json-api'
+} from './json-api.js'

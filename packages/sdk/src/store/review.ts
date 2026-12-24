@@ -1,8 +1,8 @@
 import type { Review } from '@shopperlabs/shopper-types'
 
-import type { HttpClient } from '../client'
-import type { FetchInit, RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
+import type { HttpClient } from '../client.js'
+import type { FetchInit, RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
 
 /**
  * Shop-wide reviews. Product reviews live on the product resource

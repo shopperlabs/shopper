@@ -1,6 +1,6 @@
-import type { HttpClient } from '../client'
-import type { FetchInit, RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
+import type { HttpClient } from '../client.js'
+import type { FetchInit, RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
 
 /** A paginated list result: flattened entities plus JSON:API meta and links. */
 export interface Paginated<T> {

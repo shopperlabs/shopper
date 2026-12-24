@@ -10,20 +10,20 @@ import type {
   Zone,
 } from '@shopperlabs/shopper-types'
 
-import type { HttpClient } from '../client'
-import type { FetchInit, FetchRequestOptions } from '../http'
-import { flatten } from '../json-api'
-import { CartModule } from './cart'
-import { CategoryResource } from './category'
-import { CollectionResource } from './collection'
-import { CustomerModule } from './customer'
-import { OrderModule } from './order'
-import { ProductResource } from './product'
-import { ReviewModule } from './review'
-import { ShipmentModule } from './shipment'
-import { SingletonResource } from './singleton'
+import type { HttpClient } from '../client.js'
+import type { FetchInit, FetchRequestOptions } from '../http.js'
+import { flatten } from '../json-api.js'
+import { CartModule } from './cart.js'
+import { CategoryResource } from './category.js'
+import { CollectionResource } from './collection.js'
+import { CustomerModule } from './customer.js'
+import { OrderModule } from './order.js'
+import { ProductResource } from './product.js'
+import { ReviewModule } from './review.js'
+import { ShipmentModule } from './shipment.js'
+import { SingletonResource } from './singleton.js'
 
-export { CartModule } from './cart'
+export { CartModule } from './cart.js'
 export type {
   CartAddressPayload,
   CreateCartLinePayload,
@@ -33,17 +33,17 @@ export type {
   ShippingOptionList,
   UpdateCartLinePayload,
   UpdateCartPayload,
-} from './cart'
-export { CategoryResource } from './category'
-export { CollectionResource } from './collection'
-export type { Paginated } from './collection'
-export { CustomerModule } from './customer'
-export { OrderModule } from './order'
-export { ProductResource } from './product'
-export type { ProductList, ReviewList } from './product'
-export { ReviewModule } from './review'
-export { ShipmentModule } from './shipment'
-export { SingletonResource } from './singleton'
+} from './cart.js'
+export { CategoryResource } from './category.js'
+export { CollectionResource } from './collection.js'
+export type { Paginated } from './collection.js'
+export { CustomerModule } from './customer.js'
+export { OrderModule } from './order.js'
+export { ProductResource } from './product.js'
+export type { ProductList, ReviewList } from './product.js'
+export { ReviewModule } from './review.js'
+export { ShipmentModule } from './shipment.js'
+export { SingletonResource } from './singleton.js'
 
 /**
  * Store API surface, mirroring the catalog and geo endpoints. Resources are
