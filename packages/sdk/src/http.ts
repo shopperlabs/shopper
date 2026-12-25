@@ -1,4 +1,4 @@
-import type { JsonApiErrorDocument } from './json-api'
+import type { JsonApiErrorDocument } from './json-api.js'
 
 /**
  * Structured JSON:API query parameters understood by every list/retrieve call,

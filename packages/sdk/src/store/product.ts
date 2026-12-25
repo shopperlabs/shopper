@@ -1,8 +1,8 @@
 import type { Product, Review, ReviewAggregates } from '@shopperlabs/shopper-types'
 
-import type { FetchInit, RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
-import { CollectionResource, type Paginated } from './collection'
+import type { FetchInit, RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
+import { CollectionResource, type Paginated } from './collection.js'
 
 /**
  * A paginated products listing: the rows plus the currency every price-aware

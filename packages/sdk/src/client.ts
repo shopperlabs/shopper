@@ -1,5 +1,5 @@
-import { buildQuery, type FetchInit, type FetchOptions, toApiError } from './http'
-import type { JsonApiDocument } from './json-api'
+import { buildQuery, type FetchInit, type FetchOptions, toApiError } from './http.js'
+import type { JsonApiDocument } from './json-api.js'
 
 /**
  * Where the customer token lives between requests. Defaults to in-memory;

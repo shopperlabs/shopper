@@ -1,6 +1,6 @@
-import type { HttpClient } from '../client'
-import type { FetchInit, RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
+import type { HttpClient } from '../client.js'
+import type { FetchInit, RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
 
 /**
  * Read-only resource for endpoints that answer with one entity rather than a

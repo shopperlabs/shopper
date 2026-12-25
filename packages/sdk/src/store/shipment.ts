@@ -1,8 +1,8 @@
 import type { OrderShipping } from '@shopperlabs/shopper-types'
 
-import type { HttpClient } from '../client'
-import type { RequestParams } from '../http'
-import { flatten, type Flattened } from '../json-api'
+import type { HttpClient } from '../client.js'
+import type { RequestParams } from '../http.js'
+import { flatten, type Flattened } from '../json-api.js'
 
 export class ShipmentModule {
   private readonly path: string

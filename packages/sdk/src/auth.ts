@@ -1,7 +1,7 @@
 import type { Customer } from '@shopperlabs/shopper-types'
 
-import type { HttpClient } from './client'
-import { flatten, type Flattened } from './json-api'
+import type { HttpClient } from './client.js'
+import { flatten, type Flattened } from './json-api.js'
 
 export interface RegisterPayload {
   first_name?: string
