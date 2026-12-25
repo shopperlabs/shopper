@@ -14,8 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        laravel: [13, 12]
-    name: Install in Laravel ${{ matrix.laravel }}
+        application:
+          - laravel/laravel:^13
+          - laravel/laravel:^12
+          - laravel/react-starter-kit:dev-main
+          - laravel/livewire-starter-kit:dev-main
+    name: Install in ${{ matrix.application }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,7 +36,7 @@ jobs:
         with:
           node-version: '22'
       - name: Create a Laravel application
-        run: composer create-project "laravel/laravel:^${{ matrix.laravel }}" app --prefer-dist --no-interaction
+        run: composer create-project "${{ matrix.application }}" app --prefer-dist --no-interaction
       - name: Require the Shopper packages as Packagist serves them
         working-directory: app
         run: |
