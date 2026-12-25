@@ -75,7 +75,7 @@ jobs:
             nc -z 127.0.0.1 5432 && echo "Postgres is up" && exit 0
             echo "Waiting for Postgres ($i) ..." && sleep 2
           done
-          echo "Postgres did not become ready in time" && exit
+          echo "Postgres did not become ready in time" && exit 1
       - name: Cache Blade views
         run: ./vendor/bin/testbench view:cache
       - name: Execute tests
