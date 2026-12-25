@@ -4,7 +4,7 @@
   "license": "MIT",
   "require": {
     "php": "^8.3",
-    "illuminate/support": "^12.71|^13.40",
+    "illuminate/support": "^12.77|^13.46",
     "shopper/payment": "self.version",
     "stripe/stripe-php": "^19.0"
   },
