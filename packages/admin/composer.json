@@ -51,7 +51,7 @@
     "illuminate/view": "^12.77|^13.46",
     "jaocero/radio-deck": "^3.1",
     "jenssegers/agent": "^2.6",
-    "laravel/passkeys": "^0.2",
+    "laravel/passkeys": "^0.3",
     "laravel/prompts": "^0.3.16",
     "laravelcm/livewire-slide-overs": "^2.1.1",
     "leandrocfe/filament-apex-charts": "^5.1",

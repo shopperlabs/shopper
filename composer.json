@@ -32,7 +32,7 @@
     "jaocero/radio-deck": "^3.1",
     "jenssegers/agent": "^2.6",
     "laravel/framework": "^12.77|^13.46",
-    "laravel/passkeys": "^0.2",
+    "laravel/passkeys": "^0.3",
     "laravel/sanctum": "^4.0",
     "laravel/scout": "^10.13",
     "laravelcm/livewire-slide-overs": "^2.1.1",
