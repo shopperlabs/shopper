@@ -3,34 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Shopper\ShopperPanel;
 
 if (! function_exists('get_asset_id')) {
-    function get_asset_id(string $file, ?string $manifestPath = null): ?string
+    function get_asset_id(string $file): ?string
     {
-        $manifestPath ??= __DIR__.'/../public/mix-manifest.json';
+        $path = __DIR__.'/../dist/'.$file;
 
-        if (! file_exists($manifestPath)) {
-            return null;
-        }
-
-        /** @var array<string, mixed> $manifest */
-        $manifest = json_decode((string) file_get_contents($manifestPath), associative: true);
-
-        $file = "/{$file}";
-
-        if (! array_key_exists($file, $manifest)) {
-            return null;
-        }
-
-        $file = $manifest[$file];
-
-        if (! str_contains($file, 'id=')) {
-            return null;
-        }
-
-        return (string) Str::of($file)->after('id=');
+        return file_exists($path) ? (string) hash_file('xxh128', $path) : null;
     }
 }
 
