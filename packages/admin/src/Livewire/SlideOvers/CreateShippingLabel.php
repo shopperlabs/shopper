@@ -103,7 +103,7 @@ class CreateShippingLabel extends SlideOverComponent implements HasActions, HasS
                     ->schema([
                         Group::make()
                             ->columnSpan(3)
-                            ->extraAttributes(['class' => 'py-6 pr-6'])
+                            ->extraAttributes(['class' => 'py-6 pe-6'])
                             ->schema([
                                 Select::make('carrier_id')
                                     ->label(__('shopper::pages/orders.carrier_service'))

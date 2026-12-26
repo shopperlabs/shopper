@@ -47,7 +47,7 @@
                     :href="route('shopper.login')"
                     class="text-primary-500 hover:text-primary-900 dark:text-primary-500 dark:hover:text-primary-600 inline-flex items-center text-sm"
                 >
-                    <x-untitledui-arrow-narrow-left class="mr-1.5 size-5" aria-hidden="true" />
+                    <x-untitledui-arrow-narrow-left class="me-1.5 size-5 rtl:rotate-180" aria-hidden="true" />
                     {{ __('shopper::pages/auth.email.return_to_login') }}
                 </x-shopper::link>
             </p>

@@ -19,7 +19,7 @@
         x-on:click="if (window.innerWidth < ($store.sidebar?.breakpoint ?? 1024)) { $store.sidebar?.close() }"
         x-tooltip="{
             content: {{ \Illuminate\Support\Js::from($item->getName()) }},
-            placement: 'right',
+            placement: document.dir === 'rtl' ? 'left' : 'right',
             theme: $store.theme,
             onShow: () => $store.sidebar?.isCollapsed,
         }"

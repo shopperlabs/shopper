@@ -3,7 +3,7 @@
         :back="route('shopper.settings.index')"
         :current="__('shopper::pages/settings/taxes.title')"
     >
-        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600 rtl:rotate-180" aria-hidden="true" />
         <x-shopper::breadcrumb.link
             :link="route('shopper.settings.index')"
             :title="__('shopper::pages/settings/global.menu')"
@@ -50,7 +50,7 @@
                                 aria-labelledby="tax-zone-{{ $taxZone->id }}-label"
                                 aria-describedby="tax-zone-{{ $taxZone->id }}-description"
                             />
-                            <span class="ml-3 flex flex-col space-y-1">
+                            <span class="ms-3 flex flex-col space-y-1">
                                 <span id="tax-zone-{{ $taxZone->id }}-label" class="flex items-center gap-x-2">
                                     <img
                                         src="{{ $taxZone->country->svg_flag }}"

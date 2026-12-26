@@ -7,7 +7,7 @@
     <div
         @class([
             'flex items-center shadow-xm mb-px rounded-xl border border-gray-200 bg-white px-2 py-3 dark:border-white/20 dark:bg-gray-800',
-            'rounded-tl-none border-t-0' => $isFirstChild ?? false,
+            'rounded-ss-none border-t-0' => $isFirstChild ?? false,
         ])
     >
         <div class="flex flex-1 items-center gap-2" data-sort-handle>
@@ -37,13 +37,13 @@
                 </button>
             @endif
         </div>
-        <span class="ml-auto max-w-48 shrink-0 truncate text-xs text-gray-500 dark:text-gray-400">/{{ $category->slug }}</span>
+        <span class="ms-auto max-w-48 shrink-0 truncate text-xs text-gray-500 dark:text-gray-400"><bdi>/{{ $category->slug }}</bdi></span>
     </div>
 
     <ul
         data-children
         x-data="nestedSortable({ parentId: '{{ $category->id }}' })"
-        class="pl-6"
+        class="ps-6"
     >
         @foreach ($category->children->sortBy('position') as $child)
             <x-shopper::category-tree-item :category="$child" :depth="$depth + 1" :is-first-child="$loop->first" />

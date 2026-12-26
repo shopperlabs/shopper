@@ -1,9 +1,9 @@
 <div
-    class="sh-header sticky top-0 z-20 flex h-16 shrink-0 border-b border-gray-200 bg-gray-50 lg:h-auto lg:rounded-tl-xl lg:py-2 dark:border-white/10 dark:bg-gray-950"
+    class="sh-header sticky top-0 z-20 flex h-16 shrink-0 border-b border-gray-200 bg-gray-50 lg:h-auto lg:rounded-ss-xl lg:py-2 dark:border-white/10 dark:bg-gray-950"
 >
     <button
         @click.stop="$store.sidebar.open()"
-        class="border-r border-gray-200 px-4 text-gray-500 lg:hidden dark:border-white/10"
+        class="border-e border-gray-200 px-4 text-gray-500 lg:hidden dark:border-white/10"
         aria-label="Open sidebar"
     >
         <x-untitledui-menu-03 class="size-6" aria-hidden="true" />
@@ -12,7 +12,7 @@
     @if (\Shopper\Sidebar\sidebar_is_collapsible())
         <button
             x-on:click="$store.sidebar.toggleCollapse()"
-            class="hidden border-r border-gray-200 px-4 text-gray-500 hover:text-gray-700 lg:block dark:border-white/10 dark:text-gray-400 dark:hover:text-white"
+            class="hidden border-e border-gray-200 px-4 text-gray-500 hover:text-gray-700 lg:block dark:border-white/10 dark:text-gray-400 dark:hover:text-white"
             aria-label="{{ __('shopper::layout.sidebar.toggle') }}"
         >
             <svg

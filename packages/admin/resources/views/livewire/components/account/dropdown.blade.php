@@ -8,7 +8,7 @@
             <img class="size-8 rounded-full object-cover" src="{{ $user->picture }}" alt="{{ $user->email }}" />
             <span class="sr-only">{{ $user->full_name }}</span>
             <span
-                class="bg-success-400 absolute right-0 bottom-0 block size-2.5 rounded-full ring-2 ring-white dark:ring-white/10"
+                class="bg-success-400 absolute end-0 bottom-0 block size-2.5 rounded-full ring-2 ring-white dark:ring-white/10"
             ></span>
         </button>
         <div
@@ -21,7 +21,7 @@
             x-transition:leave-end="scale-95 transform opacity-0"
             @click.outside="dropdownOpen = false"
             x-cloak
-            class="absolute top-10 right-2 z-50 w-[16rem] origin-top-right rounded-xl overflow-hidden bg-white shadow-lg ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10"
+            class="absolute top-10 end-2 z-50 w-[16rem] origin-top-right rtl:origin-top-left rounded-xl overflow-hidden bg-white shadow-lg ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10"
             x-ref="items"
             role="menu"
             aria-orientation="vertical"

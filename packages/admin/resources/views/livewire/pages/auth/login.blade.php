@@ -16,7 +16,7 @@
             {{ $this->form }}
 
             <x-filament::button type="submit" class="w-full justify-center" wire:loading.attr="disabled">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3" wire:target="authenticate">
+                <span class="absolute inset-y-0 start-0 flex items-center ps-3" wire:target="authenticate">
                     <x-untitledui-lock-04
                         class="text-white/10 group-hover:text-white/20 size-5"
                         aria-hidden="true"
@@ -77,7 +77,7 @@
                     wire:click="resetChallenge"
                     class="text-primary-600 hover:text-primary-500 text-sm font-medium"
                 >
-                    &larr; {{ __('shopper::pages/auth.login.return_login') }}
+                    <span class="inline-block rtl:rotate-180" aria-hidden="true">&larr;</span> {{ __('shopper::pages/auth.login.return_login') }}
                 </button>
             </div>
 

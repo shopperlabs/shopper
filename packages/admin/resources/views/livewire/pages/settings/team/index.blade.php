@@ -3,7 +3,10 @@
         :back="route('shopper.settings.index')"
         :current="__('shopper::pages/settings/menu.staff')"
     >
-        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left
+            class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+            aria-hidden="true"
+        />
         <x-shopper::breadcrumb.link
             :link="route('shopper.settings.index')"
             :title="__('shopper::pages/settings/global.menu')"
@@ -37,10 +40,10 @@
                                 {{ $role->users->count() }}
                                 {{ \Illuminate\Support\Str::plural(__('shopper::words.account'), $role->users->count()) }}
                             </span>
-                            <div class="ml-4 flex overflow-hidden">
+                            <div class="ms-4 flex overflow-hidden">
                                 @foreach ($role->users as $admin)
                                     <img
-                                        class="{{ $loop->first ? '' : '-ml-1' }} shadow-solid inline-block size-6 rounded-full"
+                                        class="{{ $loop->first ? '' : '-ms-1' }} shadow-solid inline-block size-6 rounded-full"
                                         src="{{ $admin->picture }}"
                                         alt=""
                                     />
@@ -55,7 +58,7 @@
                                 class="itemps-center text-primary-600 dark:text-primary-400 group-hover:text-primary-500 mt-1.5 inline-flex gap-2 text-xs"
                             >
                                 {{ __('shopper::words.view_details') }}
-                                <x-untitledui-arrow-narrow-right class="size-4" aria-hidden="true" />
+                                <x-untitledui-arrow-narrow-right class="size-4 rtl:rotate-180" aria-hidden="true" />
                             </p>
                         </div>
                     </x-shopper::link>
@@ -80,7 +83,7 @@
                             component: 'shopper-slide-overs.create-team-member'
                         })"
                     >
-                        <x-untitledui-user-plus class="mr-2 size-5" aria-hidden="true" />
+                        <x-untitledui-user-plus class="me-2 size-5" aria-hidden="true" />
                         {{ __('shopper::pages/settings/staff.add_admin') }}
                     </x-filament::button>
                 </div>

@@ -9,7 +9,7 @@
             class="inline-flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
         >
             {{ __('shopper::pages/dashboard.top_products.view_all') }}
-            <x-untitledui-arrow-narrow-right class="size-3.5" />
+            <x-untitledui-arrow-narrow-right class="size-3.5 rtl:rotate-180" />
         </x-shopper::link>
     </div>
 
@@ -28,7 +28,7 @@
                                 {{ __('shopper::pages/dashboard.top_products.reviews') }}
                             </span>
                         </th>
-                        <th class="fi-ta-header-cell w-16 px-3 py-2 text-right sm:first-of-type:ps-6 sm:last-of-type:pe-6">
+                        <th class="fi-ta-header-cell w-16 px-3 py-2 text-end sm:first-of-type:ps-6 sm:last-of-type:pe-6">
                             <span class="fi-ta-header-cell-label text-sm font-semibold text-gray-950 dark:text-white">
                                 {{ __('shopper::pages/dashboard.top_products.sales') }}
                             </span>
@@ -68,7 +68,7 @@
                                 </div>
                             </td>
                             <td class="fi-ta-cell p-0 first-of-type:ps-1 last-of-type:pe-1 sm:first-of-type:ps-3 sm:last-of-type:pe-3">
-                                <div class="px-3 py-2 text-right">
+                                <div class="px-3 py-2 text-end">
                                     <span class="text-sm font-medium tabular-nums text-gray-700 dark:text-gray-300">
                                         {{ number_format($item['sales']) }}
                                     </span>

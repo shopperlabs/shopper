@@ -1,6 +1,6 @@
 <x-shopper::container class="space-y-5 py-5">
     <x-shopper::breadcrumb :back="route('shopper.dashboard')">
-        <x-untitledui-chevron-left class="size-4 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left class="size-4 text-gray-300 rtl:rotate-180 dark:text-gray-600" aria-hidden="true" />
         <span class="truncate text-gray-500 dark:text-gray-400">
             {{ __('shopper::pages/auth.account.title') }}
         </span>

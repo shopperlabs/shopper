@@ -56,7 +56,7 @@
                             <div>
                                 <button
                                     type="button"
-                                    class="group flex w-full items-center gap-4 px-6 py-4 text-left transition-colors duration-150"
+                                    class="group flex w-full items-center gap-4 px-6 py-4 text-start transition-colors duration-150"
                                     x-on:click="expandedStep = expandedStep === {{ $index }} ? null : {{ $index }}"
                                 >
                                     @if ($step['completed'])
@@ -95,7 +95,7 @@
                                         x-show="expandedStep === {{ $index }}"
                                         x-collapse.duration.300ms
                                     >
-                                        <div class="px-6 pb-5 pl-18">
+                                        <div class="px-6 pb-5 ps-18">
                                             <p class="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
                                                 {{ __('shopper::pages/dashboard.guide.steps.' . $step['key'] . '.description') }}
                                             </p>
@@ -105,7 +105,7 @@
                                                 class="bg-primary-600 hover:bg-primary-700 focus-visible:ring-primary-600 mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-900"
                                             >
                                                 {{ __('shopper::pages/dashboard.guide.steps.' . $step['key'] . '.action') }}
-                                                <x-untitledui-arrow-narrow-right class="size-4" />
+                                                <x-untitledui-arrow-narrow-right class="size-4 rtl:rotate-180" />
                                             </a>
                                         </div>
                                     </div>
@@ -162,7 +162,7 @@
                 </p>
                 <div class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors duration-150 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white">
                     {{ __('shopper::pages/dashboard.addons.learn_more') }}
-                    <x-untitledui-arrow-narrow-right class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <x-untitledui-arrow-narrow-right class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180" />
                 </div>
             </a>
 
@@ -188,7 +188,7 @@
                 </p>
                 <div class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors duration-150 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white">
                     {{ __('shopper::pages/dashboard.addons.configure') }}
-                    <x-untitledui-arrow-narrow-right class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <x-untitledui-arrow-narrow-right class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180" />
                 </div>
             </x-shopper::link>
         </div>

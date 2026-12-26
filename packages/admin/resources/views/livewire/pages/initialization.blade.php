@@ -4,7 +4,7 @@
     </main>
     <div class="hidden min-h-full p-1.5 lg:col-span-2 lg:flex">
         <div
-            class="relative flex flex-1 overflow-hidden rounded-2xl bg-gray-50 pt-32 pl-32 ring-1 ring-gray-950/10 dark:bg-gray-800 dark:ring-white/20"
+            class="relative flex flex-1 overflow-hidden rounded-2xl bg-gray-50 ps-32 pt-32 ring-1 ring-gray-950/10 dark:bg-gray-800 dark:ring-white/20"
         >
             <svg
                 class="absolute inset-0 z-10 h-full w-full mask-[radial-gradient(64rem_64rem_at_top,white,transparent)] stroke-gray-200 dark:stroke-gray-900"
@@ -58,12 +58,12 @@
                     "
                 ></div>
             </div>
-            <div class="relative z-20 flex h-full w-full rounded-tl-2xl bg-white shadow-xl dark:bg-gray-900">
+            <div class="relative z-20 flex h-full w-full rounded-ss-2xl bg-white shadow-xl dark:bg-gray-900">
                 <div class="p-8">
                     <x-shopper::brand class="size-10" aria-hidden="true" />
                 </div>
                 <div
-                    class="flex-1 divide-y divide-gray-100 border-l border-gray-100 pl-4 dark:divide-white/10 dark:border-white/10"
+                    class="flex-1 divide-y divide-gray-100 border-s border-gray-100 ps-4 dark:divide-white/10 dark:border-white/10"
                 >
                     <div class="px-5 py-8">
                         <h2 class="font-heading text-xl font-bold text-gray-900 dark:text-white">
