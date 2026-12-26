@@ -55,11 +55,11 @@
                 x-cloak
                 x-show="$store.sidebar.isOpen"
                 x-transition:enter="transform transition duration-200 ease-in-out"
-                x-transition:enter-start="-translate-x-full"
+                x-transition:enter-start="-translate-x-full rtl:translate-x-full"
                 x-transition:enter-end="translate-x-0"
                 x-transition:leave="transform transition duration-200 ease-in-out"
                 x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="-translate-x-full"
+                x-transition:leave-end="-translate-x-full rtl:translate-x-full"
                 class="pointer-events-auto relative flex w-full max-w-xs flex-col bg-white dark:bg-gray-900"
             >
                 <div class="from-primary-600 to-primary-100 dark:to-primary-600/10 h-1 bg-linear-to-br"></div>

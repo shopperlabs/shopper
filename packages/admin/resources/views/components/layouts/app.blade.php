@@ -11,7 +11,7 @@
         @endpersist
 
         <div
-            class="flex w-0 flex-1 flex-col overflow-hidden bg-white ring-1 ring-gray-200 lg:my-2 lg:rounded-tl-xl lg:rounded-bl-xl dark:bg-gray-900 dark:ring-white/20"
+            class="flex w-0 flex-1 flex-col overflow-hidden bg-white ring-1 ring-gray-200 lg:my-2 lg:rounded-ss-xl lg:rounded-es-xl dark:bg-gray-900 dark:ring-white/20"
         >
             <div class="flex flex-1 flex-col justify-between overflow-hidden overflow-y-auto">
                 <x-shopper::layouts.header />

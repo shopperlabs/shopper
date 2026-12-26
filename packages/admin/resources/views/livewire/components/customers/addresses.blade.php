@@ -40,7 +40,7 @@
                                 @endif
 
                                 @if ($address->phone_number)
-                                    <span>{{ $address->phone_number }}</span>
+                                    <bdi>{{ $address->phone_number }}</bdi>
                                 @endif
                             </div>
                         </div>

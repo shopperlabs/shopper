@@ -1,7 +1,10 @@
 <div>
     <x-shopper::container class="pt-5">
         <x-shopper::breadcrumb :back="route('shopper.products.index')" :current="$product->name">
-            <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+            <x-untitledui-chevron-left
+                class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+                aria-hidden="true"
+            />
             <x-shopper::breadcrumb.link
                 :link="route('shopper.products.index')"
                 :title="__('shopper::pages/products.menu')"

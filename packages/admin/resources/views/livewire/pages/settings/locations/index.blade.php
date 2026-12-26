@@ -3,7 +3,10 @@
         :back="route('shopper.settings.index')"
         :current="__('shopper::pages/settings/global.location.menu')"
     >
-        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left
+            class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+            aria-hidden="true"
+        />
         <x-shopper::breadcrumb.link
             :link="route('shopper.settings.index')"
             :title="__('shopper::pages/settings/global.menu')"
@@ -48,7 +51,7 @@
                                             {{ $inventory->name }}
                                         </p>
                                         @if ($inventory->is_default)
-                                            <div class="ml-2 flex shrink-0">
+                                            <div class="ms-2 flex shrink-0">
                                                 <x-filament::badge color="gray">
                                                     {{ __('shopper::words.default') }}
                                                 </x-filament::badge>
@@ -86,7 +89,9 @@
                                                     class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
                                                     aria-hidden="true"
                                                 />
-                                                {{ $inventory->phone_number ?? __('shopper::words.number_not_set') }}
+                                                <bdi>
+                                                    {{ $inventory->phone_number ?? __('shopper::words.number_not_set') }}
+                                                </bdi>
                                             </div>
                                         </div>
                                         <div
@@ -96,7 +101,7 @@
                                                 class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
                                                 aria-hidden="true"
                                             />
-                                            <span class="ml-2">
+                                            <span class="ms-2">
                                                 {{ __('shopper::words.added_on') }}
                                                 <time
                                                     class="capitalize"

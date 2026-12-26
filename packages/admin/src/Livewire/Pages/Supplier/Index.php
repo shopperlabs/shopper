@@ -20,6 +20,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
 use Shopper\Core\Models\Contracts\Supplier as SupplierContract;
 use Shopper\Facades\Shopper;
@@ -55,6 +56,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                     ->placeholder('-'),
                 TextColumn::make('phone')
                     ->label(__('shopper::forms.label.phone_number'))
+                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<bdi>'.e($state).'</bdi>'))
                     ->placeholder('-'),
                 IconColumn::make('is_enabled')
                     ->label(__('shopper::forms.label.visibility'))

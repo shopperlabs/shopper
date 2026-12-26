@@ -14,7 +14,7 @@
                         :description="__('shopper::pages/settings/zones.shipping_options.description')"
                     />
                 </div>
-                <div class="flex items-center gap-3 pl-4">
+                <div class="flex items-center gap-3 ps-4">
                     <x-filament::button
                         wire:click="$dispatch('openPanel', { component: 'shopper-slide-overs.shipping-option-form', arguments: { zoneId: {{ $zone->id }} } })"
                         size="sm"

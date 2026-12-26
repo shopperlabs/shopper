@@ -1,6 +1,9 @@
 <x-shopper::container class="py-5">
     <x-shopper::breadcrumb :back="route('shopper.collections.index')">
-        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left
+            class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+            aria-hidden="true"
+        />
         <x-shopper::breadcrumb.link
             :link="route('shopper.collections.index')"
             :title="__('shopper::pages/collections.menu')"

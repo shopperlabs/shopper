@@ -11,5 +11,5 @@
         'bg-success-100 text-success-800' => $stock >= 10,
     ])
 >
-    {{ $stock }}
+    <bdi>{{ $stock }}</bdi>
 </span>

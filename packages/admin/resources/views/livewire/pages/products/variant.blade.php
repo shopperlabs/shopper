@@ -1,12 +1,12 @@
 <x-shopper::container class="py-5">
     <x-shopper::breadcrumb :back="route('shopper.products.index')">
-        <x-untitledui-chevron-left class="size-4 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left class="size-4 text-gray-300 rtl:rotate-180 dark:text-gray-600" aria-hidden="true" />
         <x-shopper::breadcrumb.link
             :link="route('shopper.products.edit', ['product' => $product, 'tab' => 'variants'])"
             :title="$product->name"
             class="truncate"
         />
-        <x-untitledui-chevron-left class="size-4 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left class="size-4 text-gray-300 rtl:rotate-180 dark:text-gray-600" aria-hidden="true" />
         <span class="truncate text-gray-500 dark:text-gray-400">
             {{ $variant->name }}
         </span>
@@ -89,7 +89,7 @@
                                             @class([
                                                 'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 dark:bg-gray-950',
                                                 'translate-x-0' => ! $variant->allow_backorder,
-                                                'translate-x-5' => $variant->allow_backorder,
+                                                'translate-x-5 rtl:-translate-x-5' => $variant->allow_backorder,
                                             ])
                                         ></span>
                                     </span>

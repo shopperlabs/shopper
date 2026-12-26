@@ -23,7 +23,7 @@
       }
 
       .sh-sidebar-item-nav {
-        @apply ml-auto flex items-center justify-end gap-2;
+        @apply ms-auto flex items-center justify-end gap-2;
 
         .sh-sidebar-item-toggle {
           @apply text-gray-400 dark:text-gray-500;
@@ -61,7 +61,7 @@
 
           &::before {
             content: '';
-            @apply absolute top-1/2 -left-3 h-6 w-1 -translate-y-1/2 rounded-full bg-current;
+            @apply absolute top-1/2 -start-3 h-6 w-1 -translate-y-1/2 rounded-full bg-current;
           }
 
           .sh-sidebar-item-label {
@@ -75,7 +75,7 @@
 
             &::before {
               content: '';
-              @apply absolute top-1/2 -left-3 h-6 w-1 -translate-y-1/2 rounded-full bg-current;
+              @apply absolute top-1/2 -start-3 h-6 w-1 -translate-y-1/2 rounded-full bg-current;
             }
 
             .sh-sidebar-item-icon,
@@ -90,17 +90,17 @@
         }
 
         .sh-submenu {
-          @apply ml-4 hidden border-l border-gray-200 py-1 dark:border-white/20 lg:ml-7 lg:border-l-0 lg:py-0 lg:mt-0.5;
+          @apply ms-4 hidden border-s border-gray-200 py-1 dark:border-white/20 lg:ms-7 lg:border-s-0 lg:py-0 lg:mt-0.5;
 
           .sh-sidebar-item {
             @apply rounded-none lg:rounded-lg;
 
             .sh-sidebar-item-link {
-              @apply relative py-1.5 pl-4 lg:static lg:p-2;
+              @apply relative py-1.5 ps-4 lg:static lg:p-2;
 
               &::before {
                 content: '';
-                @apply absolute top-1/2 -left-0.75 size-3 -translate-y-1/2 lg:hidden;
+                @apply absolute top-1/2 -start-0.75 size-3 -translate-y-1/2 lg:hidden rtl:-scale-x-100;
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cpolyline points='176 104 224 152 176 200' fill='none' stroke='%23e5e7eb' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cpath d='M32,56a96,96,0,0,0,96,96h96' fill='none' stroke='%23e5e7eb' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E");
                 background-repeat: no-repeat;
                 background-size: contain;
@@ -108,7 +108,7 @@
             }
 
             .sh-sidebar-item-dot {
-              @apply absolute top-1/2 -left-1.5 hidden -translate-y-1/2;
+              @apply absolute top-1/2 -start-1.5 hidden -translate-y-1/2;
             }
 
             &:not(.sh-sidebar-item-active) {
@@ -163,11 +163,11 @@ html.sidebar-collapsed .sh-si-content,
     }
 
     .sh-sidebar-group-items > .sh-sidebar-item .sh-submenu {
-      @apply relative mt-1 ml-0 border-l-0;
+      @apply relative mt-1 ms-0 border-s-0;
 
       &::before {
         content: '';
-        @apply absolute top-0 bottom-0 left-1/2 -z-1 w-px -translate-x-1/2 bg-gray-200 dark:bg-white/10;
+        @apply absolute top-0 bottom-0 start-1/2 -z-1 w-px -translate-x-1/2 rtl:translate-x-1/2 bg-gray-200 dark:bg-white/10;
       }
 
       .sh-sidebar-item {
@@ -184,7 +184,7 @@ html.sidebar-collapsed .sh-si-content,
         }
 
         .sh-sidebar-item-dot {
-          @apply relative top-auto left-auto block size-2.5 shrink-0 translate-y-0;
+          @apply relative top-auto start-auto block size-2.5 shrink-0 translate-y-0;
         }
 
         &.sh-sidebar-item-active .sh-sidebar-item-dot {

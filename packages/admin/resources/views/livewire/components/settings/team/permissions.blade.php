@@ -3,7 +3,7 @@
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
             {{ __('shopper::pages/settings/staff.permissions') }}
         </h3>
-        <p class="mt-1 ml-2 truncate text-sm leading-5 text-gray-500">
+        <p class="mt-1 ms-2 truncate text-sm leading-5 text-gray-500">
             {{ __('shopper::pages/settings/staff.permissions_in_role', ['name' => $role->display_name]) }}
         </p>
     </div>
@@ -62,11 +62,11 @@
                                             @endforeach
                                         </div>
                                         @if ($permission->users->count() - 3 > 0)
-                                            <span
+                                            <bdi
                                                 class="shrink-0 text-xs leading-5 font-medium text-gray-500 dark:text-gray-400"
                                             >
                                                 +{{ $permission->users->count() - 3 }}
-                                            </span>
+                                            </bdi>
                                         @endif
                                     </div>
                                 @endif

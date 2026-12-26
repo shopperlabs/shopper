@@ -225,18 +225,18 @@
                     {{ $this->addEventAction }}
                 </div>
 
-                <div class="mt-4 pl-2">
+                <div class="mt-4 ps-2">
                     @if ($this->events->isEmpty())
                         <p class="text-sm text-gray-500 dark:text-gray-400">
                             {{ __('shopper::pages/orders.shipment.no_events') }}
                         </p>
                     @else
-                        <ol class="relative border-l border-gray-200 dark:border-white/10">
+                        <ol class="relative border-s border-gray-200 dark:border-white/10">
                             @foreach ($this->events as $event)
-                                <li class="mb-6 ml-6 last:mb-0">
+                                <li class="mb-6 ms-6 last:mb-0">
                                     <span
                                         @class([
-                                            'absolute -left-3 flex size-6 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-900',
+                                            'absolute -start-3 flex size-6 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-900',
                                             'bg-blue-100 dark:bg-blue-900' => $event->status->getColor() === 'info',
                                             'bg-primary-100 dark:bg-primary-900' => $event->status->getColor() === 'primary',
                                             'bg-indigo-100 dark:bg-indigo-900' => $event->status->getColor() === 'indigo',

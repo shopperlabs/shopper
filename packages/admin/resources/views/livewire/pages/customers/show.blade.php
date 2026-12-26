@@ -1,7 +1,10 @@
 <div x-data="{ currentTab: $wire.entangle('activeTab') }" class="py-5">
     <x-shopper::container>
         <x-shopper::breadcrumb :back="route('shopper.customers.index')" :current="$customer->full_name">
-            <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+            <x-untitledui-chevron-left
+                class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+                aria-hidden="true"
+            />
             <x-shopper::breadcrumb.link
                 :link="route('shopper.customers.index')"
                 :title="__('shopper::pages/customers.menu')"
@@ -49,7 +52,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-4 hidden lg:mt-0 lg:ml-4 lg:flex">
+            <div class="mt-4 hidden lg:ms-4 lg:mt-0 lg:flex">
                 {{ $this->anonymizeAction }}
             </div>
         </div>

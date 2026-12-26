@@ -3,7 +3,10 @@
         :back="route('shopper.settings.index')"
         :current="__('shopper::pages/settings/zones.title')"
     >
-        <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+        <x-untitledui-chevron-left
+            class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+            aria-hidden="true"
+        />
         <x-shopper::breadcrumb.link
             :link="route('shopper.settings.index')"
             :title="__('shopper::pages/settings/global.menu')"
@@ -50,7 +53,7 @@
                                 aria-labelledby="zone-{{ $zone->id }}-label"
                                 aria-describedby="zone-{{ $zone->id }}-description"
                             />
-                            <span class="ml-3 flex flex-col space-y-1">
+                            <span class="ms-3 flex flex-col space-y-1">
                                 <span id="zone-{{ $zone->id }}-label" class="flex items-center gap-x-2">
                                     <span
                                         @class([

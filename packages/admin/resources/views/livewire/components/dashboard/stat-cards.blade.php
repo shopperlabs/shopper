@@ -40,7 +40,7 @@
                     class="inline-flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                 >
                     {{ __('shopper::pages/dashboard.stats.view_more') }}
-                    <x-untitledui-arrow-narrow-right class="size-3.5" />
+                    <x-untitledui-arrow-narrow-right class="size-3.5 rtl:rotate-180" />
                 </x-shopper::link>
             </div>
         </x-shopper::card>

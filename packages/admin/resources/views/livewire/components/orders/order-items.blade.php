@@ -33,7 +33,7 @@
                         &times; {{ $item->quantity }}
                     </span>
                 </div>
-                <div class="flex shrink-0 items-center gap-2 pl-3">
+                <div class="flex shrink-0 items-center gap-2 ps-3">
                     @if ($item->fulfillment_status)
                         <x-filament::badge
                             size="sm"

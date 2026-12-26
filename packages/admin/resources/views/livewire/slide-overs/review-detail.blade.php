@@ -85,7 +85,7 @@
                                                 alt=""
                                             />
                                         </div>
-                                        <div class="ml-4 truncate">
+                                        <div class="ms-4 truncate">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
                                                 {{ $review->author->full_name }}
                                             </div>

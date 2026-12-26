@@ -41,12 +41,12 @@
                                             </h4>
                                             @if ($session->is_current_device)
                                                 <span
-                                                    class="bg-success-100 text-success-800 ml-2 inline-flex items-center rounded-md px-2.5 py-0.5 text-xs leading-4 font-medium"
+                                                    class="bg-success-100 text-success-800 ms-2 inline-flex items-center rounded-md px-2.5 py-0.5 text-xs leading-4 font-medium"
                                                 >
                                                     {{ __('shopper::pages/auth.account.current_device') }}
                                                 </span>
                                             @else
-                                                <span class="ml-2 text-xs text-gray-400 dark:text-gray-500">
+                                                <span class="ms-2 text-xs text-gray-400 dark:text-gray-500">
                                                     {{ __('shopper::pages/auth.account.device_last_activity') }}
                                                     {{ $session->last_active }}
                                                 </span>
@@ -65,7 +65,7 @@
                                 </div>
 
                                 @if (! $session->is_current_device)
-                                    <div class="ml-4">
+                                    <div class="ms-4">
                                         {{ $this->logoutOtherBrowsersAction }}
                                     </div>
                                 @endif
@@ -75,13 +75,13 @@
                 </x-shopper::card>
             @else
                 <div
-                    class="border-warning-400 bg-warning-50 ring-warning-100 dark:bg-warning-800/20 dark:ring-warning-800/50 rounded-lg border-l-4 p-4 ring-1"
+                    class="border-warning-400 bg-warning-50 ring-warning-100 dark:bg-warning-800/20 dark:ring-warning-800/50 rounded-lg border-s-4 p-4 ring-1"
                 >
                     <div class="flex">
                         <div class="shrink-0">
                             <x-untitledui-alert-triangle class="text-warning-400 size-5" aria-hidden="true" />
                         </div>
-                        <div class="text-warning-500 ml-3">
+                        <div class="text-warning-500 ms-3">
                             <p class="text-sm">
                                 {{ __('shopper::pages/auth.account.device_enabled_feature') }}
                                 <a
@@ -90,7 +90,7 @@
                                     class="hover:text-warning-600 font-medium underline transition duration-150 ease-in-out"
                                 >
                                     {{ __('shopper::words.learn_more') }}
-                                    &rarr;
+                                    <span class="inline-block rtl:rotate-180" aria-hidden="true">&rarr;</span>
                                 </a>
                             </p>
                         </div>

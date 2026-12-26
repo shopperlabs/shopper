@@ -4,7 +4,10 @@
 }" class="pb-10">
     <x-shopper::container>
         <x-shopper::breadcrumb :back="route('shopper.settings.users')" :current="$role->display_name">
-            <x-untitledui-chevron-left class="size-4 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+            <x-untitledui-chevron-left
+                class="size-4 shrink-0 text-gray-300 rtl:rotate-180 dark:text-gray-600"
+                aria-hidden="true"
+            />
             <x-shopper::breadcrumb.link
                 :link="route('shopper.settings.users')"
                 :title="__('shopper::pages/settings/menu.staff')"
@@ -54,7 +57,8 @@
                                     target="_blank"
                                     class="text-info-700 hover:text-info-600 dark:text-info-400 text-sm font-medium"
                                 >
-                                    {{ __('shopper::words.learn_more') }} &rarr;
+                                    {{ __('shopper::words.learn_more') }}
+                                    <span class="inline-block rtl:rotate-180" aria-hidden="true">&rarr;</span>
                                 </a>
                             </x-slot>
                         </x-filament::callout>
@@ -63,7 +67,7 @@
                     <form wire:submit="save">
                         {{ $this->form }}
 
-                        <div class="mt-5 text-right">
+                        <div class="mt-5 text-end">
                             <x-filament::button type="submit" wire:loading.attr="disabled">
                                 <x-shopper::loader wire:loading wire:target="save" class="text-white" />
                                 {{ __('shopper::forms.actions.update') }}

@@ -6,7 +6,7 @@
     <div class="size-10 shrink-0">
         <img class="size-10 rounded-full object-cover" src="{{ $user->picture }}" alt="{{ $user->last_name }} avatar" />
     </div>
-    <div class="ml-4">
+    <div class="ms-4">
         <div class="flex items-center gap-2">
             <span class="text-sm leading-5 font-medium">
                 {{ $user->full_name }}
