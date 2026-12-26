@@ -20,7 +20,7 @@
 
         <div class="mt-8 flex items-center justify-center gap-3">
             <x-filament::button :href="route('shopper.dashboard')" tag="a" wire:navigate>
-                <x-untitledui-arrow-left class="-ml-0.5 size-4" aria-hidden="true" stroke-width="1.5" />
+                <x-untitledui-arrow-left class="-ms-0.5 size-4 rtl:rotate-180" aria-hidden="true" stroke-width="1.5" />
                 {{ __('shopper::errors.403.back') }}
             </x-filament::button>
 

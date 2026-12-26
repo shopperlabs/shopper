@@ -39,9 +39,9 @@
                             wire:key="zone-{{ $zone->id }}"
                             wire:click="$set('currentZoneId', {{ $zone->id }})"
                             @class([
-                                'group flex w-full items-start gap-3 border-l-2 p-4 text-left transition',
-                                'bg-sh-muted border-l-gray-900 dark:border-l-white' => $isSelected,
-                                'hover:bg-sh-muted border-l-transparent' => ! $isSelected,
+                                'group flex w-full items-start gap-3 border-s-2 p-4 text-start transition',
+                                'bg-sh-muted border-s-gray-900 dark:border-s-white' => $isSelected,
+                                'hover:bg-sh-muted border-s-transparent' => ! $isSelected,
                             ])
                         >
                             <div
@@ -78,9 +78,9 @@
                                         @endforeach
 
                                         @if ($zone->countries->count() > 8)
-                                            <span class="text-sh-fg-muted ml-0.5 text-xs">
+                                            <bdi class="text-sh-fg-muted ms-0.5 text-xs">
                                                 +{{ $zone->countries->count() - 8 }}
-                                            </span>
+                                            </bdi>
                                         @endif
                                     </div>
                                 @endif

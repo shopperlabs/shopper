@@ -35,7 +35,7 @@
                                 <x-heroicon-o-finger-print class="text-primary-600 h-full w-full" aria-hidden="true" />
                             </span>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sh-fg-muted text-sm leading-5">
                                 {{ __('shopper::pages/auth.account.passkeys_secure') }}
                             </p>
@@ -74,7 +74,7 @@
                     <p x-cloak x-show="! supported" class="text-sh-fg-muted text-sm leading-5">
                         {{ __('shopper::pages/auth.account.passkeys_unsupported') }}
                     </p>
-                    <div class="ml-auto">
+                    <div class="ms-auto">
                         <x-filament::button
                             wire:click="startConfirmingPassword('openAddPasskeyModal')"
                             wire:loading.attr="disabled"

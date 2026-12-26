@@ -4,7 +4,7 @@
         <livewire:shopper-initialize-wizard />
     </main>
     <div class="hidden min-h-full p-1.5 lg:col-span-2 lg:flex">
-        <div class="bg-sh-muted ring-sh-border relative flex flex-1 overflow-hidden rounded-2xl pt-32 pl-32 ring-1">
+        <div class="bg-sh-muted ring-sh-border relative flex flex-1 overflow-hidden rounded-2xl ps-32 pt-32 ring-1">
             <svg
                 class="absolute inset-0 z-10 h-full w-full mask-[radial-gradient(64rem_64rem_at_top,white,transparent)] stroke-gray-200 dark:stroke-gray-900"
                 aria-hidden="true"
@@ -57,11 +57,11 @@
                     "
                 ></div>
             </div>
-            <div class="bg-sh-surface relative z-20 flex h-full w-full rounded-tl-2xl shadow-xl">
+            <div class="bg-sh-surface relative z-20 flex h-full w-full rounded-ss-2xl shadow-xl">
                 <div class="p-8">
                     <x-shopper::brand class="size-10" aria-hidden="true" />
                 </div>
-                <div class="divide-sh-border border-sh-border flex-1 divide-y border-l pl-4">
+                <div class="divide-sh-border border-sh-border flex-1 divide-y border-s ps-4">
                     <div class="px-5 py-8">
                         <h2
                             class="font-heading text-sh-fg text-xl font-bold"

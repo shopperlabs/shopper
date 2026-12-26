@@ -77,7 +77,7 @@
                                         <span class="truncate">{{ $item->name() }}</span>
 
                                         @if (! $url)
-                                            <x-filament::badge size="sm" color="gray" class="ml-auto">
+                                            <x-filament::badge size="sm" color="gray" class="ms-auto">
                                                 {{ __("shopper::words.soon") }}
                                             </x-filament::badge>
                                         @endif

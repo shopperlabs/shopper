@@ -60,7 +60,7 @@
                             <div>
                                 <button
                                     type="button"
-                                    class="group flex w-full items-center gap-4 px-6 py-4 text-left transition-colors duration-150"
+                                    class="group flex w-full items-center gap-4 px-6 py-4 text-start transition-colors duration-150"
                                     x-on:click="expandedStep = expandedStep === {{ $index }} ? null : {{ $index }}"
                                 >
                                     @if ($step['completed'])
@@ -105,7 +105,7 @@
 
                                 @if (! $step['completed'])
                                     <div x-show="expandedStep === {{ $index }}" x-collapse.duration.300ms>
-                                        <div class="px-6 pb-5 pl-18">
+                                        <div class="px-6 ps-18 pb-5">
                                             <p class="text-sh-fg-muted text-sm leading-relaxed">
                                                 {{ __('shopper::pages/dashboard.guide.steps.' . $step['key'] . '.description') }}
                                             </p>
@@ -115,7 +115,7 @@
                                                 class="bg-primary-600 hover:bg-primary-700 focus-visible:ring-primary-600 mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-gray-900"
                                             >
                                                 {{ __('shopper::pages/dashboard.guide.steps.' . $step['key'] . '.action') }}
-                                                <x-untitledui-arrow-narrow-right class="size-4" />
+                                                <x-untitledui-arrow-narrow-right class="size-4 rtl:rotate-180" />
                                             </a>
                                         </div>
                                     </div>
@@ -175,7 +175,7 @@
                 >
                     {{ __('shopper::pages/dashboard.addons.learn_more') }}
                     <x-untitledui-arrow-narrow-right
-                        class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                        class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                     />
                 </div>
             </a>
@@ -217,7 +217,7 @@
                 >
                     {{ __('shopper::pages/dashboard.addons.configure') }}
                     <x-untitledui-arrow-narrow-right
-                        class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                        class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                     />
                 </div>
             </x-shopper::link>

@@ -55,7 +55,7 @@
                     </a>
                 </p>
                 <p class="text-sh-fg-muted text-sm">
-                    {{ $this->customer->phone_number ?? __('shopper::words.no_phone_number') }}
+                    <bdi>{{ $this->customer->phone_number ?? __('shopper::words.no_phone_number') }}</bdi>
                 </p>
             </div>
         @else
@@ -86,9 +86,9 @@
                 {{ $shippingAddress->country_name }}
                 <br />
                 @if ($shippingAddress->phone)
-                    <span>
+                    <bdi>
                         {{ $shippingAddress->phone }}
-                    </span>
+                    </bdi>
                 @endif
             </p>
         </div>
@@ -120,9 +120,9 @@
                         {{ $billingAddress->country_name }}
                         <br />
                         @if ($billingAddress->phone)
-                            <span>
+                            <bdi>
                                 {{ $billingAddress->phone }}
-                            </span>
+                            </bdi>
                         @endif
                     </p>
                 @endif

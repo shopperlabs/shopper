@@ -86,7 +86,7 @@
                                 {{ \Illuminate\Support\Str::after($row['value'], 'badge:') }}
                             </x-filament::badge>
                         @else
-                            {{ $row['value'] }}
+                            <bdi>{{ $row['value'] }}</bdi>
                         @endif
                     </dd>
                 </div>

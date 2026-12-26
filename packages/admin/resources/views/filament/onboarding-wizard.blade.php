@@ -89,7 +89,7 @@
 
                     @if (! $step->isLabelHidden())
                         <span
-                            class="ml-2 text-sm leading-6"
+                            class="ms-2 text-sm leading-6"
                             x-bind:class="{
                                 'text-sh-fg': getStepIndex(step) > {{ $loop->index }},
                                 'font-medium text-sh-fg': getStepIndex(step) === {{ $loop->index }},
@@ -102,9 +102,9 @@
                 </button>
 
                 @if (! $loop->last)
-                    <div class="ml-5" aria-hidden="true">
+                    <div class="ms-5" aria-hidden="true">
                         <x-untitledui-chevron-right
-                            class="text-sh-fg-muted size-5"
+                            class="text-sh-fg-muted size-5 rtl:rotate-180"
                             stroke-width="1.5"
                             aria-hidden="true"
                         />

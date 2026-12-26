@@ -55,7 +55,7 @@
 
                 <li
                     wire:key="discount-{{ $type }}-{{ $item->id }}"
-                    class="bg-sh-surface ring-sh-border inline-flex max-w-64 min-w-0 items-center gap-2 rounded-full py-1.5 pr-2 pl-1.5 ring-1"
+                    class="bg-sh-surface ring-sh-border inline-flex max-w-64 min-w-0 items-center gap-2 rounded-full py-1.5 ps-1.5 pe-2 ring-1"
                 >
                     <img
                         src="{{ $thumbnail }}"
@@ -69,7 +69,7 @@
                     <button
                         type="button"
                         wire:click="{{ $removeMethod }}({{ $item->id }})"
-                        class="text-sh-fg-secondary hover:text-danger-600 dark:hover:text-danger-400 -mr-0.5 shrink-0 rounded-full p-0.5"
+                        class="text-sh-fg-secondary hover:text-danger-600 dark:hover:text-danger-400 -me-0.5 shrink-0 rounded-full p-0.5"
                         aria-label="{{ __('shopper::forms.actions.remove') }} {{ $name }}"
                     >
                         <x-untitledui-trash-03 class="size-3.5" stroke-width="2" aria-hidden="true" />

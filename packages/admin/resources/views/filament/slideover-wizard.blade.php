@@ -70,7 +70,7 @@
                         x-on:click="step = @js($step->getKey())"
                         x-bind:disabled="! isStepAccessible(@js($step->getKey())) || @js($previousAction->isDisabled())"
                         role="step"
-                        class="fi-sc-wizard-header-step-btn bg-sh-surface ring-sh-border hover:bg-sh-muted inline-flex items-center gap-2 truncate rounded-full py-1.5 pr-4 pl-2 text-start ring-1"
+                        class="fi-sc-wizard-header-step-btn bg-sh-surface ring-sh-border hover:bg-sh-muted inline-flex items-center gap-2 truncate rounded-full py-1.5 ps-2 pe-4 text-start ring-1"
                     >
                         <div
                             class="fi-sc-wizard-header-step-icon-ctn flex size-6 shrink-0 items-center justify-center rounded-full"

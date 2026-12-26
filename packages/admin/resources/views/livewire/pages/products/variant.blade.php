@@ -76,7 +76,7 @@
                                             @class([
                                                 'bg-sh-surface pointer-events-none inline-block size-5 transform rounded-full shadow ring-0',
                                                 'translate-x-0' => ! $variant->allow_backorder,
-                                                'translate-x-5' => $variant->allow_backorder,
+                                                'translate-x-5 rtl:-translate-x-5' => $variant->allow_backorder,
                                             ])
                                         ></span>
                                     </span>

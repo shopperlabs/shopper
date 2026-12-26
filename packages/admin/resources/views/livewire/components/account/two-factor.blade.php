@@ -36,7 +36,7 @@
                                         aria-hidden="true"
                                     />
                                 </div>
-                                <div class="ml-3">
+                                <div class="ms-3">
                                     <p class="text-primary-500 text-sm leading-5">
                                         {{ __('shopper::pages/auth.account.two_factor_install_message') }}
                                     </p>
@@ -47,7 +47,7 @@
                                             class="whitespace-no-wrap text-primary-500 hover:text-primary-600 font-medium transition duration-150 ease-in-out"
                                         >
                                             {{ __('shopper::words.learn_more') }}
-                                            &rarr;
+                                            <span class="inline-block rtl:rotate-180" aria-hidden="true">&rarr;</span>
                                         </a>
                                     </p>
                                 </div>
@@ -61,7 +61,7 @@
                                 <x-heroicon-o-shield-check class="text-primary-600 h-full w-full" aria-hidden="true" />
                             </span>
                         </div>
-                        <div class="ml-4">
+                        <div class="ms-4">
                             <p class="text-sh-fg-muted text-sm leading-5">
                                 {{ __('shopper::pages/auth.account.two_factor_secure') }}
                             </p>

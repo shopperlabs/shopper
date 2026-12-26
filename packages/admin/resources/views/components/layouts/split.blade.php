@@ -26,7 +26,7 @@
 
     @if ($withBorder && isset($sidebar))
         <span
-            class="bg-sh-border pointer-events-none absolute top-0 bottom-0 left-60 hidden w-px lg:block"
+            class="bg-sh-border pointer-events-none absolute start-60 top-0 bottom-0 hidden w-px lg:block"
             aria-hidden="true"
         ></span>
     @endif

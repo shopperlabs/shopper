@@ -41,7 +41,7 @@
                             ? 'ring-2 ring-sh-accent bg-sh-muted'
                             : 'ring-1 ring-transparent hover:bg-sh-muted'
                     "
-                    class="group focus-visible:ring-sh-accent rounded-xl p-1.5 text-left transition focus:outline-none focus-visible:ring-2"
+                    class="group focus-visible:ring-sh-accent rounded-xl p-1.5 text-start transition focus:outline-none focus-visible:ring-2"
                 >
                     <x-shopper::theme-preview :$theme />
 

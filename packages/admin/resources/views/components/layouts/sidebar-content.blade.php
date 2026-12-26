@@ -5,7 +5,7 @@
     <div class="relative min-h-0 flex-1">
         <!-- Top fade gradient -->
         <div
-            class="from-sh-sidebar pointer-events-none absolute top-0 right-0.5 left-0 z-10 h-6 bg-linear-to-b to-transparent"
+            class="from-sh-sidebar pointer-events-none absolute start-0 end-0.5 top-0 z-10 h-6 bg-linear-to-b to-transparent"
         ></div>
 
         <div class="h-full overflow-x-hidden overflow-y-auto">
@@ -16,7 +16,7 @@
 
         <!-- Bottom fade gradient -->
         <div
-            class="from-sh-sidebar pointer-events-none absolute right-0.5 bottom-0 left-0 z-10 h-6 bg-linear-to-t to-transparent"
+            class="from-sh-sidebar pointer-events-none absolute start-0 end-0.5 bottom-0 z-10 h-6 bg-linear-to-t to-transparent"
         ></div>
     </div>
 

@@ -9,7 +9,7 @@
             class="text-sh-fg-muted hover:text-sh-fg inline-flex items-center gap-1 text-sm font-medium transition-colors"
         >
             {{ __('shopper::pages/dashboard.top_products.view_all') }}
-            <x-untitledui-arrow-narrow-right class="size-3.5" />
+            <x-untitledui-arrow-narrow-right class="size-3.5 rtl:rotate-180" />
         </x-shopper::link>
     </div>
 
@@ -29,7 +29,7 @@
                             </span>
                         </th>
                         <th
-                            class="fi-ta-header-cell w-16 px-3 py-2 text-right sm:first-of-type:ps-6 sm:last-of-type:pe-6"
+                            class="fi-ta-header-cell w-16 px-3 py-2 text-end sm:first-of-type:ps-6 sm:last-of-type:pe-6"
                         >
                             <span class="fi-ta-header-cell-label text-sh-fg text-sm font-semibold">
                                 {{ __('shopper::pages/dashboard.top_products.sales') }}
@@ -79,7 +79,7 @@
                             <td
                                 class="fi-ta-cell p-0 first-of-type:ps-1 last-of-type:pe-1 sm:first-of-type:ps-3 sm:last-of-type:pe-3"
                             >
-                                <div class="px-3 py-2 text-right">
+                                <div class="px-3 py-2 text-end">
                                     <span class="text-sh-fg-secondary text-sm font-medium tabular-nums">
                                         {{ number_format($item['sales']) }}
                                     </span>

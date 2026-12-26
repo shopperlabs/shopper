@@ -37,7 +37,7 @@
                                     x-bind:aria-expanded="open ? 'true' : 'false'"
                                     aria-haspopup="true"
                                     aria-label="{{ __('shopper::layout.breadcrumb.toggle', ['label' => $crumb->text]) }}"
-                                    class="hover:bg-sh-header-hover -ml-0.5 flex items-center rounded-md px-1 py-1.5 transition"
+                                    class="hover:bg-sh-header-hover -ms-0.5 flex items-center rounded-md px-1 py-1.5 transition"
                                 >
                                     <x-phosphor-caret-up-down class="size-3" aria-hidden="true" />
                                 </button>
@@ -46,7 +46,7 @@
                                     x-show="open"
                                     x-cloak
                                     x-transition.opacity.duration.150ms
-                                    class="bg-sh-surface ring-sh-border absolute top-full left-0 z-20 mt-2 w-56 origin-top-left rounded-lg py-2 shadow-xl ring-1"
+                                    class="bg-sh-surface ring-sh-border absolute start-0 top-full z-20 mt-2 w-56 origin-top-left rounded-lg py-2 shadow-xl ring-1 rtl:origin-top-right"
                                 >
                                     @if ($crumb->url)
                                         <a
@@ -85,11 +85,11 @@
                             @if ($crumb->spa) wire:navigate @endif
                             class="text-sh-header-fg hover:bg-sh-header-hover rounded-md px-2 py-1 transition"
                         >
-                            {{ $crumb->text }}
+                            <bdi>{{ $crumb->text }}</bdi>
                         </a>
                     @else
                         <span aria-current="page" class="text-sh-header-fg-muted px-2 py-1">
-                            {{ $crumb->text }}
+                            <bdi>{{ $crumb->text }}</bdi>
                         </span>
                     @endif
                 </li>

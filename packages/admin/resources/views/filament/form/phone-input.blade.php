@@ -80,7 +80,7 @@
                         alt=""
                         x-show="selectedCountry"
                     />
-                    <span class="text-sh-fg-secondary text-sm" x-text="selectedCountry?.dial"></span>
+                    <bdi class="text-sh-fg-secondary text-sm" x-text="selectedCountry?.dial"></bdi>
                     <x-filament::icon icon="untitledui-chevron-down" class="text-sh-fg-muted size-3.5 shrink-0" />
                 </button>
             </x-slot>
@@ -125,7 +125,7 @@
                                 alt=""
                             />
                             <span class="text-sh-fg flex-1 truncate text-sm" x-text="phoneCountry.name"></span>
-                            <span class="text-sh-fg-muted text-sm" x-text="phoneCountry.dial"></span>
+                            <bdi class="text-sh-fg-muted text-sm" x-text="phoneCountry.dial"></bdi>
                         </button>
                     </li>
                 </template>
