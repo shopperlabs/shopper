@@ -261,7 +261,7 @@ it('can display the product list', function (): void {
 
 ### Key PHP Packages
 
-- `filament/filament` ^4.7 (headless admin panel components)
+- `filament/filament` ^4.17 (headless admin panel components)
 - `livewire/livewire` ^3.7
 - `spatie/laravel-permission` ^6.24
 - `spatie/laravel-media-library` ^11.5
