@@ -116,7 +116,7 @@
                     </div>
 
                     @if ($shippingTax !== null)
-                        <div class="border-sh-border flex items-center justify-between border-l-2 pl-3 text-sm">
+                        <div class="border-sh-border flex items-center justify-between border-s-2 ps-3 text-sm">
                             <span class="text-sh-fg-muted">
                                 {{ __('shopper::pages/orders.shipping_tax') }}
                             </span>
@@ -172,9 +172,9 @@
                                 @endisset
                             </p>
                         </div>
-                        <span class="text-sh-fg tabular-nums">
+                        <bdi class="text-sh-fg tabular-nums">
                             -{{ shopper_money_format($refund->amount, $refund->currency_code) }}
-                        </span>
+                        </bdi>
                     </div>
                 @endforeach
             </div>

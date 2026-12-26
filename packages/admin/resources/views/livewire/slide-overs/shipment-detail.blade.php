@@ -243,18 +243,18 @@
                     @endcan
                 </div>
 
-                <div class="mt-4 pl-2">
+                <div class="mt-4 ps-2">
                     @if ($this->events->isEmpty())
                         <p class="text-sh-fg-muted text-sm">
                             {{ __('shopper::pages/orders.shipment.no_events') }}
                         </p>
                     @else
-                        <ol class="border-sh-border relative border-l">
+                        <ol class="border-sh-border relative border-s">
                             @foreach ($this->events as $event)
-                                <li class="mb-6 ml-6 last:mb-0">
+                                <li class="ms-6 mb-6 last:mb-0">
                                     <span
                                         @class([
-                                            'ring-sh-surface absolute -left-3 flex size-6 items-center justify-center rounded-full ring-4',
+                                            'ring-sh-surface absolute -start-3 flex size-6 items-center justify-center rounded-full ring-4',
                                             'bg-blue-100 dark:bg-blue-900' => $event->status->getColor() === 'info',
                                             'bg-primary-100 dark:bg-primary-900' => $event->status->getColor() === 'primary',
                                             'bg-indigo-100 dark:bg-indigo-900' => $event->status->getColor() === 'indigo',

@@ -81,14 +81,14 @@
                                         </span>
                                     </th>
                                     <th
-                                        class="fi-ta-header-cell w-16 px-3 py-2 text-right sm:first-of-type:ps-6 sm:last-of-type:pe-6"
+                                        class="fi-ta-header-cell w-16 px-3 py-2 text-end sm:first-of-type:ps-6 sm:last-of-type:pe-6"
                                     >
                                         <span class="fi-ta-header-cell-label text-sh-fg text-sm font-semibold">
                                             {{ __('shopper::words.qty') }}
                                         </span>
                                     </th>
                                     <th
-                                        class="fi-ta-header-cell w-24 px-3 py-2 text-right sm:first-of-type:ps-6 sm:last-of-type:pe-6"
+                                        class="fi-ta-header-cell w-24 px-3 py-2 text-end sm:first-of-type:ps-6 sm:last-of-type:pe-6"
                                     >
                                         <span class="fi-ta-header-cell-label text-sh-fg text-sm font-semibold">
                                             {{ __('shopper::words.price') }}
@@ -129,7 +129,7 @@
                                         <td
                                             class="fi-ta-cell p-0 first-of-type:ps-1 last-of-type:pe-1 sm:first-of-type:ps-3 sm:last-of-type:pe-3"
                                         >
-                                            <div class="px-3 py-2 text-right">
+                                            <div class="px-3 py-2 text-end">
                                                 <span class="text-sh-fg-secondary text-sm tabular-nums">
                                                     {{ $line->quantity }}
                                                 </span>
@@ -138,7 +138,7 @@
                                         <td
                                             class="fi-ta-cell p-0 first-of-type:ps-1 last-of-type:pe-1 sm:first-of-type:ps-3 sm:last-of-type:pe-3"
                                         >
-                                            <div class="px-3 py-2 text-right">
+                                            <div class="px-3 py-2 text-end">
                                                 <span class="text-sh-fg-secondary text-sm font-medium tabular-nums">
                                                     {{ shopper_money_format($line->unit_price_amount, $this->cart->currency_code) }}
                                                 </span>
@@ -172,7 +172,7 @@
                                 @endif
 
                                 @if ($shippingAddress->phone)
-                                    <p>{{ $shippingAddress->phone }}</p>
+                                    <p><bdi>{{ $shippingAddress->phone }}</bdi></p>
                                 @endif
                             </div>
                         </div>

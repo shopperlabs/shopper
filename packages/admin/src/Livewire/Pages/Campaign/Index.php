@@ -63,7 +63,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                     ->view('shopper::livewire.tables.cells.campaigns.budget'),
                 TextColumn::make('discounts_count')
                     ->label(__('shopper::pages/campaigns.promotions'))
-                    ->alignRight()
+                    ->alignEnd()
                     ->sortable(),
                 ViewColumn::make('starts_at')
                     ->label(__('shopper::words.date'))

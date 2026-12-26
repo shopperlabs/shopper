@@ -97,7 +97,7 @@
         <div
             x-cloak
             x-show="open"
-            class="bg-sh-surface ring-sh-border absolute top-full left-0 z-10 mt-2 w-full rounded-xl shadow-md ring-1"
+            class="bg-sh-surface ring-sh-border absolute start-0 top-full z-10 mt-2 w-full rounded-xl shadow-md ring-1"
         >
             <div class="@container flex flex-col gap-3 pt-4">
                 <div class="px-4">

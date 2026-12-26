@@ -28,7 +28,7 @@
                     <div class="bg-sh-header-fg/80 h-px w-2 rounded-full"></div>
                 </div>
                 <div class="size-2 rounded-full bg-green-600"></div>
-                <div class="bg-sh-header-fg/70 ml-1 h-0.75 w-6 rounded-full"></div>
+                <div class="bg-sh-header-fg/70 ms-1 h-0.75 w-6 rounded-full"></div>
                 <div class="bg-sh-header-fg/40 h-0.75 w-6 rounded-full"></div>
                 <div class="bg-sh-header-fg/40 h-0.75 w-4 rounded-full"></div>
             </div>
@@ -41,7 +41,7 @@
         <!-- App body : sidebar + content -->
         <div class="bg-sh-body grid min-h-0 flex-1 grid-cols-[1fr_4fr]">
             <!-- Sidebar -->
-            <div class="bg-sh-sidebar border-sh-border flex flex-col gap-1.25 border-r p-2">
+            <div class="bg-sh-sidebar border-sh-border flex flex-col gap-1.25 border-e p-2">
                 <div class="bg-sh-fg-muted/40 h-0.75 w-2/3 rounded-full"></div>
                 <div class="bg-sh-fg-muted/25 h-0.75 rounded-full"></div>
                 <div class="bg-sh-fg-muted/25 h-0.75 rounded-full"></div>

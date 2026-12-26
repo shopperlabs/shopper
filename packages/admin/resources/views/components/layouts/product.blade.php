@@ -58,7 +58,7 @@
         "
     >
         <div class="flex py-8">
-            <aside class="shrink-0 pl-4 transition-all duration-200" :class="collapsed ? 'w-15' : 'w-58'">
+            <aside class="shrink-0 ps-4 transition-all duration-200" :class="collapsed ? 'w-15' : 'w-58'">
                 <div class="sticky top-34 space-y-6">
                     <div class="flex" :class="collapsed ? 'justify-center' : 'justify-end'">
                         <button
@@ -68,7 +68,7 @@
                             :aria-label="collapsed ? @js(__('shopper::words.expand')) : @js(__('shopper::words.collapse'))"
                             x-tooltip="{
                                 content: () => (collapsed ? @js(__('shopper::words.expand')) : @js(__('shopper::words.collapse'))),
-                                placement: 'right',
+                                placement: document.dir === 'rtl' ? 'left' : 'right',
                                 theme: $store.theme,
                             }"
                         >
@@ -76,7 +76,7 @@
                                 class="inline-flex transition-transform duration-200"
                                 :class="collapsed ? 'rotate-180' : ''"
                             >
-                                <x-filament::icon icon="untitledui-chevron-left-double" class="size-4" />
+                                <x-filament::icon icon="untitledui-chevron-left-double" class="size-4 rtl:rotate-180" />
                             </span>
                         </button>
                     </div>
@@ -132,7 +132,7 @@
                                                 :class="collapsed ? 'inline-flex justify-center p-2' : 'flex px-3 py-2'"
                                                 x-tooltip="{
                                                     content: @js($section->name()),
-                                                    placement: 'right',
+                                                    placement: document.dir === 'rtl' ? 'left' : 'right',
                                                     theme: $store.theme,
                                                     onShow: () => collapsed,
                                                 }"

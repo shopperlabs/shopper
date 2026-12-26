@@ -3,7 +3,7 @@
 >
     <button
         @click.stop="$store.sidebar.open()"
-        class="hover:bg-sh-header-hover text-sh-header-fg-muted hover:text-sh-header-fg -ml-2 inline-flex size-9 items-center justify-center rounded-md lg:hidden"
+        class="hover:bg-sh-header-hover text-sh-header-fg-muted hover:text-sh-header-fg -ms-2 inline-flex size-9 items-center justify-center rounded-md lg:hidden"
         aria-label="{{ __('shopper::layout.sidebar.open') }}"
     >
         <x-untitledui-menu-03 class="size-5" aria-hidden="true" />
@@ -12,7 +12,7 @@
     @if (\Shopper\Sidebar\sidebar_is_collapsible())
         <button
             x-on:click="$store.sidebar.toggleCollapse()"
-            class="hover:bg-sh-header-hover text-sh-header-fg-muted hover:text-sh-header-fg -ml-2 hidden size-9 items-center justify-center rounded-md lg:inline-flex"
+            class="hover:bg-sh-header-hover text-sh-header-fg-muted hover:text-sh-header-fg -ms-2 hidden size-9 items-center justify-center rounded-md lg:inline-flex"
             aria-label="{{ __('shopper::layout.sidebar.toggle') }}"
         >
             <x-untitledui-menu-03 class="size-5" aria-hidden="true" />

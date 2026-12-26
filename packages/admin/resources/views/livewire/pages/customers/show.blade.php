@@ -64,7 +64,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-4 flex shrink-0 items-center gap-3 lg:mt-0 lg:ml-4">
+            <div class="mt-4 flex shrink-0 items-center gap-3 lg:ms-4 lg:mt-0">
                 @if ($this->anonymizeAction->isVisible())
                     {{ $this->anonymizeAction }}
                 @endif
@@ -74,27 +74,35 @@
                         @if ($prevCustomer) wire:click="goToCustomer({{ $prevCustomer->id }})" @endif
                         type="button"
                         @class([
-                            'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg-muted relative inline-flex items-center rounded-l-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
+                            'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg-muted relative inline-flex items-center rounded-s-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
                             'bg-sh-muted disabled:cursor-not-allowed disabled:opacity-50' => ! $prevCustomer,
                             'bg-sh-surface' => $prevCustomer,
                         ])
                         aria-label="{{ __('shopper::pages/customers.header.previous') }}"
                         @if (! $prevCustomer) disabled @endif
                     >
-                        <x-untitledui-chevron-left class="size-5" stroke-width="1.5" aria-hidden="true" />
+                        <x-untitledui-chevron-left
+                            class="size-5 rtl:rotate-180"
+                            stroke-width="1.5"
+                            aria-hidden="true"
+                        />
                     </button>
                     <button
                         @if ($nextCustomer) wire:click="goToCustomer({{ $nextCustomer->id }})" @endif
                         type="button"
                         @class([
-                            'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg-muted relative -ml-px inline-flex items-center rounded-r-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
+                            'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg-muted relative -ms-px inline-flex items-center rounded-e-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
                             'bg-sh-muted disabled:cursor-not-allowed disabled:opacity-50' => ! $nextCustomer,
                             'bg-sh-surface' => $nextCustomer,
                         ])
                         aria-label="{{ __('shopper::pages/customers.header.next') }}"
                         @if (! $nextCustomer) disabled @endif
                     >
-                        <x-untitledui-chevron-right class="size-5" stroke-width="1.5" aria-hidden="true" />
+                        <x-untitledui-chevron-right
+                            class="size-5 rtl:rotate-180"
+                            stroke-width="1.5"
+                            aria-hidden="true"
+                        />
                     </button>
                 </span>
             </div>
@@ -123,7 +131,7 @@
                 </x-filament::tabs>
             </div>
 
-            <div class="px-4 lg:pr-0 lg:pl-6">
+            <div class="px-4 lg:ps-6 lg:pe-0">
                 {{ shopper()->getRenderHook(\Shopper\View\CustomerRenderHook::SHOW_CONTENT_BEFORE) }}
 
                 <div x-show="currentTab === 'profile'">
@@ -140,7 +148,7 @@
             </div>
         </div>
 
-        <aside class="mt-6 space-y-4 px-4 lg:sticky lg:top-4 lg:col-span-1 lg:mt-0 lg:self-start lg:pr-6">
+        <aside class="mt-6 space-y-4 px-4 lg:sticky lg:top-4 lg:col-span-1 lg:mt-0 lg:self-start lg:pe-6">
             {{ shopper()->getRenderHook(\Shopper\View\CustomerRenderHook::SHOW_SIDEBAR_BEFORE) }}
 
             <x-shopper::card class="[&>div:first-of-type]:p-0">
@@ -257,7 +265,7 @@
                                         href="tel:{{ $customer->phone_number }}"
                                         class="text-sh-fg hover:text-primary-600 dark:hover:text-primary-400 transition"
                                     >
-                                        {{ $customer->phone_number }}
+                                        <bdi>{{ $customer->phone_number }}</bdi>
                                     </a>
                                 </div>
                             @else

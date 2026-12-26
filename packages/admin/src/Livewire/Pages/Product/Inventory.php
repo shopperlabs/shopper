@@ -24,6 +24,7 @@ use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -112,8 +113,9 @@ class Inventory extends Component implements HasActions, HasSchemas, HasTable
                     ->label(__('shopper::pages/settings/menu.location')),
                 TextColumn::make('quantity')
                     ->label(__('shopper::pages/products.inventory.movement'))
+                    ->formatStateUsing(fn (int $state): HtmlString => new HtmlString("<bdi>{$state}</bdi>"))
                     ->color(fn (InventoryHistory $record): string => $record->quantity <= 0 ? 'danger' : 'gray')
-                    ->alignRight()
+                    ->alignEnd()
                     ->summarize([
                         Sum::make()
                             ->label(__('shopper::words.total'))
@@ -121,7 +123,8 @@ class Inventory extends Component implements HasActions, HasSchemas, HasTable
                     ]),
                 TextColumn::make('stock_after')
                     ->label(__('shopper::pages/products.inventory.stock_after'))
-                    ->alignRight(),
+                    ->formatStateUsing(fn (int $state): HtmlString => new HtmlString("<bdi>{$state}</bdi>"))
+                    ->alignEnd(),
             ])
             ->headerActions([
                 Action::make('stock')

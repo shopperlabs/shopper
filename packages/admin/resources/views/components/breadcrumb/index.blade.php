@@ -9,7 +9,10 @@
             href="{{ $back }}"
             class="text-sh-fg-muted hover:text-sh-fg-secondary flex items-center text-sm font-medium"
         >
-            <x-untitledui-chevron-left class="text-sh-fg-muted mr-1 -ml-1 size-5 shrink-0" aria-hidden="true" />
+            <x-untitledui-chevron-left
+                class="text-sh-fg-muted -ms-1 me-1 size-5 shrink-0 rtl:rotate-180"
+                aria-hidden="true"
+            />
             {{ __('shopper::layout.back') }}
         </x-shopper::link>
     </nav>
@@ -24,7 +27,7 @@
         {{ $slot }}
 
         @if ($current)
-            <x-untitledui-chevron-left class="text-sh-fg-muted size-4 shrink-0" aria-hidden="true" />
+            <x-untitledui-chevron-left class="text-sh-fg-muted size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
             <span aria-current="page" class="bg-sh-muted text-sh-fg-secondary inline-block rounded-md px-2 py-1.5">
                 {{ $current }}
             </span>

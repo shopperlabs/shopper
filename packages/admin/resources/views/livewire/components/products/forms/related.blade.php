@@ -39,7 +39,7 @@
                                     class="h-40 w-full max-w-none rounded-lg object-cover object-center"
                                 />
                             </div>
-                            <div class="absolute top-4 right-4">
+                            <div class="absolute end-4 top-4">
                                 <x-filament-actions::group
                                     :actions="[
                                         ($this->removeAction)(['id' => $relatedProduct->id]),
@@ -95,7 +95,7 @@
                             },
                         })"
                     >
-                        <x-untitledui-plus class="mr-2 size-5" stroke-width="1.5" aria-hidden="true" />
+                        <x-untitledui-plus class="me-2 size-5" stroke-width="1.5" aria-hidden="true" />
                         {{ __('shopper::forms.actions.add_label', ['label' => __('shopper::pages/products.single')]) }}
                     </x-filament::button>
                 </x-slot>

@@ -55,9 +55,9 @@
 
             <p class="text-sh-fg-muted mt-3 text-xs">
                 @if ($stats['new_count'] > 0)
-                    <span class="font-medium text-emerald-600 dark:text-emerald-400">
+                    <bdi class="font-medium text-emerald-600 dark:text-emerald-400">
                         +{{ \Illuminate\Support\Number::abbreviate($stats['new_count']) }}
-                    </span>
+                    </bdi>
                     {{ __('shopper::pages/customers.stats.new_30_days') }}
                 @else
                     {{ __('shopper::pages/customers.stats.new_empty') }}

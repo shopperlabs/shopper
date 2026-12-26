@@ -10,12 +10,12 @@
                     />
                 </svg>
             </div>
-            <div class="ml-3">
+            <div class="ms-3">
                 <h3 class="text-danger-800 text-sm leading-5 font-medium">
                     {{ __('shopper::forms.error') }}
                 </h3>
                 <div class="text-danger-700 mt-2 text-sm leading-5">
-                    <ul class="list-disc space-y-1 pl-5">
+                    <ul class="list-disc space-y-1 ps-5">
                         @foreach ($errors->all() as $message)
                             <li>{{ $message }}</li>
                         @endforeach

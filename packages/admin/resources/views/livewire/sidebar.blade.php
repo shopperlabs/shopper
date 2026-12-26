@@ -1,7 +1,7 @@
 <div class="h-full">
     <!-- Desktop Sidebar -->
     <aside
-        class="sh-si bg-sh-sidebar border-sh-border hidden h-full border-r lg:flex lg:shrink-0"
+        class="sh-si bg-sh-sidebar border-sh-border hidden h-full border-e lg:flex lg:shrink-0"
         x-bind:class="{ 'sh-si-collapsed': $store.sidebar.isCollapsed }"
     >
         <div class="sh-si-content h-full flex-1 overflow-hidden transition-[width] duration-200">
@@ -33,11 +33,11 @@
                 x-cloak
                 x-show="$store.sidebar.isOpen"
                 x-transition:enter="transform transition duration-200 ease-in-out"
-                x-transition:enter-start="-translate-x-full"
+                x-transition:enter-start="-translate-x-full rtl:translate-x-full"
                 x-transition:enter-end="translate-x-0"
                 x-transition:leave="transform transition duration-200 ease-in-out"
                 x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="-translate-x-full"
+                x-transition:leave-end="-translate-x-full rtl:translate-x-full"
                 class="bg-sh-sidebar pointer-events-auto relative flex w-full max-w-xs flex-col"
             >
                 <div class="flex h-full flex-col overflow-hidden">

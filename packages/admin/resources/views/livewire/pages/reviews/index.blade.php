@@ -56,9 +56,9 @@
 
                 <p class="text-sh-fg-muted mt-3 text-xs">
                     @if ($stats['this_month'] > 0)
-                        <span class="font-medium text-emerald-600 dark:text-emerald-400">
+                        <bdi class="font-medium text-emerald-600 dark:text-emerald-400">
                             +{{ \Illuminate\Support\Number::abbreviate($stats['this_month']) }}
-                        </span>
+                        </bdi>
                         {{ __('shopper::pages/reviews.stats.last_30_days') }}
                     @else
                         {{ __('shopper::pages/reviews.stats.no_recent') }}
@@ -146,7 +146,7 @@
                                         style="width: {{ $row['percent'] }}%"
                                     ></div>
                                 </div>
-                                <span class="text-sh-fg-muted w-8 shrink-0 text-right text-xs tabular-nums">
+                                <span class="text-sh-fg-muted w-8 shrink-0 text-end text-xs tabular-nums">
                                     {{ number_format($row['count']) }}
                                 </span>
                             </div>

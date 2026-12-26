@@ -80,27 +80,35 @@
                             @if($prevOrder) wire:click="goToOrder({{ $prevOrder->id }})" @endif
                             type="button"
                             @class([
-                                'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg relative inline-flex items-center rounded-l-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
+                                'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg relative inline-flex items-center rounded-s-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
                                 'bg-sh-muted disabled:cursor-not-allowed disabled:opacity-50' => ! $prevOrder,
                                 'bg-sh-surface' => $prevOrder,
                             ])
                             aria-label="{{ __('shopper::words.previous_order') }}"
                             @if(! $prevOrder) disabled @endif
                         >
-                            <x-untitledui-chevron-left class="size-5" stroke-width="1.5" aria-hidden="true" />
+                            <x-untitledui-chevron-left
+                                class="size-5 rtl:rotate-180"
+                                stroke-width="1.5"
+                                aria-hidden="true"
+                            />
                         </button>
                         <button
                             @if($nextOrder) wire:click="goToOrder({{ $nextOrder->id }})" @endif
                             type="button"
                             @class([
-                                'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg relative -ml-px inline-flex items-center rounded-r-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
+                                'focus:shadow-outline-primary focus:border-primary-300 border-sh-border text-sh-fg-muted hover:text-sh-fg relative -ms-px inline-flex items-center rounded-e-lg border px-2 py-2 text-sm font-medium transition duration-150 ease-in-out focus:z-10 focus:outline-none',
                                 'bg-sh-muted disabled:cursor-not-allowed disabled:opacity-50' => ! $nextOrder,
                                 'bg-sh-surface' => $nextOrder,
                             ])
                             aria-label="{{ __('shopper::words.next_order') }}"
                             @if(! $nextOrder) disabled @endif
                         >
-                            <x-untitledui-chevron-right class="size-5" stroke-width="1.5" aria-hidden="true" />
+                            <x-untitledui-chevron-right
+                                class="size-5 rtl:rotate-180"
+                                stroke-width="1.5"
+                                aria-hidden="true"
+                            />
                         </button>
                     </span>
                 </div>
@@ -150,7 +158,7 @@
         {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_MAIN_BEFORE) }}
 
         <div class="grid sm:grid-cols-6">
-            <div class="divide-sh-border divide-y pt-2 sm:col-span-4 sm:pr-4 lg:pr-6">
+            <div class="divide-sh-border divide-y pt-2 sm:col-span-4 sm:pe-4 lg:pe-6">
                 <div class="py-4">
                     <livewire:shopper-order-fulfillment :$order />
                 </div>
@@ -164,7 +172,7 @@
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_MAIN_AFTER) }}
             </div>
 
-            <div class="border-sh-border border-t py-2 sm:col-span-2 sm:border-t-0 sm:border-l sm:pl-6">
+            <div class="border-sh-border border-t py-2 sm:col-span-2 sm:border-s sm:border-t-0 sm:ps-6">
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_SIDEBAR_BEFORE) }}
 
                 <livewire:shopper-order-customer :$order />

@@ -7,6 +7,7 @@
 <!DOCTYPE html>
 <html
     lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    dir="{{ __('filament-panels::layout.direction') }}"
     class="sh min-h-screen scroll-smooth antialiased"
     data-theme="{{ $activeTheme->id }}"
 >

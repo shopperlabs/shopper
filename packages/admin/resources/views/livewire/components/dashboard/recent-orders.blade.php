@@ -9,7 +9,7 @@
             class="text-primary-500 hover:text-primary-700 inline-flex items-center gap-1 text-sm font-medium transition-colors"
         >
             {{ __('shopper::pages/dashboard.recent_orders.view_all') }}
-            <x-untitledui-arrow-narrow-right class="size-3.5" />
+            <x-untitledui-arrow-narrow-right class="size-3.5 rtl:rotate-180" />
         </x-shopper::link>
     </div>
 
@@ -51,7 +51,7 @@
                                 class="fi-ta-cell p-0 first-of-type:ps-1 last-of-type:pe-1 sm:first-of-type:ps-3 sm:last-of-type:pe-3"
                             >
                                 <div class="px-3 py-2">
-                                    <span class="text-sh-fg text-sm font-medium">#{{ $order->number }}</span>
+                                    <bdi class="text-sh-fg text-sm font-medium">#{{ $order->number }}</bdi>
                                 </div>
                             </td>
                             <td
@@ -69,7 +69,7 @@
                                     <span class="text-sh-fg-muted truncate text-sm">
                                         {{ $order->items->first()?->name ?? '—' }}
                                         @if ($order->items->count() > 1)
-                                            <span class="text-sh-fg-muted">+{{ $order->items->count() - 1 }}</span>
+                                            <bdi class="text-sh-fg-muted">+{{ $order->items->count() - 1 }}</bdi>
                                         @endif
                                     </span>
                                 </div>

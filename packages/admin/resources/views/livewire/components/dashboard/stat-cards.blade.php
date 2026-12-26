@@ -38,7 +38,7 @@
                     class="text-sh-fg-muted hover:text-sh-fg inline-flex items-center gap-1 text-sm font-medium transition-colors"
                 >
                     {{ __('shopper::pages/dashboard.stats.view_more') }}
-                    <x-untitledui-arrow-narrow-right class="size-3.5" />
+                    <x-untitledui-arrow-narrow-right class="size-3.5 rtl:rotate-180" />
                 </x-shopper::link>
             </div>
         </x-shopper::card>

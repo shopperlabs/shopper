@@ -19,10 +19,10 @@
             x-show="$store.sidebar.collapsible"
         >
             <span x-show="$store.sidebar.isCollapsed" x-cloak>
-                <x-untitledui-chevron-right class="size-5" aria-hidden="true" />
+                <x-untitledui-chevron-right class="size-5 rtl:rotate-180" aria-hidden="true" />
             </span>
             <span x-show="!$store.sidebar.isCollapsed" x-cloak>
-                <x-untitledui-chevron-left class="size-5" aria-hidden="true" />
+                <x-untitledui-chevron-left class="size-5 rtl:rotate-180" aria-hidden="true" />
             </span>
         </button>
     @endif

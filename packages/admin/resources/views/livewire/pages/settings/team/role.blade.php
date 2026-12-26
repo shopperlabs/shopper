@@ -52,7 +52,8 @@
                                     target="_blank"
                                     class="text-info-700 hover:text-info-600 dark:text-info-400 text-sm font-medium"
                                 >
-                                    {{ __('shopper::words.learn_more') }} &rarr;
+                                    {{ __('shopper::words.learn_more') }}
+                                    <span class="inline-block rtl:rotate-180" aria-hidden="true">&rarr;</span>
                                 </a>
                             </x-slot>
                         </x-filament::callout>
@@ -61,7 +62,7 @@
                     <form wire:submit="save">
                         {{ $this->form }}
 
-                        <div class="mt-5 text-right">
+                        <div class="mt-5 text-end">
                             <x-filament::button type="submit" wire:loading.attr="disabled">
                                 <x-shopper::loader wire:loading wire:target="save" class="text-white" />
                                 {{ __('shopper::forms.actions.update') }}

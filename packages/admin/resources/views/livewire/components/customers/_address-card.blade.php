@@ -38,7 +38,7 @@
         @if ($address->phone_number)
             <div class="text-sh-fg-secondary inline-flex items-center gap-2 text-sm">
                 <x-untitledui-phone class="text-sh-fg-muted size-4" aria-hidden="true" />
-                <span>{{ $address->phone_number }}</span>
+                <bdi>{{ $address->phone_number }}</bdi>
             </div>
         @endif
     </div>

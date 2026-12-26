@@ -3,7 +3,7 @@
         <h4 class="text-sh-fg text-sm leading-5 font-medium">
             {{ __('shopper::pages/products.quantity_inventory') }}
         </h4>
-        <div class="ml-4 flex items-center">
+        <div class="ms-4 flex items-center">
             @if ($this->stockAction->isVisible())
                 {{ $this->stockAction }}
             @endif
@@ -18,7 +18,7 @@
                 <x-shopper::tables.table-head>
                     {{ __('shopper::pages/products.inventory_name') }}
                 </x-shopper::tables.table-head>
-                <x-shopper::tables.table-head class="text-right">
+                <x-shopper::tables.table-head class="text-end">
                     {{ __('shopper::words.available') }}
                 </x-shopper::tables.table-head>
             </thead>
@@ -36,8 +36,8 @@
                                 @endif
                             </div>
                         </x-shopper::tables.table-cell>
-                        <x-shopper::tables.table-cell class="text-right">
-                            {{ $variant->stockInventory($inventory->id) }}
+                        <x-shopper::tables.table-cell class="text-end">
+                            <bdi>{{ $variant->stockInventory($inventory->id) }}</bdi>
                         </x-shopper::tables.table-cell>
                     </tr>
                 @endforeach

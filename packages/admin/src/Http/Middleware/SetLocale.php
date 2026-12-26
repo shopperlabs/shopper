@@ -6,6 +6,7 @@ namespace Shopper\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Laravelcm\LivewireSlideOvers\Position;
 
 class SetLocale
 {
@@ -16,6 +17,10 @@ class SetLocale
 
         if (in_array($locale, $available, strict: true)) {
             app()->setLocale($locale);
+        }
+
+        if (__('filament-panels::layout.direction') === 'rtl') {
+            config(['livewire-slide-over.position' => Position::Left]);
         }
 
         return $next($request);

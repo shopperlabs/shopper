@@ -111,12 +111,12 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                     ]),
                 TextColumn::make('usage_limit')
                     ->label(__('shopper::pages/discounts.usage_limits'))
-                    ->alignRight()
+                    ->alignEnd()
                     ->toggleable()
                     ->sortable(),
                 TextColumn::make('total_use')
                     ->label(__('shopper::pages/discounts.total_use'))
-                    ->alignRight()
+                    ->alignEnd()
                     ->sortable(),
                 TextColumn::make('zone.name')
                     ->label(__('shopper::pages/settings/zones.single'))

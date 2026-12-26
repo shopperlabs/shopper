@@ -30,7 +30,7 @@
                 />
 
                 <span
-                    class="bg-primary-500 absolute top-2 left-2 hidden size-6 items-center justify-center rounded-full text-white shadow-sm peer-checked:flex"
+                    class="bg-primary-500 absolute start-2 top-2 hidden size-6 items-center justify-center rounded-full text-white shadow-sm peer-checked:flex"
                 >
                     <x-filament::icon icon="untitledui-check" class="size-3.5" />
                 </span>

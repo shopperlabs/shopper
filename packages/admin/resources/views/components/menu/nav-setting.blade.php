@@ -23,10 +23,10 @@
 
     @if (! $url)
         <span
-            class="bg-sh-muted text-sh-fg-secondary ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+            class="bg-sh-muted text-sh-fg-secondary ms-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
         >
             <svg
-                class="text-sh-fg-muted mr-1.5 -ml-0.5 size-2"
+                class="text-sh-fg-muted -ms-0.5 me-1.5 size-2"
                 fill="currentColor"
                 viewBox="0 0 8 8"
                 aria-hidden="true"

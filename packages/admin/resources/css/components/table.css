@@ -23,7 +23,7 @@
     }
 
     .fi-ta-filters-dropdown {
-      @apply pr-3;
+      @apply pe-3;
     }
   }
 

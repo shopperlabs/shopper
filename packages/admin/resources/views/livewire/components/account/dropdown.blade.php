@@ -18,7 +18,7 @@
             x-transition:leave-end="scale-95 transform opacity-0"
             @click.outside="dropdownOpen = false"
             x-cloak
-            class="bg-sh-card ring-sh-border absolute top-10 right-2 z-50 w-74 origin-top-right overflow-hidden rounded-xl shadow-md ring-1"
+            class="bg-sh-card ring-sh-border absolute end-2 top-10 z-50 w-74 origin-top-right overflow-hidden rounded-xl shadow-md ring-1 rtl:origin-top-left"
             x-ref="items"
             role="menu"
             aria-orientation="vertical"

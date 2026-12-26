@@ -37,7 +37,7 @@
                                             {{ $inventory->name }}
                                         </p>
                                         @if ($inventory->is_default)
-                                            <div class="ml-2 flex shrink-0">
+                                            <div class="ms-2 flex shrink-0">
                                                 <x-filament::badge color="gray">
                                                     {{ __('shopper::words.default') }}
                                                 </x-filament::badge>
@@ -69,7 +69,9 @@
                                                     class="text-sh-fg-muted size-5 shrink-0"
                                                     aria-hidden="true"
                                                 />
-                                                {{ $inventory->phone_number ?? __('shopper::words.number_not_set') }}
+                                                <bdi>
+                                                    {{ $inventory->phone_number ?? __('shopper::words.number_not_set') }}
+                                                </bdi>
                                             </div>
                                         </div>
                                         <div class="text-sh-fg-muted mt-2 flex items-center text-sm sm:mt-0">
@@ -77,7 +79,7 @@
                                                 class="text-sh-fg-muted size-5 shrink-0"
                                                 aria-hidden="true"
                                             />
-                                            <span class="ml-2">
+                                            <span class="ms-2">
                                                 {{ __('shopper::words.added_on') }}
                                                 <time
                                                     class="capitalize"
