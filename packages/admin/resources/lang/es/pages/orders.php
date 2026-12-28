@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'No hay información disponible para este cliente',
     'no_customer' => 'Cliente desconocido',
 
+    'cancellation' => [
+        'by' => 'Cancelado el :date por :name',
+        'on' => 'Cancelado el :date',
+        'note' => 'Motivo (opcional)',
+        'note_help' => 'Solo se muestra aquí, nunca al cliente.',
+    ],
+
     'modals' => [
         'archived_number' => 'Pedido archivado :number',
         'archived_notice' => 'El pedido se archivará. Un pago aún no cobrado se libera, y los artículos aún no enviados o devueltos vuelven al stock. Un pedido aún no cancelado, sin ningún artículo entregado ni devuelto, se cancela primero. Esta acción no se puede deshacer.',

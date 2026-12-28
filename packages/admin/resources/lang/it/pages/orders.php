@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'Nessuna informazione disponibile per questo cliente',
     'no_customer' => 'Cliente sconosciuto',
 
+    'cancellation' => [
+        'by' => 'Annullato il :date da :name',
+        'on' => 'Annullato il :date',
+        'note' => 'Motivo (facoltativo)',
+        'note_help' => 'Visibile solo qui, mai al cliente.',
+    ],
+
     'modals' => [
         'archived_number' => 'Ordine archiviato :number',
         'archived_notice' => 'L\'ordine sarà archiviato. Un pagamento non ancora incassato viene rilasciato e gli articoli non ancora spediti o restituiti tornano in giacenza. Un ordine non ancora annullato, senza articoli consegnati o restituiti, viene prima annullato. Questa azione non può essere annullata.',

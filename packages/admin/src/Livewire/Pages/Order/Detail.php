@@ -9,6 +9,7 @@ use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
@@ -84,8 +85,15 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->modalHeading(__('shopper::pages/orders.modals.cancel_heading', ['number' => $this->order->number]))
             ->modalDescription(__('shopper::pages/orders.modals.cancel_notice'))
             ->modalSubmitActionLabel(__('shopper::forms.actions.confirm'))
-            ->action(function (Action $action): void {
-                $this->cancel($action);
+            ->schema([
+                Textarea::make('note')
+                    ->label(__('shopper::pages/orders.cancellation.note'))
+                    ->helperText(__('shopper::pages/orders.cancellation.note_help'))
+                    ->rows(3)
+                    ->maxLength(1000),
+            ])
+            ->action(function (array $data, Action $action): void {
+                $this->cancel($action, $data['note'] ?? null);
 
                 $this->dispatch('order.updated');
 
@@ -383,10 +391,10 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
             ->title(__('shopper::pages/orders.show_title', ['number' => $this->order->number]));
     }
 
-    private function cancel(Action $action): void
+    private function cancel(Action $action, ?string $note): void
     {
         try {
-            if (resolve(CancelOrderAction::class)->execute($this->order)
+            if (resolve(CancelOrderAction::class)->execute($this->order, $note)
                 || $this->order->refresh()->status === OrderStatus::Cancelled
             ) {
                 return;

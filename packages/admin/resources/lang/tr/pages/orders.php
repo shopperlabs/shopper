@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'Bu müşteri için bilgi mevcut değil',
     'no_customer' => 'Bilinmeyen Müşteri',
 
+    'cancellation' => [
+        'by' => ':date tarihinde :name tarafından iptal edildi',
+        'on' => ':date tarihinde iptal edildi',
+        'note' => 'Neden (isteğe bağlı)',
+        'note_help' => 'Yalnızca burada görünür, müşteriye asla gösterilmez.',
+    ],
+
     'modals' => [
         'archived_number' => 'Arşivlenen sipariş :number',
         'archived_notice' => 'Sipariş arşivlenecek. Henüz tahsil edilmemiş ödeme serbest bırakılır, henüz kargoya verilmemiş veya iade edilmiş ürünler stoğa geri eklenir. Henüz iptal edilmemiş ve hiçbir ürünü teslim edilmemiş veya iade edilmemiş bir sipariş önce iptal edilir. Bu işlem geri alınamaz.',

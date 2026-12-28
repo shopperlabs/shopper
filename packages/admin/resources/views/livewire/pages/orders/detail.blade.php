@@ -154,6 +154,19 @@
                     </span>
                 @endif
             </div>
+            @if ($order->cancelled_at)
+                <p class="text-sh-fg-muted text-sm wrap-anywhere">
+                    {{
+                        $order->cancelledBy
+                            ? __('shopper::pages/orders.cancellation.by', ['date' => $order->cancelled_at->translatedFormat('M j, Y'), 'name' => $order->cancelledBy->full_name])
+                            : __('shopper::pages/orders.cancellation.on', ['date' => $order->cancelled_at->translatedFormat('M j, Y')])
+                    }}
+                    @if ($order->cancellation_note)
+                        &middot;
+                        <span class="text-sh-fg-secondary">{{ $order->cancellation_note }}</span>
+                    @endif
+                </p>
+            @endif
         </x-shopper::container>
     </div>
 

@@ -52,6 +52,8 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read CarbonInterface $updated_at
  * @property-read ?CarbonInterface $deleted_at
  * @property-read ?CarbonInterface $cancelled_at
+ * @property-read ?int $cancelled_by
+ * @property-read ?string $cancellation_note
  * @property-read ?CarbonInterface $archived_at
  * @property-read OrderStatus $status
  * @property-read PaymentStatus $payment_status
@@ -68,6 +70,7 @@ use Shopper\Core\Traits\HasPaymentStatusTransitions;
  * @property-read ?Channel $channel
  * @property-read ?static $parent
  * @property-read ?Model $customer
+ * @property-read ?Model $cancelledBy
  * @property-read Collection<int, OrderItem> $items
  * @property-read Collection<int, OrderPromotion> $promotions
  * @property-read Collection<int, OrderShipping> $shippings
@@ -237,6 +240,14 @@ class Order extends Model implements OrderContract
     public function customer(): BelongsTo
     {
         return $this->belongsTo(config('auth.providers.users.model'), 'customer_id');
+    }
+
+    /**
+     * @return BelongsTo<Model, $this>
+     */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(config('auth.providers.users.model'), 'cancelled_by');
     }
 
     /**

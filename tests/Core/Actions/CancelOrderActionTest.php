@@ -11,6 +11,7 @@ use Shopper\Core\Enum\ShippingStatus;
 use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Models\Order;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
+use Tests\Core\Stubs\User;
 
 uses(Tests\Core\TestCase::class);
 
@@ -30,6 +31,35 @@ describe(CancelOrderAction::class, function (): void {
 
         Event::assertDispatchedTimes(OrderCancelled::class, 1);
         Event::assertDispatched(OrderCancelled::class, fn (OrderCancelled $event): bool => $event->order->is($order));
+    });
+
+    it('records who cancelled the order and why', function (): void {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $order = Order::factory()->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        resolve(CancelOrderAction::class)->execute($order, 'Out of stock');
+
+        expect($order->cancelledBy->is($user))->toBeTrue()
+            ->and($order->cancellation_note)->toBe('Out of stock');
+    });
+
+    it('records no author when nobody is signed in', function (): void {
+        $order = Order::factory()->create([
+            'status' => OrderStatus::Processing,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        resolve(CancelOrderAction::class)->execute($order);
+
+        expect($order->cancelled_at)->not->toBeNull()
+            ->and($order->cancelled_by)->toBeNull();
     });
 
     it('rechecks the stored order, so an order archived meanwhile is never cancelled again', function (): void {

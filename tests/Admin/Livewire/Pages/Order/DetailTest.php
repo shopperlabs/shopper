@@ -110,6 +110,22 @@ describe(Detail::class, function (): void {
         expect($order->status)->toBe(OrderStatus::Cancelled);
     });
 
+    it('shows who cancelled the order and the reason given', function (): void {
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->callAction('cancelOrder', data: ['note' => 'Ordered twice'])
+            ->assertSee('Ordered twice')
+            ->assertSee(__('shopper::pages/orders.cancellation.by', [
+                'date' => now()->translatedFormat('M j, Y'),
+                'name' => $this->user->full_name,
+            ]));
+    });
+
     it('starts processing when calling `startProcessing` action', function (): void {
         $order = Order::factory()->hasItems(1)->create([
             'status' => OrderStatus::New,

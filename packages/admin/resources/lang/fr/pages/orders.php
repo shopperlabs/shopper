@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'Aucune informations disponible à propos de ce client',
     'no_customer' => 'Client inconnu',
 
+    'cancellation' => [
+        'by' => 'Annulée le :date par :name',
+        'on' => 'Annulée le :date',
+        'note' => 'Motif (facultatif)',
+        'note_help' => 'Affiché uniquement ici, jamais au client.',
+    ],
+
     'modals' => [
         'archived_number' => 'Archivé la commande :number',
         'archived_notice' => "La commande sera archivée. Un paiement pas encore encaissé est libéré, et les articles pas encore expédiés ou retournés sont remis en stock. Une commande non annulée, dont aucun article n'a été livré ni retourné, est d'abord annulée. Cette action est irréversible.",

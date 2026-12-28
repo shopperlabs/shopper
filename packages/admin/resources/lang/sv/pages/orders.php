@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'Ingen information tillgänglig för denna kund',
     'no_customer' => 'Okänd kund',
 
+    'cancellation' => [
+        'by' => 'Avbruten :date av :name',
+        'on' => 'Avbruten :date',
+        'note' => 'Orsak (valfritt)',
+        'note_help' => 'Visas bara här, aldrig för kunden.',
+    ],
+
     'modals' => [
         'archived_number' => 'Arkiverad order :number',
         'archived_notice' => 'Ordern arkiveras. En betalning som ännu inte debiterats släpps, och artiklar som ännu inte skickats eller som returnerats återförs till lagret. En order som inte är avbruten och där ingen artikel har levererats eller returnerats avbryts först. Denna åtgärd kan inte ångras.',

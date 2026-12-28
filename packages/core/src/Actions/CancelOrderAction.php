@@ -16,9 +16,11 @@ final readonly class CancelOrderAction
     public function __construct(private PaymentSessionGateway $payments) {}
 
     /**
+     * The author is the signed-in user, or nobody when the order is cancelled by a scheduled command.
+     *
      * @throws PaymentProviderUnavailableException
      */
-    public function execute(Order $order): bool
+    public function execute(Order $order, ?string $note = null): bool
     {
         if (! $order->canBeCancelled()) {
             return false;
@@ -31,7 +33,7 @@ final readonly class CancelOrderAction
             return false;
         }
 
-        $cancelled = DB::transaction(function () use ($order): bool {
+        $cancelled = DB::transaction(function () use ($order, $note): bool {
             /** @var Order|null $locked */
             $locked = resolve(Order::class)::query()->lockForUpdate()->find($order->getKey());
 
@@ -41,6 +43,11 @@ final readonly class CancelOrderAction
             ) {
                 return false;
             }
+
+            $locked->fill([
+                'cancelled_by' => auth()->id(),
+                'cancellation_note' => $note,
+            ]);
 
             $locked->transitionTo(OrderStatus::Cancelled);
 

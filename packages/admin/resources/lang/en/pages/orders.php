@@ -47,6 +47,13 @@ return [
     'customer_infos_empty' => 'No information available for this customer',
     'no_customer' => 'Unknown customer',
 
+    'cancellation' => [
+        'by' => 'Cancelled on :date by :name',
+        'on' => 'Cancelled on :date',
+        'note' => 'Reason (optional)',
+        'note_help' => 'Only shown here, never to the customer.',
+    ],
+
     'modals' => [
         'archived_number' => 'Archived order :number',
         'archived_notice' => 'The order will be archived. A payment not yet collected is released, and the items not yet shipped or sent back go back to stock. An order not yet cancelled, with no item delivered or returned, is cancelled first. This action cannot be undone.',
