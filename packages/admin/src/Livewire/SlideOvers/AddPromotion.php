@@ -220,7 +220,7 @@ class AddPromotion extends SlideOverComponent implements HasActions, HasSchemas
                                     DateTimePicker::make('start_at')
                                         ->label(__('shopper::pages/discounts.start_date'))
                                         ->required()
-                                        ->minDate(now())
+                                        ->minDate(today())
                                         ->native(false),
                                     DateTimePicker::make('end_at')
                                         ->label(__('shopper::pages/discounts.end_date'))
