@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Shopper\Livewire\Components\Orders;
 
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -33,7 +33,7 @@ class OrderItems extends Component
                 ->items()
                 // A product deleted after the sale keeps its thumbnail on the order.
                 ->with([
-                    'product' => fn (MorphTo $product) => $product->withoutGlobalScopes([SoftDeletingScope::class]),
+                    'product' => fn (Relation $product) => $product->withoutGlobalScopes([SoftDeletingScope::class]),
                     'product.media',
                     'product.prices',
                 ])
