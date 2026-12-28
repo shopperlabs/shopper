@@ -108,7 +108,7 @@ return [
     'collapse' => 'Comprimi',
     'expand' => 'Espandi',
     'all' => 'Tutto',
-    'open' => 'Apri',
+    'open' => 'Aperti',
     'fulfilled' => 'Evaso',
     'actions' => 'Azioni',
 
