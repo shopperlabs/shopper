@@ -15,8 +15,8 @@
     <div class="flex items-center gap-2">
         <img
             class="size-8 rounded-full object-cover"
-            src="{{ $firstItem->product?->getThumbnailUrl() }}"
-            alt="Avatar {{ $firstItem->product?->name }}"
+            src="{{ $firstItem->product?->getThumbnailUrl() ?? shopper_fallback_url() }}"
+            alt="{{ $firstItem->name }}"
         />
 
         <span

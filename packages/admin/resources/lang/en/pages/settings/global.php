@@ -45,16 +45,6 @@ return [
         'remove_stock' => 'The stock held at this location (:count units) and its stock history will be deleted.',
     ],
 
-    'analytics' => [
-        'google' => 'Google Analytics',
-        'google_description' => 'Google Analytics allows you to track visitors to your site and generates reports that will help you with your marketing.',
-        'gtag' => 'Google Tag Manager',
-        'gtag_description' => 'Google Tag Manager allows marketing managers to easily add tags (Analytics, remarketing, etc.)',
-        'pixel' => 'Facebook Pixel',
-        'pixel_description' => 'Facebook Pixel helps you create ad campaigns to find new customers who are most like your buyers.',
-        'no_json' => 'No json file added',
-    ],
-
     'legal' => [
         'title' => 'Legal policy',
         'refund' => 'Refund policy',

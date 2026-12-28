@@ -26,8 +26,6 @@ return [
         'password' => 'La contraseña no coincide con nuestros registros.',
     ],
 
-    'analytics' => 'Tus configuraciones de análisis se han actualizado correctamente',
-
     'store_info' => 'La información de la tienda se ha actualizado exitosamente',
 
     'inventory' => [

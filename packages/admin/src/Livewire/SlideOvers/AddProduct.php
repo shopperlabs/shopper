@@ -146,7 +146,6 @@ class AddProduct extends SlideOverComponent implements HasActions, HasSchemas
                                     DateTimePicker::make('published_at')
                                         ->label(__('shopper::forms.label.availability'))
                                         ->native(false)
-                                        // The picker fills midnight for the chosen day, so the limit is the day itself.
                                         ->minDate(today())
                                         ->helperText(__('shopper::pages/products.availability_description'))
                                         ->required(),

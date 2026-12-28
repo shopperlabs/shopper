@@ -12,8 +12,6 @@ return [
     'staff_description' => 'Personelin mağazanızda neleri görebileceğini veya yapabileceğini görüntüleyin ve yönetin.',
     'location' => 'Envanterler',
     'location_description' => 'Envanter stokladığınız ve ürün sattığınız yerleri yönetin.',
-    'analytic' => 'Analitik',
-    'analytic_description' => 'Trafiğinizin nereden geldiğini daha iyi anlamak için kurulum yapın.',
     'payment' => 'Ödeme yöntemleri',
     'payment_description' => 'Müşterileriniz için farklı ödeme yöntemleri ekleyin.',
     'legal' => 'Yasal',

@@ -26,8 +26,6 @@ return [
         'password' => 'This password does not match our records.',
     ],
 
-    'analytics' => 'Your analytics configurations have been correctly updated',
-
     'store_info' => 'Shop informations have been successfully updated',
 
     'inventory' => [

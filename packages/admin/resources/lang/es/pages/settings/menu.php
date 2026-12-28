@@ -12,8 +12,6 @@ return [
     'staff_description' => 'Ver y gestionar lo que el personal puede ver o hacer en tu tienda.',
     'location' => 'Inventarios',
     'location_description' => 'Gestiona los lugares donde almacenas inventario y vendes productos.',
-    'analytic' => 'Análisis',
-    'analytic_description' => 'Configura para obtener una mejor comprensión de dónde proviene tu tráfico.',
     'payment' => 'Métodos de pago',
     'payment_description' => 'Añade diferentes métodos de pago para tus clientes.',
     'legal' => 'Legal',

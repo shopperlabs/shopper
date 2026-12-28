@@ -26,8 +26,6 @@ return [
         'password' => 'Detta lösenord matchar inte våra uppgifter.',
     ],
 
-    'analytics' => 'Analyskonfigurationerna har uppdaterats',
-
     'store_info' => 'Butiksinformationen har uppdaterats',
 
     'inventory' => [

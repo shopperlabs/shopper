@@ -12,8 +12,6 @@ return [
     'staff_description' => 'View and manage what staff can see or do in your store.',
     'location' => 'Inventories',
     'location_description' => 'Manage the places you stock inventory and sell products.',
-    'analytic' => 'Analytics',
-    'analytic_description' => 'Setup to get a better understanding of where your traffic is coming from.',
     'payment' => 'Payment methods',
     'payment_description' => 'Add different payment methods for your customers.',
     'legal' => 'Legal',

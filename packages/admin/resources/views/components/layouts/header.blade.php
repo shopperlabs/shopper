@@ -49,6 +49,7 @@
         <a
             href="{{ url('/') }}"
             target="_blank"
+            aria-label="{{ __('shopper::layout.view_site') }}"
             class="text-sh-header-fg-muted hover:text-sh-header-fg hover:bg-sh-header-hover inline-flex items-center rounded-lg p-1"
         >
             <x-phosphor-google-chrome-logo class="size-6.5" stroke-width="1.5" aria-hidden="true" />

@@ -26,8 +26,6 @@ return [
         'password' => 'Ce mot de passe ne correspond pas à nos archives',
     ],
 
-    'analytics' => 'Vos configurations analytiques ont été correctement mises à jour',
-
     'store_info' => 'Les informations sur le magasin ont été mises à jour avec succès',
 
     'inventory' => [

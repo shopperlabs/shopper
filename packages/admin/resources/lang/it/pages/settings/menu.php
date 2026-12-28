@@ -12,8 +12,6 @@ return [
     'staff_description' => 'Visualizza e gestisci cosa il personale può vedere o fare nel tuo negozio.',
     'location' => 'Inventari',
     'location_description' => 'Gestisci i luoghi in cui tieni l\'inventario e vendi i prodotti.',
-    'analytic' => 'Analytics',
-    'analytic_description' => 'Configura per comprendere meglio da dove proviene il tuo traffico.',
     'payment' => 'Metodi di pagamento',
     'payment_description' => 'Aggiungi diversi metodi di pagamento per i tuoi clienti.',
     'legal' => 'Legale',

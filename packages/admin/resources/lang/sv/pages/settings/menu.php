@@ -12,8 +12,6 @@ return [
     'staff_description' => 'Visa och hantera vad personal kan se eller göra i butiken.',
     'location' => 'Lagerplatser',
     'location_description' => 'Hantera platser där lager förvaras och produkter säljs.',
-    'analytic' => 'Analys',
-    'analytic_description' => 'Konfigurera för att få en bättre förståelse för var trafiken kommer ifrån.',
     'payment' => 'Betalsätt',
     'payment_description' => 'Lägg till olika betalsätt för kunder.',
     'legal' => 'Rättsligt',

@@ -9,7 +9,6 @@
         ></div>
     @endif
 
-    {{-- Not sticky on phones, where the wrapped header would cover half of the screen. --}}
     <div class="bg-sh-surface top-0 z-10 pt-8 backdrop-blur-lg md:sticky">
         <x-shopper::container class="border-sh-border space-y-2 border-b pb-5">
             <div class="justify-between space-y-3 lg:flex lg:items-center lg:space-y-0">
@@ -56,7 +55,6 @@
                         @endif
 
                         @php
-                            // The group renders its trigger even with nothing to show, which opens an empty menu.
                             $moreActions = array_filter(
                                 [
                                     $this->startProcessingAction,
@@ -179,7 +177,9 @@
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_MAIN_AFTER) }}
             </div>
 
-            <div class="border-sh-border min-w-0 border-t py-2 wrap-anywhere sm:col-span-2 sm:border-s sm:border-t-0 sm:ps-6">
+            <div
+                class="border-sh-border min-w-0 border-t py-2 wrap-anywhere sm:col-span-2 sm:border-s sm:border-t-0 sm:ps-6"
+            >
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_SIDEBAR_BEFORE) }}
 
                 <livewire:shopper-order-customer :$order />

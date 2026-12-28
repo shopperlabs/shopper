@@ -26,8 +26,6 @@ return [
         'password' => 'Questa password non corrisponde ai nostri record.',
     ],
 
-    'analytics' => 'Le tue configurazioni di analisi sono state aggiornate correttamente',
-
     'store_info' => 'Le informazioni del negozio sono state aggiornate correttamente',
 
     'inventory' => [

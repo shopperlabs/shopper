@@ -45,16 +45,6 @@ return [
         'remove_stock' => 'Le stock de cet emplacement (:count unités) et son historique seront supprimés.',
     ],
 
-    'analytics' => [
-        'google' => 'Google Analytics',
-        'google_description' => 'Google Analytics vous permet de suivre les visiteurs de votre site et de générer des rapports qui vous aideront dans votre marketing.',
-        'gtag' => 'Google Tag Manager',
-        'gtag_description' => 'Google Tag Manager permet aux responsables marketing d\'ajouter facilement des balises (Analytics, remarketing, etc.).',
-        'pixel' => 'Facebook Pixel',
-        'pixel_description' => 'Facebook Pixel vous aide à créer des campagnes publicitaires pour trouver de nouveaux clients qui ressemblent le plus à vos acheteurs.',
-        'no_json' => 'Aucun fichier json n\'a été ajouté',
-    ],
-
     'legal' => [
         'title' => 'Politique juridique',
         'refund' => 'Politique de remboursement',
