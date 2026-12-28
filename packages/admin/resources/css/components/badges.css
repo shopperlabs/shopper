@@ -1,3 +1,7 @@
+.fi-badge {
+  @apply max-w-full shrink-0;
+}
+
 .sh-sidebar .sh-sidebar-item-badge {
   @apply inline-flex min-w-5 items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset;
 

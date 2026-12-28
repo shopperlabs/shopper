@@ -25,7 +25,7 @@
                 type="button"
                 wire:click="$set('{{ $attributes->wire('model')->value() }}', '{{ $key }}')"
                 @class([
-                    'group relative flex items-center gap-x-2 px-3 text-sm font-medium whitespace-nowrap transition outline-none',
+                    'group relative flex shrink-0 items-center gap-x-2 px-3 text-sm font-medium whitespace-nowrap transition outline-none',
                     'pt-1 pb-3' => ! $toolbar,
                     'focus-visible:ring-primary-500 rounded-md py-1 focus-visible:ring-2' => $toolbar,
                     'text-primary-600 dark:text-primary-400' => $isActive && ! $toolbar,
