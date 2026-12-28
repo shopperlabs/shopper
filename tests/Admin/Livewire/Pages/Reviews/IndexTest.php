@@ -327,6 +327,23 @@ describe(Index::class, function (): void {
             ->toBe([$author->id => $author->full_name]);
     });
 
+    it('opens the product filter on the ten latest reviewed products', function (): void {
+        $reviewed = Product::factory()->count(11)->create();
+        $reviewed->each(fn (Product $product) => Review::factory()->create([
+            'reviewrateable_id' => $product->id,
+            'reviewrateable_type' => $product->getMorphClass(),
+        ]));
+        Product::factory()->count(10)->create();
+
+        $component = Livewire::test(Index::class)
+            ->loadTable()
+            ->filterTable('reviewrateable_id', [$reviewed->first()->id])
+            ->assertSeeText(__('shopper::words.product').': '.$reviewed->first()->name);
+
+        expect(array_keys($component->instance()->getTable()->getFilter('reviewrateable_id')->getOptions()))
+            ->toBe($reviewed->pluck('id')->reverse()->take(10)->values()->all());
+    });
+
     it('lists reviews whose product was deleted', function (): void {
         $product = Product::factory()->create();
 
