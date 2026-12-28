@@ -58,21 +58,31 @@
                             </div>
                         @endif
 
-                        <x-filament-actions::group
-                            :actions="[
-                                $this->startProcessingAction,
-                                $this->markPaidAction,
-                                $this->markCompleteAction,
-                                $this->cancelOrderAction,
-                            ]"
-                            :label="__('shopper::forms.actions.more_actions')"
-                            icon="untitledui-chevron-selector-vertical"
-                            color="gray"
-                            size="md"
-                            dropdown-width="sh-dropdown-width"
-                            dropdown-placement="bottom-start"
-                            :button="true"
-                        />
+                        @php
+                            // The group renders its trigger even with nothing to show, which opens an empty menu.
+                            $moreActions = array_filter(
+                                [
+                                    $this->startProcessingAction,
+                                    $this->markPaidAction,
+                                    $this->markCompleteAction,
+                                    $this->cancelOrderAction,
+                                ],
+                                fn (\Filament\Actions\Action $action): bool => $action->isVisible(),
+                            );
+                        @endphp
+
+                        @if ($moreActions)
+                            <x-filament-actions::group
+                                :actions="$moreActions"
+                                :label="__('shopper::forms.actions.more_actions')"
+                                icon="untitledui-chevron-selector-vertical"
+                                color="gray"
+                                size="md"
+                                dropdown-width="sh-dropdown-width"
+                                dropdown-placement="bottom-start"
+                                :button="true"
+                            />
+                        @endif
                     @endif
 
                     <span class="relative z-0 inline-flex">

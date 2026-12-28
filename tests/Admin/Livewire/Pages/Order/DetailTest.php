@@ -53,6 +53,23 @@ describe(Detail::class, function (): void {
             ->assertDontSee(route('shopper.customers.show', $admin));
     });
 
+    it('shows the more actions menu only when it has actions', function (): void {
+        $label = __('shopper::forms.actions.more_actions');
+        $open = Order::factory()->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+        $cancelled = Order::factory()->create([
+            'status' => OrderStatus::Cancelled,
+            'payment_status' => PaymentStatus::Voided,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+
+        Livewire::test(Detail::class, ['order' => $open])->assertSee($label);
+        Livewire::test(Detail::class, ['order' => $cancelled])->assertDontSee($label);
+    });
+
     it('loads order with relationships on mount', function (): void {
         $order = Order::factory()->hasItems(1)->create();
 
