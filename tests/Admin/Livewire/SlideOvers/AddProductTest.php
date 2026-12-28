@@ -38,6 +38,21 @@ describe(AddProduct::class, function (): void {
         expect(Product::query()->count())->toBe(0);
     });
 
+    it('accepts today picked from the calendar as availability date', function (): void {
+        $this->travelTo(now()->setTime(12, 0));
+
+        Livewire::test(AddProduct::class)
+            ->fillForm([
+                'type' => ProductType::Variant(),
+                'name' => fake()->name(),
+                'slug' => fake()->unique()->slug(),
+                'is_visible' => true,
+                'published_at' => today()->toDateTimeString(),
+            ])
+            ->call('store')
+            ->assertHasNoFormErrors();
+    });
+
     it('create a new product', function (): void {
         Livewire::test(AddProduct::class)
             ->fillForm([

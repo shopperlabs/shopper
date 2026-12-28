@@ -75,7 +75,7 @@ class AddCollectionForm extends SlideOverComponent implements HasActions, HasSch
                             ->native(false)
                             ->required()
                             ->default(now())
-                            ->minDate(now()->subHour())
+                            ->minDate(today())
                             ->helperText(__('shopper::pages/collections.availability_description')),
                         Radio::make('type')
                             ->label(__('shopper::pages/collections.filter_type'))
