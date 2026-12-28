@@ -1,16 +1,16 @@
 name: Builds assets
 
 on:
-  pull_request:
+  push:
     branches:
       - 3.x
-    types:
-      - closed
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
   npm-build:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
