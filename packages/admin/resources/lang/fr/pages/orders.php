@@ -45,7 +45,7 @@ return [
     'customer_orders' => 'il a déjà passé :number commande(s)',
     'customer_infos' => 'Informations du client',
     'customer_infos_empty' => 'Aucune informations disponible à propos de ce client',
-    'no_customer' => 'Customer not available',
+    'no_customer' => 'Client inconnu',
 
     'modals' => [
         'archived_number' => 'Archivé la commande :number',
