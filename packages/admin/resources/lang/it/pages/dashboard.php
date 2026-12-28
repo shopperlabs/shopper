@@ -68,6 +68,11 @@ return [
         'empty' => 'Ancora nessun ordine.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Scorte basse',
+        'description' => 'Prodotti arrivati alla giacenza di sicurezza.',
+    ],
+
     'top_products' => [
         'heading' => 'Prodotti più venduti',
         'view_all' => 'Visualizza tutti',

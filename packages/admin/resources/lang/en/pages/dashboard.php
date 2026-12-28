@@ -68,6 +68,11 @@ return [
         'empty' => 'No orders yet.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Low Stock',
+        'description' => 'Products that reached their safety stock.',
+    ],
+
     'top_products' => [
         'heading' => 'Top Selling Products',
         'view_all' => 'View all',

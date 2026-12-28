@@ -68,6 +68,11 @@ return [
         'empty' => 'Inga beställningar ännu.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Lågt lager',
+        'description' => 'Produkter som har nått sitt säkerhetslager.',
+    ],
+
     'top_products' => [
         'heading' => 'Mest sålda produkter',
         'view_all' => 'Visa alla',

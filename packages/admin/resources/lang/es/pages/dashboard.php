@@ -68,6 +68,11 @@ return [
         'empty' => 'Aún no hay pedidos.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Stock bajo',
+        'description' => 'Productos que han alcanzado su stock de seguridad.',
+    ],
+
     'top_products' => [
         'heading' => 'Productos más vendidos',
         'view_all' => 'Ver todos',

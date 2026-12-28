@@ -302,6 +302,7 @@ final class ShopperServiceProvider extends PackageServiceProvider
             'dashboard.stat-cards' => Components\Dashboard\StatCards::class,
             'dashboard.revenue-chart' => Components\Dashboard\RevenueChart::class,
             'dashboard.recent-orders' => Components\Dashboard\RecentOrders::class,
+            'dashboard.low-stock' => Components\Dashboard\LowStock::class,
             'dashboard.top-selling-products' => Components\Dashboard\TopSellingProducts::class,
             'initialize' => Pages\Initialization::class,
             'initialize-wizard' => Components\Initialization\InitializationWizard::class,

@@ -68,6 +68,11 @@ return [
         'empty' => 'Henüz sipariş yok.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Düşük Stok',
+        'description' => 'Güvenlik stoğuna ulaşan ürünler.',
+    ],
+
     'top_products' => [
         'heading' => 'En Çok Satan Ürünler',
         'view_all' => 'Tümünü gör',

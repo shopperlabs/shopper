@@ -68,6 +68,11 @@ return [
         'empty' => 'Aucune commande pour le moment.',
     ],
 
+    'low_stock' => [
+        'heading' => 'Stock faible',
+        'description' => 'Produits ayant atteint leur stock de sécurité.',
+    ],
+
     'top_products' => [
         'heading' => 'Produits les plus vendus',
         'view_all' => 'Voir tout',

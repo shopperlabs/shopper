@@ -19,6 +19,10 @@
 
                 <livewire:shopper-dashboard.recent-orders lazy />
             @endcan
+
+            @can('products.browse')
+                <livewire:shopper-dashboard.low-stock lazy />
+            @endcan
         </div>
     @endif
 
