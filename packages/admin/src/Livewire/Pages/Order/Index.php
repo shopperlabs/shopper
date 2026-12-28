@@ -23,6 +23,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Url;
 use Mckenziearts\Icons\Untitledui\Enums\Untitledui;
@@ -31,8 +32,12 @@ use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ShippingStatus;
 use Shopper\Core\Models\Contracts\Order;
+use Shopper\Core\Models\Contracts\Product;
+use Shopper\Core\Models\Contracts\ProductVariant;
 use Shopper\Core\Models\Currency;
+use Shopper\Core\Models\OrderItem;
 use Shopper\Livewire\Pages\AbstractPageComponent;
+use Shopper\Models\Contracts\ShopperUser;
 use Shopper\Traits\HandlesAuthorizationExceptions;
 
 class Index extends AbstractPageComponent implements HasActions, HasSchemas, HasTable
@@ -234,8 +239,49 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                         )),
                 SelectFilter::make('customer_id')
                     ->label(__('shopper::words.customer'))
-                    ->relationship('customer', 'first_name')
-                    ->searchable(),
+                    ->searchable()
+                    ->options(fn (): array => $this->customers()->limit(10)->get()->pluck('full_name', 'id')->all())
+                    ->getSearchResultsUsing(fn (string $search): array => collect(explode(' ', mb_trim($search)))
+                        ->reduce(fn (Builder $query, string $word): Builder => $query
+                            ->where(fn (Builder $query): Builder => $query
+                                ->whereLike('first_name', "%{$word}%")
+                                ->orWhereLike('last_name', "%{$word}%")), $this->customers())
+                        ->limit(50)
+                        ->get()
+                        ->pluck('full_name', 'id')
+                        ->all())
+                    ->getOptionLabelUsing(fn (int|string $value): ?string => $this->customerName($value))
+                    ->indicateUsing(function (array $state): ?string {
+                        $name = filled($state['value'] ?? null) ? $this->customerName($state['value']) : null;
+
+                        return $name === null ? null : __('shopper::words.customer').': '.$name;
+                    }),
+                SelectFilter::make('product')
+                    ->label(__('shopper::words.product'))
+                    ->multiple()
+                    ->searchable()
+                    ->options(fn (): array => $this->soldProducts()->limit(10)->pluck('name', 'id')->all())
+                    ->getSearchResultsUsing(fn (string $search): array => $this->soldProducts()
+                        ->where(fn (Builder $query): Builder => $query
+                            ->whereLike('name', "%{$search}%")
+                            ->orWhereLike('sku', "%{$search}%")
+                            ->orWhereHas('variants', fn (Builder $query): Builder => $query->whereLike('sku', "%{$search}%")))
+                        ->limit(50)
+                        ->pluck('name', 'id')
+                        ->all())
+                    ->getOptionLabelsUsing(fn (array $values): array => $this->productNames($values))
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['values'] ?? null,
+                        fn (Builder $query, array $ids): Builder => $query->whereHas(
+                            'items',
+                            fn (Builder $query): Builder => $this->whereProducts($query, $ids),
+                        ),
+                    ))
+                    ->indicateUsing(function (array $state): ?string {
+                        $names = $this->productNames($state['values'] ?? []);
+
+                        return $names === [] ? null : __('shopper::words.product').': '.collect($names)->join(', ', ' & ');
+                    }),
                 SelectFilter::make('status')
                     ->label(__('shopper::forms.label.status'))
                     ->options(OrderStatus::options())
@@ -294,5 +340,79 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
     {
         return view('shopper::livewire.pages.orders.index')
             ->title(__('shopper::pages/orders.menu'));
+    }
+
+    /**
+     * @return Builder<Model>
+     */
+    private function customers(): Builder
+    {
+        /** @var Model $user */
+        $user = resolve(config('auth.providers.users.model'));
+
+        return $user::query()->whereHas('orders')->latest('id');
+    }
+
+    private function customerName(int|string $id): ?string
+    {
+        /** @var (Model&ShopperUser)|null $customer */
+        $customer = $this->customers()->find($id);
+
+        return $customer?->full_name;
+    }
+
+    /**
+     * @param  array<int, int|string>  $ids
+     * @return array<int|string, string>
+     */
+    private function productNames(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return resolve(Product::class)::query()->withTrashed()->whereKey($ids)->pluck('name', 'id')->all();
+    }
+
+    /**
+     * @return Builder<covariant Model&Product>
+     */
+    private function soldProducts(): Builder
+    {
+        $product = resolve(Product::class);
+        $variant = resolve(ProductVariant::class);
+        $soldIds = fn (string $type): Builder => OrderItem::query()
+            ->select('product_id')
+            ->distinct()
+            ->where('product_type', $type);
+
+        return $product::query()
+            ->withTrashed()
+            ->where(fn (Builder $query): Builder => $query
+                ->whereIn('id', $soldIds($product->getMorphClass()))
+                ->orWhereIn('id', $variant::query()
+                    ->select('product_id')
+                    ->distinct()
+                    ->whereIn('id', $soldIds($variant->getMorphClass()))))
+            ->latest('id');
+    }
+
+    /**
+     * @param  Builder<Model>  $query
+     * @param  array<int, int|string>  $ids
+     * @return Builder<Model>
+     */
+    private function whereProducts(Builder $query, array $ids): Builder
+    {
+        $variant = resolve(ProductVariant::class);
+        $variantIds = $variant::query()->whereIn('product_id', $ids)->pluck('id');
+
+        return $query->where(fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->where('product_type', resolve(Product::class)->getMorphClass())
+                ->whereIn('product_id', $ids))
+            ->orWhere(fn (Builder $query): Builder => $query
+                ->where('product_type', $variant->getMorphClass())
+                ->whereIn('product_id', $variantIds)));
     }
 }
