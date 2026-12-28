@@ -29,7 +29,7 @@ final class CatalogSidebar extends AbstractAdminSidebar
                 if (Feature::enabled('attribute')) {
                     $item->item(__('shopper::pages/attributes.menu'), function (Item $item): void {
                         $item->weight(1);
-                        $item->setAuthorized($this->user->hasPermissionTo('products.browse') || $this->user->hasPermissionTo('attributes.browse'));
+                        $item->setAuthorized($this->user->hasPermissionTo('attributes.browse'));
                         $item->useSpa();
                         $item->route('shopper.attributes.index');
                     });
@@ -47,7 +47,7 @@ final class CatalogSidebar extends AbstractAdminSidebar
                 if (Feature::enabled('tag')) {
                     $item->item(__('shopper::pages/tags.menu'), function (Item $item): void {
                         $item->weight(3);
-                        $item->setAuthorized($this->user->hasPermissionTo('products.browse') || $this->user->hasPermissionTo('tags.browse'));
+                        $item->setAuthorized($this->user->hasPermissionTo('tags.browse'));
                         $item->useSpa();
                         $item->route('shopper.tags.index');
                     });
