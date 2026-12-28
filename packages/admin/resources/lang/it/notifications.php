@@ -92,10 +92,15 @@ return [
     ],
 
     'database' => [
+        'view_product' => 'Vedi prodotto',
         'view_products' => 'Visualizza prodotti',
         'product_import' => [
             'title' => 'Importazione prodotti completata',
             'body' => ':imported prodotti importati, :failed non riusciti.',
+        ],
+        'low_stock' => [
+            'title' => 'Giacenza bassa',
+            'body' => ':product: ne restano :stock, per una giacenza di sicurezza di :threshold.',
         ],
         'open' => 'Apri notifiche',
         'view_order' => 'Visualizza ordine',

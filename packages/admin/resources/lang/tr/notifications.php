@@ -92,10 +92,15 @@ return [
     ],
 
     'database' => [
+        'view_product' => 'Ürünü görüntüle',
         'view_products' => 'Ürünleri görüntüle',
         'product_import' => [
             'title' => 'Ürün içe aktarma tamamlandı',
             'body' => ':imported ürün içe aktarıldı, :failed başarısız oldu.',
+        ],
+        'low_stock' => [
+            'title' => 'Düşük stok',
+            'body' => ':product: :stock adet kaldı, güvenlik stoğu :threshold.',
         ],
         'open' => 'Bildirimleri aç',
         'view_order' => 'Siparişi görüntüle',

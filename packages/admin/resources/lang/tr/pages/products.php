@@ -14,7 +14,7 @@ return [
     'amount_price_help_text' => 'İndirimler öncesi satın alma fiyatı.',
     'compare_price_help_text' => 'Satın alma fiyatıyla karşılaştırma için önerilen satış fiyatı. Bu fiyat genellikle daha yüksektir',
     'cost_per_items_help_text' => 'Orijinal üretim fiyatı. Müşteriler bunu görmez',
-    'safety_security_help_text' => 'Güvenlik stoğu, ürün stoğunun yakında tükeneceği konusunda sizi uyaran limit stoktur.',
+    'safety_security_help_text' => 'Stok bu seviyeye düştüğünde yöneticiler e-posta alır. Uyarı almamak için 0 bırakın.',
     'quantity_inventory' => 'Miktar Envanteri',
     'manage_inventories' => 'Envanterleri Yönet',
     'inventory_name' => 'Envanter adı',

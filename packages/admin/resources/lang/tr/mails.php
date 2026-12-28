@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'Bu bağlantının süresi :count dakika içinde dolacak. Sonrasında şifremi unuttum sayfasından yeni bir bağlantı isteyin.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Düşük stok: :product',
+        'body' => 'Stok azaldı: :product ürününden :stock adet kaldı. Güvenlik stoğu: :threshold.',
+    ],
+
 ];

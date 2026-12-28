@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'Este enlace caduca en :count minutos. Después, solicita uno nuevo desde la página de contraseña olvidada.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Stock bajo: :product',
+        'body' => 'El stock de :product ha bajado a :stock. Su stock de seguridad es de :threshold.',
+    ],
+
 ];
