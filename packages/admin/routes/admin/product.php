@@ -18,6 +18,7 @@ Route::as('products.')->group(function (): void {
         Route::livewire('/{product}/edit/pricing', config('shopper.components.product.pages.product-pricing'))->name('edit.pricing');
         Route::livewire('/{product}/edit/shipping', config('shopper.components.product.pages.product-shipping'))->name('edit.shipping');
         Route::livewire('/{product}/edit/files', config('shopper.components.product.pages.product-files'))->name('edit.files');
+        Route::livewire('/{product}/edit/orders', config('shopper.components.product.pages.product-orders'))->name('edit.orders');
         Route::livewire('/{product}/edit/seo', config('shopper.components.product.pages.product-seo'))->name('edit.seo');
         Route::livewire('/{product}/edit/related', config('shopper.components.product.pages.product-related'))->name('edit.related');
     });

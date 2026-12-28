@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'Esta configuración se guardará para los próximos productos que crees.',
     'product_associations' => 'Asociaciones',
     'related_products' => 'Productos relacionados',
+    'orders' => [
+        'title' => 'Pedidos',
+        'description' => 'Todos los pedidos que incluyen este producto. Unidades vendidas, sin contar los pedidos cancelados: :number.',
+        'empty' => 'Este producto aún no se ha pedido.',
+    ],
     'quantity_available' => 'Cantidad Disponible',
     'current_qty_inventory' => 'Cantidad actual en este inventario',
     'stock_inventory_heading' => 'Stock e Inventario',

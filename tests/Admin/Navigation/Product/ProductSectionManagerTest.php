@@ -42,6 +42,7 @@ it('shows the right sections for a standard product', function (): void {
         'InventorySection',
         'PricingSection',
         'ShippingSection',
+        'OrdersSection',
         'SeoSection',
         'RelatedProductsSection',
     ]);
@@ -55,6 +56,7 @@ it('hides pricing and shows variants for a variant product', function (): void {
         'VariantsSection',
         'InventorySection',
         'ShippingSection',
+        'OrdersSection',
         'SeoSection',
         'RelatedProductsSection',
     ]);
@@ -68,6 +70,7 @@ it('shows files and hides shipping/variants for a virtual product', function ():
         'InventorySection',
         'PricingSection',
         'FilesSection',
+        'OrdersSection',
         'SeoSection',
         'RelatedProductsSection',
     ]);

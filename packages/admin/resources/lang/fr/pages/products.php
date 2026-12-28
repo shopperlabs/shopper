@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'Cette configuration sera sauvegardée pour les prochains produits que vous allez créer.',
     'product_associations' => 'Catégorisation',
     'related_products' => 'Produits apparentés',
+    'orders' => [
+        'title' => 'Commandes',
+        'description' => 'Toutes les commandes contenant ce produit. Unités vendues, hors commandes annulées : :number.',
+        'empty' => 'Ce produit n\'a pas encore été commandé.',
+    ],
     'quantity_available' => 'Quantité disponible',
     'current_qty_inventory' => 'Quantité actuelle de cet inventaire',
     'stock_inventory_heading' => 'Stock & Inventaire',

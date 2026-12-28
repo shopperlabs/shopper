@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'Denna konfiguration kommer att sparas för nästa produkter du skapar.',
     'product_associations' => 'Kopplingar',
     'related_products' => 'Relaterade produkter',
+    'orders' => [
+        'title' => 'Ordrar',
+        'description' => 'Alla ordrar som innehåller produkten. Sålda enheter, exklusive avbrutna ordrar: :number.',
+        'empty' => 'Produkten har inte beställts ännu.',
+    ],
     'quantity_available' => 'Tillgängligt antal',
     'current_qty_inventory' => 'Aktuellt antal på denna lagerplats',
     'stock_inventory_heading' => 'Lager & Saldo',

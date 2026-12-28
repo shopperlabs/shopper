@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'Questa configurazione sarà salvata per i prossimi prodotti che creerai.',
     'product_associations' => 'Associazioni',
     'related_products' => 'Prodotti correlati',
+    'orders' => [
+        'title' => 'Ordini',
+        'description' => 'Tutti gli ordini che contengono questo prodotto. Unità vendute, esclusi gli ordini annullati: :number.',
+        'empty' => 'Questo prodotto non è ancora stato ordinato.',
+    ],
     'quantity_available' => 'Quantità disponibile',
     'current_qty_inventory' => 'Quantità attuale in questo inventario',
     'stock_inventory_heading' => 'Giacenza e inventario',

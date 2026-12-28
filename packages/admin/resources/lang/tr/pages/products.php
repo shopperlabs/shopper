@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'Bu yapılandırma, oluşturacağınız sonraki ürünler için kaydedilecektir.',
     'product_associations' => 'İlişkilendirmeler',
     'related_products' => 'İlgili Ürünler',
+    'orders' => [
+        'title' => 'Siparişler',
+        'description' => 'Bu ürünün yer aldığı tüm siparişler. İptal edilenler hariç satılan adet: :number.',
+        'empty' => 'Bu ürün henüz sipariş edilmedi.',
+    ],
     'quantity_available' => 'Mevcut Miktar',
     'current_qty_inventory' => 'Bu envanterdeki mevcut miktar',
     'stock_inventory_heading' => 'Stok & Envanter',

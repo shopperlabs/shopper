@@ -32,6 +32,11 @@ return [
     'product_type_helpText' => 'This configuration will be saved for the next products you create.',
     'product_associations' => 'Associations',
     'related_products' => 'Related Products',
+    'orders' => [
+        'title' => 'Orders',
+        'description' => 'Every order this product was bought in. Units sold, cancelled orders excluded: :number.',
+        'empty' => 'This product has not been ordered yet.',
+    ],
     'quantity_available' => 'Quantity Available',
     'current_qty_inventory' => 'Current quantity on this inventory',
     'stock_inventory_heading' => 'Stock & Inventory',
