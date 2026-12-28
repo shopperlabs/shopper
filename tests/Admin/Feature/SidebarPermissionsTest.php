@@ -9,7 +9,6 @@ use Tests\Core\Stubs\User;
 uses(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
-    // The panel redirects to the store setup while these are missing.
     foreach (['email' => 'shop@example.com', 'street_address' => '1 Main Street'] as $key => $value) {
         Setting::query()->updateOrCreate(['key' => $key], ['display_name' => $key, 'value' => $value]);
     }

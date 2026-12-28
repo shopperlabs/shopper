@@ -45,16 +45,6 @@ return [
         'remove_stock' => 'La giacenza presente in questa sede (:count unità) e il relativo storico della giacenza verranno eliminati.',
     ],
 
-    'analytics' => [
-        'google' => 'Google Analytics',
-        'google_description' => 'Google Analytics ti consente di tracciare i visitatori del tuo sito e genera report che ti aiuteranno con il marketing.',
-        'gtag' => 'Google Tag Manager',
-        'gtag_description' => 'Google Tag Manager consente ai responsabili marketing di aggiungere facilmente tag (Analytics, remarketing, ecc.)',
-        'pixel' => 'Facebook Pixel',
-        'pixel_description' => 'Facebook Pixel ti aiuta a creare campagne pubblicitarie per trovare nuovi clienti più simili ai tuoi acquirenti.',
-        'no_json' => 'Nessun file json aggiunto',
-    ],
-
     'legal' => [
         'title' => 'Informative legali',
         'refund' => 'Politica di rimborso',

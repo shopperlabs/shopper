@@ -26,8 +26,6 @@ return [
         'password' => 'Bu şifre kayıtlarımızla eşleşmiyor.',
     ],
 
-    'analytics' => 'Analitik yapılandırmalarınız başarıyla güncellendi',
-
     'store_info' => 'Mağaza bilgileri başarıyla güncellendi',
 
     'inventory' => [

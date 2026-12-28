@@ -20,7 +20,6 @@
     <ul class="divide-sh-border mt-2 divide-y">
         @foreach ($items as $item)
             <li class="flex flex-wrap items-center justify-between gap-y-2 py-3" wire:key="order-item-{{ $item->id }}">
-                {{-- On phones the product takes its own line, so status and price do not crush its name. --}}
                 <div class="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-0">
                     <img
                         class="size-6 shrink-0 rounded object-cover"

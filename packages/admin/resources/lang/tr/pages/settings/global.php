@@ -45,16 +45,6 @@ return [
         'remove_stock' => 'Bu konumdaki stok (:count adet) ve stok geçmişi silinecek.',
     ],
 
-    'analytics' => [
-        'google' => 'Google Analytics',
-        'google_description' => 'Google Analytics, sitenizi ziyaret edenleri takip etmenizi sağlar ve pazarlamanıza yardımcı olacak raporlar oluşturur.',
-        'gtag' => 'Google Tag Manager',
-        'gtag_description' => 'Google Tag Manager, pazarlama yöneticilerinin kolayca etiket eklemesine olanak tanır (Analytics, yeniden pazarlama vb.)',
-        'pixel' => 'Facebook Pixel',
-        'pixel_description' => 'Facebook Pixel, alıcılarınıza en çok benzeyen yeni müşteriler bulmak için reklam kampanyaları oluşturmanıza yardımcı olur.',
-        'no_json' => 'JSON dosyası eklenmedi',
-    ],
-
     'legal' => [
         'title' => 'Yasal politika',
         'refund' => 'İade politikası',

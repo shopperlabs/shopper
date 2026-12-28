@@ -10,7 +10,6 @@
   @apply lg:gap-7;
 }
 
-/* A section with only a heading grew as wide as its description on one line and scrolled phones sideways. */
 .fi-section:not(.fi-aside) {
   @apply grid-cols-[minmax(0,1fr)];
 }

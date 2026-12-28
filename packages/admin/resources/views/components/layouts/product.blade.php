@@ -31,8 +31,9 @@
                             </x-filament::badge>
                         @endif
 
-                        {{-- A long name wraps: truncation never applied here and the page scrolled sideways. --}}
-                        <h2 class="font-heading text-sh-fg text-2xl font-bold wrap-anywhere sm:text-3xl sm:leading-9">
+                        <h2
+                            class="font-heading text-sh-fg text-2xl font-bold wrap-anywhere sm:truncate sm:text-3xl sm:leading-9"
+                        >
                             {{ $product->name }}
                         </h2>
                     </div>
@@ -58,7 +59,6 @@
             )
         "
     >
-        {{-- Below `md` the sections are a horizontal strip above the content instead of a column beside it. --}}
         <div class="flex flex-col gap-5 py-5 md:flex-row md:gap-0 md:py-8">
             <aside class="shrink-0 px-4 transition-all duration-200 md:pe-0" :class="collapsed ? 'md:w-15' : 'md:w-58'">
                 <div class="md:sticky md:top-34 md:space-y-6">
@@ -89,10 +89,12 @@
                         class="flex gap-1 max-md:overflow-x-auto md:block"
                         :class="collapsed ? 'md:space-y-1' : 'md:space-y-6'"
                         aria-label="{{ __('shopper::pages/products.single') }}"
-                        x-init="$nextTick(() => {
-                            const current = $el.querySelector('[aria-current=page]');
-                            if (current) $el.scrollLeft = current.offsetLeft - $el.offsetLeft;
-                        })"
+                        x-init="
+                            $nextTick(() => {
+                                const current = $el.querySelector('[aria-current=page]')
+                                if (current) $el.scrollLeft = current.offsetLeft - $el.offsetLeft
+                            })
+                        "
                     >
                         @foreach ($groups as $group)
                             <div class="shrink-0">

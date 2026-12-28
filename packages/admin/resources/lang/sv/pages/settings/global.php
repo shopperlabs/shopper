@@ -45,16 +45,6 @@ return [
         'remove_stock' => 'Lagret på den här lagerplatsen (:count enheter) och dess historik raderas.',
     ],
 
-    'analytics' => [
-        'google' => 'Google Analytics',
-        'google_description' => 'Google Analytics spårar besökare på webbplatsen och genererar rapporter som hjälper dig med marknadsföring.',
-        'gtag' => 'Google Tag Manager',
-        'gtag_description' => 'Google Tag Manager gör det enkelt för marknadsansvariga att lägga till taggar (Analytics, remarketing, etc.)',
-        'pixel' => 'Facebook Pixel',
-        'pixel_description' => 'Facebook Pixel hjälper dig att skapa reklamkampanjer för att hitta nya kunder som liknar dina köpare.',
-        'no_json' => 'Ingen JSON-fil tillagd',
-    ],
-
     'legal' => [
         'title' => 'Rättslig policy',
         'refund' => 'Återbetalningspolicy',

@@ -46,7 +46,7 @@
                                 <div class="flex min-w-0 items-center gap-3 px-3 py-2">
                                     <img
                                         class="ring-sh-border size-8 shrink-0 rounded-lg object-cover ring-1"
-                                        src="{{ $item['thumbnail'] }}"
+                                        src="{{ $item['thumbnail'] ?? shopper_fallback_url() }}"
                                         alt="{{ $item['name'] }}"
                                     />
                                     <span class="text-sh-fg truncate text-sm">

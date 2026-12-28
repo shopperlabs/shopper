@@ -103,7 +103,7 @@ return [
     'no_values' => 'Aucune valeur',
     'no_users' => 'Aucun utilisateur',
     'logout_session' => 'Déconnexion des autres sessions du navigateur',
-    'logout_session_confirm' => 'Please enter your password to confirm you would like to logout of your other browser sessions across all of your devices.',
+    'logout_session_confirm' => 'Veuillez saisir votre mot de passe pour confirmer la déconnexion de vos autres sessions de navigateur sur tous vos appareils.',
     'reorder' => 'Réorganiser',
     'collapse' => 'Réduire',
     'expand' => 'Développer',

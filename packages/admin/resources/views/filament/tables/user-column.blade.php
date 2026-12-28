@@ -9,7 +9,7 @@
             src="{{ $user->picture }}"
             alt="{{ $user->full_name }}"
         />
-        <span class="text-sh-fg min-w-0 text-sm leading-5 font-medium wrap-anywhere">
+        <span class="text-sh-fg min-w-0 text-sm/5 font-medium wrap-anywhere whitespace-normal">
             {{ $user->full_name }}
         </span>
         @if ($showsCurrentUserBadge() &&$user->id ===shopper()->auth()->id())

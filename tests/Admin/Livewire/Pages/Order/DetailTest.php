@@ -15,6 +15,7 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Product;
 use Shopper\Livewire\Pages\Order\Detail;
+use Shopper\Payment\Enum\TransactionType;
 use Shopper\Payment\Facades\Payment;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Api\Stubs\FakePaymentDriver;
@@ -69,6 +70,34 @@ describe(Detail::class, function (): void {
         Livewire::test(Detail::class, ['order' => $open])->assertSee($label);
         Livewire::test(Detail::class, ['order' => $cancelled])->assertDontSee($label);
     });
+
+    it('removes an action from the header once it is done', function (string $action, OrderStatus $status, PaymentStatus $paymentStatus): void {
+        Payment::extend('fake', fn (): FakePaymentDriver => new FakePaymentDriver);
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => $status,
+            'payment_status' => $paymentStatus,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+            'price_amount' => 5000,
+            'payment_method_id' => PaymentMethod::factory()->create(['driver' => 'fake'])->id,
+        ]);
+        PaymentTransaction::factory()->create([
+            'order_id' => $order->id,
+            'driver' => 'fake',
+            'reference' => 'pi_done',
+            'type' => TransactionType::Authorize,
+        ]);
+        $trigger = "mountAction('{$action}'";
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->assertSeeHtml($trigger)
+            ->callAction($action)
+            ->assertDontSeeHtml($trigger);
+    })->with([
+        'cancel' => ['cancelOrder', OrderStatus::New, PaymentStatus::Pending],
+        'start processing' => ['startProcessing', OrderStatus::New, PaymentStatus::Pending],
+        'mark paid' => ['markPaid', OrderStatus::Processing, PaymentStatus::Pending],
+        'capture' => ['capturePayment', OrderStatus::New, PaymentStatus::Authorized],
+    ]);
 
     it('loads order with relationships on mount', function (): void {
         $order = Order::factory()->hasItems(1)->create();
@@ -543,7 +572,7 @@ describe(Detail::class, function (): void {
             'order_id' => $order->id,
             'driver' => 'fake',
             'reference' => 'pi_pending',
-            'type' => Shopper\Payment\Enum\TransactionType::Authorize,
+            'type' => TransactionType::Authorize,
         ]);
 
         Livewire::test(Detail::class, ['order' => $order])
