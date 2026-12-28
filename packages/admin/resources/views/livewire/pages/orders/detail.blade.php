@@ -9,14 +9,15 @@
         ></div>
     @endif
 
-    <div class="bg-sh-surface sticky top-0 z-10 pt-8 backdrop-blur-lg">
+    {{-- Not sticky on phones, where the wrapped header would cover half of the screen. --}}
+    <div class="bg-sh-surface top-0 z-10 pt-8 backdrop-blur-lg md:sticky">
         <x-shopper::container class="border-sh-border space-y-2 border-b pb-5">
             <div class="justify-between space-y-3 lg:flex lg:items-center lg:space-y-0">
                 <div class="min-w-0 gap-3 sm:flex sm:items-center">
-                    <h3 class="font-heading text-sh-fg text-2xl font-bold uppercase sm:truncate sm:text-3xl">
+                    <h3 class="font-heading text-sh-fg text-2xl font-bold uppercase sm:shrink-0 sm:text-3xl">
                         {{ $order->number }}
                     </h3>
-                    <div class="mt-3 flex items-center gap-2 sm:mt-0">
+                    <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-0">
                         <x-filament::badge
                             size="md"
                             :color="$order->status->getColor()"
@@ -40,22 +41,18 @@
                         </x-filament::badge>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     @if ($this->refundPaymentAction->isVisible())
                         {{ $this->refundPaymentAction }}
                     @endif
 
                     @if (! $order->isCompleted())
-                        @if ($this->capturePaymentAction->isVisible() || $this->archiveAction->isVisible())
-                            <div class="hidden sm:flex sm:items-center sm:gap-3">
-                                @if ($this->capturePaymentAction->isVisible())
-                                    {{ $this->capturePaymentAction }}
-                                @endif
+                        @if ($this->capturePaymentAction->isVisible())
+                            {{ $this->capturePaymentAction }}
+                        @endif
 
-                                @if ($this->archiveAction->isVisible())
-                                    {{ $this->archiveAction }}
-                                @endif
-                            </div>
+                        @if ($this->archiveAction->isVisible())
+                            {{ $this->archiveAction }}
                         @endif
 
                         @php
@@ -168,7 +165,7 @@
         {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_MAIN_BEFORE) }}
 
         <div class="grid sm:grid-cols-6">
-            <div class="divide-sh-border divide-y pt-2 sm:col-span-4 sm:pe-4 lg:pe-6">
+            <div class="divide-sh-border min-w-0 divide-y pt-2 sm:col-span-4 sm:pe-4 lg:pe-6">
                 <div class="py-4">
                     <livewire:shopper-order-fulfillment :$order />
                 </div>
@@ -182,7 +179,7 @@
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_MAIN_AFTER) }}
             </div>
 
-            <div class="border-sh-border border-t py-2 sm:col-span-2 sm:border-s sm:border-t-0 sm:ps-6">
+            <div class="border-sh-border min-w-0 border-t py-2 wrap-anywhere sm:col-span-2 sm:border-s sm:border-t-0 sm:ps-6">
                 {{ shopper()->getRenderHook(\Shopper\View\OrderRenderHook::DETAIL_SIDEBAR_BEFORE) }}
 
                 <livewire:shopper-order-customer :$order />

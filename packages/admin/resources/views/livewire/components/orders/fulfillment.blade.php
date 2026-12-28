@@ -28,7 +28,7 @@
             @endif
         </x-slot>
 
-        <div class="grid grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             @foreach ($steps as $index => $step)
                 @php
                     $stepNumber = $index + 1;

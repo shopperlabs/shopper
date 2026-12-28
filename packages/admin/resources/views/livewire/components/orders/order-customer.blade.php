@@ -10,7 +10,7 @@
                         <img class="size-8 rounded-full" src="{{ $this->customer->picture }}" alt="Customer profile" />
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-sh-fg truncate text-sm font-medium">
+                        <p class="text-sh-fg text-sm font-medium">
                             {{ $this->customer->full_name }}
                         </p>
                     </div>
