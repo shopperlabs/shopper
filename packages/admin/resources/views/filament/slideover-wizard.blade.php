@@ -58,7 +58,7 @@
         >
             @foreach ($steps as $step)
                 <li
-                    class="fi-sc-wizard-header-step relative inline-flex items-center gap-4 truncate px-0.5 py-2"
+                    class="fi-sc-wizard-header-step relative inline-flex shrink-0 items-center gap-4 px-0.5 py-2"
                     x-bind:class="{
                         'fi-active': getStepIndex(step) === {{ $loop->index }},
                         'fi-completed': getStepIndex(step) > {{ $loop->index }},
@@ -70,7 +70,7 @@
                         x-on:click="step = @js($step->getKey())"
                         x-bind:disabled="! isStepAccessible(@js($step->getKey())) || @js($previousAction->isDisabled())"
                         role="step"
-                        class="fi-sc-wizard-header-step-btn bg-sh-surface ring-sh-border hover:bg-sh-muted inline-flex items-center gap-2 truncate rounded-full py-1.5 ps-2 pe-4 text-start ring-1"
+                        class="fi-sc-wizard-header-step-btn bg-sh-surface ring-sh-border hover:bg-sh-muted inline-flex items-center gap-2 rounded-full py-1.5 ps-2 pe-4 text-start whitespace-nowrap ring-1"
                     >
                         <div
                             class="fi-sc-wizard-header-step-icon-ctn flex size-6 shrink-0 items-center justify-center rounded-full"
