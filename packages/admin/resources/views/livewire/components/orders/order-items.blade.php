@@ -19,19 +19,20 @@
 
     <ul class="divide-sh-border mt-2 divide-y">
         @foreach ($items as $item)
-            <li class="flex items-center justify-between py-3" wire:key="order-item-{{ $item->id }}">
-                <div class="flex min-w-0 flex-1 items-center gap-2">
+            <li class="flex flex-wrap items-center justify-between gap-y-2 py-3" wire:key="order-item-{{ $item->id }}">
+                {{-- On phones the product takes its own line, so status and price do not crush its name. --}}
+                <div class="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-0">
                     <img
                         class="size-6 shrink-0 rounded object-cover"
                         src="{{ $item->product->getThumbnailUrl() }}"
                         alt="{{ $item->name }}"
                     />
-                    <p class="text-sh-fg truncate text-sm">
+                    <p class="text-sh-fg min-w-0 text-sm wrap-anywhere">
                         {{ $item->name }}
                     </p>
                     <span class="text-sh-fg-muted shrink-0 text-xs">&times; {{ $item->quantity }}</span>
                 </div>
-                <div class="flex shrink-0 items-center gap-2 ps-3">
+                <div class="ms-auto flex shrink-0 items-center gap-2 ps-3">
                     @if ($item->fulfillment_status)
                         <x-filament::badge
                             size="sm"
