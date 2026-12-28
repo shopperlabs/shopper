@@ -3,7 +3,6 @@
 @endphp
 
 @if ($user)
-    {{-- `w-max`: the column takes the width of the name instead of being squeezed; very long names wrap. --}}
     <div class="flex w-max max-w-80 items-center gap-2">
         <img
             class="size-8 shrink-0 rounded-full object-cover"

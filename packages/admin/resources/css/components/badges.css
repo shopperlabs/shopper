@@ -1,4 +1,3 @@
-/* A badge clips its own label (`overflow: hidden`), so a flex row can squeeze it until "1459" reads "14…". */
 .fi-badge {
   @apply max-w-full shrink-0;
 }
