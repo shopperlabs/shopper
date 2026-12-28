@@ -200,7 +200,7 @@
                                 <div class="flex items-center gap-2">
                                     <img
                                         class="size-6 shrink-0 rounded object-cover"
-                                        src="{{ $item->product?->getThumbnailUrl() }}"
+                                        src="{{ $item->product?->getThumbnailUrl() ?? shopper_fallback_url() }}"
                                         alt="{{ $item->name }}"
                                     />
                                     <span class="text-sh-fg-secondary text-sm">

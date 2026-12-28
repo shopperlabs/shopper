@@ -23,7 +23,7 @@
                 <div class="flex min-w-0 flex-1 items-center gap-2">
                     <img
                         class="size-6 shrink-0 rounded object-cover"
-                        src="{{ $item->product?->getThumbnailUrl() }}"
+                        src="{{ $item->product?->getThumbnailUrl() ?? shopper_fallback_url() }}"
                         alt="{{ $item->name }}"
                     />
                     <p class="text-sh-fg truncate text-sm">
