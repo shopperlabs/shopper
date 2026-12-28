@@ -30,7 +30,7 @@ final class CustomerSidebar extends AbstractAdminSidebar
             if (Feature::enabled('review')) {
                 $group->item(__('shopper::pages/reviews.menu'), function (Item $item): void {
                     $item->weight(2);
-                    $item->setAuthorized($this->user->hasPermissionTo('reviews.browse'));
+                    $item->setAuthorized($this->user->can('reviews.browse'));
                     $item->route('shopper.reviews.index');
                     $item->useSpa();
                     $item->setIcon('phosphor-sparkle');
