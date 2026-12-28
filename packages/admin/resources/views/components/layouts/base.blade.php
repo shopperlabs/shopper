@@ -69,7 +69,8 @@
 
         <script>
             const loadDarkMode = () => {
-                window.theme = localStorage.getItem('theme')
+                // No choice yet means "system", as in shopper.js and the theme switcher.
+                window.theme = localStorage.getItem('theme') ?? 'system'
 
                 if (
                     window.theme === 'dark' ||

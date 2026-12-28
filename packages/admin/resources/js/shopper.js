@@ -36,7 +36,7 @@ document.addEventListener('alpine:init', () => {
   })
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-    if (localStorage.getItem('theme') === 'system') {
+    if ((localStorage.getItem('theme') ?? 'system') === 'system') {
       window.Alpine.store('theme', event.matches ? 'dark' : 'light')
     }
   })
