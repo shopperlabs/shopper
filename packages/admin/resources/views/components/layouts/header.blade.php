@@ -49,7 +49,7 @@
         <a
             href="{{ url('/') }}"
             target="_blank"
-            class="text-sh-header-fg-muted hover:text-sh-header-fg hover:bg-sh-header-hover hidden items-center rounded-lg p-1 lg:inline-flex"
+            class="text-sh-header-fg-muted hover:text-sh-header-fg hover:bg-sh-header-hover inline-flex items-center rounded-lg p-1"
         >
             <x-phosphor-google-chrome-logo class="size-6.5" stroke-width="1.5" aria-hidden="true" />
         </a>
