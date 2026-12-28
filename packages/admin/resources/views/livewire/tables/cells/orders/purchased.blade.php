@@ -9,8 +9,8 @@
 <div class="flex items-center gap-2">
     <img
         class="size-8 rounded-full object-cover"
-        src="{{ $firstItem->product->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) }}"
-        alt="Avatar {{ $firstItem->product->name }}"
+        src="{{ $firstItem->product?->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) ?? shopper_fallback_url() }}"
+        alt="Avatar {{ $firstItem->name }}"
     />
 
     <span

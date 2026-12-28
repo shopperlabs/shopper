@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shopper\Livewire\SlideOvers;
 
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -229,7 +230,7 @@ class DiscountForm extends SlideOverComponent implements HasActions, HasSchemas,
                                 DateTimePicker::make('start_at')
                                     ->label(__('shopper::pages/discounts.start_date'))
                                     ->required()
-                                    ->minDate(now())
+                                    ->minDate(fn (): ?CarbonInterface => $this->discount->exists ? null : today())
                                     ->native(false),
                                 DateTimePicker::make('end_at')
                                     ->label(__('shopper::pages/discounts.end_date'))
