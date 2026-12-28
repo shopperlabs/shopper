@@ -152,6 +152,24 @@ describe(AddPromotion::class, function (): void {
             ->assertHasFormErrors(['start_at']);
     });
 
+    it('keeps the proposed start date when the form takes time to fill', function (): void {
+        $this->travelTo(now()->setTime(12, 0));
+
+        $form = Livewire::test(AddPromotion::class)
+            ->fillForm([
+                'code' => 'WELCOME10',
+                'value' => 10,
+            ]);
+
+        $this->travel(5)->minutes();
+
+        $form->call('store')
+            ->assertHasNoFormErrors()
+            ->assertRedirect();
+
+        expect(Discount::query()->sole()->start_at->toDateTimeString())->toBe(today()->setTime(12, 0)->toDateTimeString());
+    });
+
     it('does not create a discount when `apply_to` is `Products` and none are selected', function (): void {
         Livewire::test(AddPromotion::class)
             ->fillForm([
