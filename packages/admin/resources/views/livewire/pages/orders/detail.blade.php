@@ -16,7 +16,7 @@
                     <h3 class="font-heading text-sh-fg text-2xl font-bold uppercase sm:truncate sm:text-3xl">
                         {{ $order->number }}
                     </h3>
-                    <div class="mt-3 flex items-center gap-2 sm:mt-0">
+                    <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-0">
                         <x-filament::badge
                             size="md"
                             :color="$order->status->getColor()"
