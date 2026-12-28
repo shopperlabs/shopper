@@ -45,7 +45,7 @@ return [
     'customer_orders' => 'has already placed :number order(s)',
     'customer_infos' => 'Contact Information',
     'customer_infos_empty' => 'No information available for this customer',
-    'no_customer' => 'Client inconnu',
+    'no_customer' => 'Unknown customer',
 
     'modals' => [
         'archived_number' => 'Archived order :number',
