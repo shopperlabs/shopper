@@ -38,6 +38,7 @@ use Shopper\Contracts\LoginResponse as LoginResponseContract;
 use Shopper\Contracts\TwoFactorAuthenticationProvider as TwoFactorAuthenticationProviderContract;
 use Shopper\Core\Enum\DiscountEligibility;
 use Shopper\Core\Events\Orders\OrderCreated;
+use Shopper\Core\Events\Products\ProductStockLow;
 use Shopper\Core\Traits\HasRegisterConfigAndMigrationFiles;
 use Shopper\Discounts\DiscountEligibilityFieldRegistry;
 use Shopper\Facades\Shopper;
@@ -47,6 +48,7 @@ use Shopper\Http\Middleware\DispatchShopper;
 use Shopper\Http\Middleware\SetLocale;
 use Shopper\Http\Responses\LoginResponse;
 use Shopper\Listeners\EnsureCustomerRole;
+use Shopper\Listeners\Notifications\SendLowStockNotification;
 use Shopper\Livewire\Components;
 use Shopper\Livewire\Pages;
 use Shopper\Navigation\Product\ProductSectionManager;
@@ -154,6 +156,7 @@ final class ShopperServiceProvider extends PackageServiceProvider
         $this->app->register(ComponentsServiceProvider::class);
 
         $this->app['events']->listen(OrderCreated::class, EnsureCustomerRole::class);
+        $this->app['events']->listen(ProductStockLow::class, SendLowStockNotification::class);
         $this->app['events']->listen(Login::class, function (Login $event): void {
             if ($event->guard === config('shopper.auth.guard')) {
                 session()->forget('shopper.auth.user');

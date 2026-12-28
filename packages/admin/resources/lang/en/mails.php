@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'This link expires in :count minutes. After that, request a new one from the forgot password page.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Low stock: :product',
+        'body' => 'The stock of :product is down to :stock. Its safety stock is :threshold.',
+    ],
+
 ];

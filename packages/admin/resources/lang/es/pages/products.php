@@ -14,7 +14,7 @@ return [
     'amount_price_help_text' => 'Precio de compra, antes de descuentos.',
     'compare_price_help_text' => 'Precio de venta recomendado, para comparación con el precio de compra. Este precio suele ser más alto',
     'cost_per_items_help_text' => 'El precio de fabricación original. Los clientes no lo verán',
-    'safety_security_help_text' => 'El stock de seguridad es el stock límite para tus productos que te alerta si el stock del producto pronto se agotará.',
+    'safety_security_help_text' => 'Cuando el stock baja a este nivel, los administradores y gestores reciben un correo. Deja 0 para no recibir alertas.',
     'quantity_inventory' => 'Cantidad en Inventario',
     'manage_inventories' => 'Gestionar Inventarios',
     'inventory_name' => 'Nombre del inventario',

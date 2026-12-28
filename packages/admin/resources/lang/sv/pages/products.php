@@ -14,7 +14,7 @@ return [
     'amount_price_help_text' => 'Inköpspris, före rabatter.',
     'compare_price_help_text' => 'Rekommenderat säljpris, för jämförelse med inköpspris. Detta pris är ofta högre.',
     'cost_per_items_help_text' => 'Det ursprungliga tillverkningspriset. Kunder kommer inte att se det.',
-    'safety_security_help_text' => 'Säkerhetslagret är den lägsta lagergränsen för produkterna, vilket varnar när lagret snart är slut.',
+    'safety_security_help_text' => 'När lagret sjunker till den här nivån får administratörer och chefer ett e-postmeddelande. Lämna 0 för ingen avisering.',
     'quantity_inventory' => 'Lagerkvantitet',
     'manage_inventories' => 'Hantera lager',
     'inventory_name' => 'Lagerplatsnamn',

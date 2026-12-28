@@ -92,10 +92,15 @@ return [
     ],
 
     'database' => [
+        'view_product' => 'Voir le produit',
         'view_products' => 'Voir les produits',
         'product_import' => [
             'title' => 'Import de produits terminé',
             'body' => ':imported produits importés, :failed en échec.',
+        ],
+        'low_stock' => [
+            'title' => 'Stock bas',
+            'body' => ':product : il en reste :stock, pour un stock de sécurité de :threshold.',
         ],
         'open' => 'Ouvrir les notifications',
         'view_order' => 'Voir la commande',

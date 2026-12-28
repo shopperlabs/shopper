@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'Ce lien expire dans :count minutes. Passé ce délai, demandez-en un nouveau depuis la page mot de passe oublié.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Stock bas : :product',
+        'body' => 'Le stock de :product est descendu à :stock. Son stock de sécurité est de :threshold.',
+    ],
+
 ];

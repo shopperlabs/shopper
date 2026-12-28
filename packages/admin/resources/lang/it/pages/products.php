@@ -14,7 +14,7 @@ return [
     'amount_price_help_text' => 'Prezzo di acquisto, prima degli sconti.',
     'compare_price_help_text' => 'Prezzo di vendita consigliato, da confrontare con il prezzo di acquisto. Questo prezzo è più spesso più alto',
     'cost_per_items_help_text' => 'Il prezzo di produzione originale. I clienti non lo vedranno',
-    'safety_security_help_text' => 'La giacenza di sicurezza è la giacenza limite dei tuoi prodotti che ti avvisa se la giacenza del prodotto sta per esaurirsi.',
+    'safety_security_help_text' => 'Quando la giacenza scende a questo livello, gli amministratori e i manager ricevono un\'email. Lascia 0 per non ricevere avvisi.',
     'quantity_inventory' => 'Quantità in inventario',
     'manage_inventories' => 'Gestisci inventari',
     'inventory_name' => 'Nome inventario',

@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'Länken går ut om :count minuter. Därefter kan en ny länk begäras från sidan för glömt lösenord.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Lågt lager: :product',
+        'body' => 'Lagret för :product har sjunkit till :stock. Säkerhetslagret är :threshold.',
+    ],
+
 ];

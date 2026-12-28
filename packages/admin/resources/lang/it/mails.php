@@ -24,4 +24,9 @@ return [
         'link_expiry' => 'Questo link scade tra :count minuti. Dopodiché, richiedine uno nuovo dalla pagina di recupero password.',
     ],
 
+    'low_stock' => [
+        'subject' => 'Giacenza bassa: :product',
+        'body' => 'La giacenza di :product è scesa a :stock. La sua giacenza di sicurezza è :threshold.',
+    ],
+
 ];

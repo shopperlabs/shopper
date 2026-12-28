@@ -14,7 +14,10 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Shopper\Core\Events\Products\ProductStockLow;
 use Shopper\Core\Exceptions\LazyStockLoadingException;
+use Shopper\Core\Models\Contracts\Product;
+use Shopper\Core\Models\Contracts\ProductVariant;
 use Shopper\Core\Models\InventoryHistory;
 use Shopper\Core\Models\StockLevel;
 
@@ -151,7 +154,11 @@ trait HasStock
         ?int $userId = null,
         ?Model $reference = null,
     ): InventoryHistory {
-        return $this->createStockMutation(-1 * abs($quantity), $inventoryId, $oldQuantity, $event, $description, $userId, $reference);
+        $history = $this->createStockMutation(-1 * abs($quantity), $inventoryId, $oldQuantity, $event, $description, $userId, $reference);
+
+        $this->dispatchLowStock(abs($quantity));
+
+        return $history;
     }
 
     public function clearStock(
@@ -241,6 +248,28 @@ trait HasStock
     public function stockLevels(): MorphMany
     {
         return $this->morphMany(StockLevel::class, 'stockable');
+    }
+
+    protected function dispatchLowStock(int $quantity): void
+    {
+        $isVariant = $this instanceof ProductVariant;
+
+        $product = $isVariant ? $this->loadMissing('product')->getRelation('product') : $this;
+
+        if (! $product instanceof Product || $product->security_stock <= 0) {
+            return;
+        }
+
+        $stock = $isVariant
+            ? (int) StockLevel::query()
+                ->where('stockable_type', $this->getMorphClass())
+                ->whereIn('stockable_id', $product->variants()->select('id'))
+                ->sum('quantity')
+            : $this->getStock();
+
+        if ($stock <= $product->security_stock && $stock + $quantity > $product->security_stock) {
+            event(new ProductStockLow($product->withoutRelations(), $stock));
+        }
     }
 
     /**

@@ -14,7 +14,7 @@ return [
     'amount_price_help_text' => 'Purchase price, before discounts.',
     'compare_price_help_text' => 'Recommended sell price, for comparison with purchase price. This price is more often higher',
     'cost_per_items_help_text' => 'The original manufacturing price. Customers won\'t see it',
-    'safety_security_help_text' => 'The safety stock is the limit stock for your products which alerts you if the product stock will soon be out of stock.',
+    'safety_security_help_text' => 'When the stock drops to this level, the administrators and managers receive an email. Leave 0 for no alert.',
     'quantity_inventory' => 'Quantity Inventory',
     'manage_inventories' => 'Manage Inventories',
     'inventory_name' => 'Inventory name',
