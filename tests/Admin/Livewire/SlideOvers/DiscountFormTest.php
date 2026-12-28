@@ -108,6 +108,47 @@ describe(DiscountForm::class, function (): void {
             ->assertHasFormErrors(['start_at']);
     });
 
+    it('keeps the chosen start date when the form takes time to fill', function (): void {
+        $this->travelTo(now()->setTime(12, 0));
+
+        $form = Livewire::test(DiscountForm::class)
+            ->fillForm([
+                'code' => 'WELCOME10',
+                'type' => DiscountType::Percentage,
+                'value' => 10,
+                'apply_to' => DiscountApplyTo::Order,
+                'min_required' => DiscountRequirement::None,
+                'eligibility' => DiscountEligibility::Everyone,
+                'start_at' => now(),
+            ]);
+
+        $this->travel(5)->minutes();
+
+        $form->call('store')
+            ->assertHasNoFormErrors();
+
+        expect(Discount::query()->sole()->start_at->toDateTimeString())
+            ->toBe(today()->setTime(12, 0)->toDateTimeString());
+    });
+
+    it('can update a discount that has already started', function (): void {
+        $discount = Discount::factory()->forOrder()->create([
+            'type' => DiscountType::Percentage,
+            'value' => 10,
+            'min_required' => DiscountRequirement::None,
+            'eligibility' => DiscountEligibility::Everyone,
+            'start_at' => $startedAt = today()->subMonth(),
+        ]);
+
+        Livewire::test(DiscountForm::class, ['discountId' => $discount->id])
+            ->fillForm(['value' => 20])
+            ->call('store')
+            ->assertHasNoFormErrors();
+
+        expect($discount->refresh()->value)->toBe(20)
+            ->and($discount->start_at->toDateTimeString())->toBe($startedAt->toDateTimeString());
+    });
+
     it('can update a discount', function (): void {
         $discount = Discount::factory()->create();
 

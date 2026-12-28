@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Livewire\Livewire;
 use Shopper\Core\Models\Order;
+use Shopper\Core\Models\OrderItem;
 use Shopper\Livewire\Pages\Order\Index;
+use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
 
 uses(Tests\Admin\TestCase::class);
@@ -31,5 +33,22 @@ describe(Index::class, function (): void {
         Livewire::test(Index::class)
             ->loadTable()
             ->assertCanSeeTableRecords($orders);
+    });
+
+    it('lists an order after its product is deleted', function (): void {
+        $product = Product::factory()->create();
+        $item = OrderItem::factory()->for(Order::factory())->create([
+            'product_id' => $product->id,
+            'product_type' => $product->getMorphClass(),
+            'name' => 'Walnut chair',
+        ]);
+
+        $product->delete();
+
+        Livewire::test(Index::class)
+            ->loadTable()
+            ->assertCanSeeTableRecords([$item->order])
+            ->assertSee('Walnut chair')
+            ->assertSeeHtml('src="'.shopper_fallback_url().'"');
     });
 })->group('livewire', 'orders');

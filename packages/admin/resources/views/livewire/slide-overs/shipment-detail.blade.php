@@ -193,7 +193,7 @@
                                 <div class="flex items-center gap-2">
                                     <img
                                         class="size-6 shrink-0 rounded object-cover"
-                                        src="{{ $item->product->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) }}"
+                                        src="{{ $item->product?->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) ?? shopper_fallback_url() }}"
                                         alt="{{ $item->name }}"
                                     />
                                     <span class="text-sm text-gray-700 dark:text-gray-300">
