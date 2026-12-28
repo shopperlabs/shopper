@@ -47,6 +47,7 @@ class OrderCustomer extends Component
         $this->order->loadMissing(['shippingAddress', 'billingAddress']);
 
         return view('shopper::livewire.components.orders.order-customer', [
+            'email' => $this->customer->email ?? $this->order->email,
             'shippingAddress' => $this->order->shippingAddress,
             'billingAddress' => $this->order->billingAddress,
         ]);

@@ -30,4 +30,18 @@ describe(OrderCustomer::class, function (): void {
             ->assertSee($admin->full_name)
             ->assertDontSee(route('shopper.customers.show', $admin));
     });
+
+    it('shows the email of a guest order', function (): void {
+        $order = Order::factory()->create(['customer_id' => null, 'email' => 'guest@example.com']);
+
+        Livewire::test(OrderCustomer::class, ['order' => $order])
+            ->assertSeeHtml('href="mailto:guest@example.com"')
+            ->assertDontSee(__('shopper::pages/orders.customer_infos_empty'));
+
+        $order->update(['email' => null]);
+
+        Livewire::test(OrderCustomer::class, ['order' => $order])
+            ->assertDontSeeHtml('mailto:')
+            ->assertSee(__('shopper::pages/orders.customer_infos_empty'));
+    });
 });

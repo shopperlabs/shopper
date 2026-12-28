@@ -44,19 +44,18 @@
             {{ __('shopper::pages/orders.customer_infos') }}
         </h3>
 
-        @if ($this->customer)
+        @if ($email)
             <div class="space-y-1">
                 <p class="text-sh-fg-muted text-sm">
-                    <a
-                        href="mailto:{{ $this->customer->email }}"
-                        class="text-primary-600 hover:text-primary-500 underline"
-                    >
-                        {{ $this->customer->email }}
+                    <a href="mailto:{{ $email }}" class="text-primary-600 hover:text-primary-500 underline">
+                        {{ $email }}
                     </a>
                 </p>
-                <p class="text-sh-fg-muted text-sm">
-                    <bdi>{{ $this->customer->phone_number ?? __('shopper::words.no_phone_number') }}</bdi>
-                </p>
+                @if ($this->customer)
+                    <p class="text-sh-fg-muted text-sm">
+                        <bdi>{{ $this->customer->phone_number ?? __('shopper::words.no_phone_number') }}</bdi>
+                    </p>
+                @endif
             </div>
         @else
             <p class="text-sh-fg-muted text-sm leading-6">
