@@ -29,7 +29,7 @@ final class TopSellingProducts extends Component
     #[Computed]
     public function products(): Collection
     {
-        /** @var array<int, array{product_id: int, sales: int, reviews_count: int, average_rating: float|null}> $cached */
+        /** @var array<int, array{product_id: int, name: string|null, sales: int, reviews_count: int, average_rating: float|null}> $cached */
         $cached = Cache::flexible(
             'dashboard.products:top-selling',
             [300, 1800],
@@ -44,6 +44,7 @@ final class TopSellingProducts extends Component
 
         /** @var Collection<int, Model> $products */
         $products = resolve(ProductContract::class)::query()
+            ->withTrashed()
             ->whereIn('id', $productIds)
             ->with('media')
             ->get()
@@ -51,6 +52,7 @@ final class TopSellingProducts extends Component
 
         return collect($cached)->map(fn (array $row): array => [
             'product' => $products->get($row['product_id']),
+            'name' => $products->get($row['product_id'])?->getAttribute('name') ?? $row['name'] ?? null,
             'sales' => $row['sales'],
             'reviews_count' => $row['reviews_count'],
             'average_rating' => $row['average_rating'],
@@ -63,21 +65,24 @@ final class TopSellingProducts extends Component
     }
 
     /**
-     * @return array<int, array{product_id: int, sales: int, reviews_count: int, average_rating: float|null}>
+     * @return array<int, array{product_id: int, name: string|null, sales: int, reviews_count: int, average_rating: float|null}>
      */
     private function buildTopProductsData(): array
     {
-        $variantClass = resolve(ProductVariant::class)::class;
+        $variant = resolve(ProductVariant::class);
+        $variantTypes = [$variant->getMorphClass(), $variant::class];
 
         $topProducts = DB::table(shopper_table('order_items').' as oi')
             ->join(shopper_table('orders').' as o', 'o.id', '=', 'oi.order_id')
-            ->leftJoin(shopper_table('product_variants').' as pv', function (JoinClause $join) use ($variantClass): void {
+            ->leftJoin(shopper_table('product_variants').' as pv', function (JoinClause $join) use ($variantTypes): void {
                 $join->on('pv.id', '=', 'oi.product_id')
-                    ->where('oi.product_type', '=', $variantClass);
+                    ->whereIn('oi.product_type', $variantTypes);
             })
             ->where('o.payment_status', PaymentStatus::Paid->value)
-            ->selectRaw('COALESCE(pv.product_id, oi.product_id) as parent_product_id, SUM(oi.quantity) as total_sales')
-            ->groupBy('parent_product_id')
+            ->selectRaw('CASE WHEN oi.product_type IN (?, ?) THEN pv.product_id ELSE oi.product_id END as parent_product_id', $variantTypes)
+            ->selectRaw('CASE WHEN oi.product_type IN (?, ?) AND pv.product_id IS NULL THEN oi.product_id END as orphan_variant_id', $variantTypes)
+            ->selectRaw('MAX(oi.name) as sold_name, SUM(oi.quantity) as total_sales')
+            ->groupBy('parent_product_id', 'orphan_variant_id')
             ->orderByDesc('total_sales')
             ->limit(6)
             ->get();
@@ -86,6 +91,7 @@ final class TopSellingProducts extends Component
 
         /** @var Collection<int, Model> $ratingsByProduct */
         $ratingsByProduct = resolve(ProductContract::class)::query()
+            ->withTrashed()
             ->whereIn('id', $productIds)
             ->with(['ratings' => fn ($query) => $query->where('approved', true)])
             ->get()
@@ -98,6 +104,7 @@ final class TopSellingProducts extends Component
 
                 return [
                     'product_id' => (int) $row->parent_product_id,
+                    'name' => $row->sold_name,
                     'sales' => (int) $row->total_sales,
                     'reviews_count' => $approvedRatings?->count() ?? 0,
                     'average_rating' => $approvedRatings?->isNotEmpty()
