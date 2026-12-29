@@ -29,7 +29,7 @@
                     @foreach ($inventories as $inventory)
                         <li class="p-4">
                             <div class="flex items-end gap-6">
-                                <div class="flex-1">
+                                <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between">
                                         <p
                                             class="text-primary-600 dark:text-primary-500 truncate text-sm leading-5 font-medium"
@@ -44,8 +44,8 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="mt-2 sm:flex sm:justify-between">
-                                        <div class="sm:flex sm:gap-x-4">
+                                    <div class="mt-2 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-4 sm:gap-y-2">
+                                        <div class="sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-2">
                                             @if ($inventory->country)
                                                 <div class="text-sh-fg-muted flex items-center gap-2 text-sm">
                                                     <img
@@ -91,7 +91,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex shrink-0 items-center gap-2">
                                     <x-shopper::link
                                         :href="route('shopper.settings.locations.edit', $inventory)"
                                         class="hover:bg-sh-muted inline-flex size-10 items-center justify-center rounded-full"
