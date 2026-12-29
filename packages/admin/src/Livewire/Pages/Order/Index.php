@@ -72,10 +72,14 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                 ->badge(fn (): int => $this->tabCounts()['open'])
                 ->badgeColor('success')
                 ->query(
-                    fn (Builder $query): Builder => $query
-                        ->whereIn('status', [OrderStatus::New, OrderStatus::Processing])
-                        ->where('shipping_status', ShippingStatus::Unfulfilled)
+                    fn (Builder $query): Builder => $this->unfulfilled($query)
+                        ->whereNot(fn (Builder $query): Builder => $query->unpaidOnline())
                 ),
+            'pending_payment' => Tab::make(PaymentStatus::Pending->getLabel())
+                ->icon(PaymentStatus::Pending->getIcon())
+                ->badge(fn (): int => $this->tabCounts()['pending_payment'])
+                ->badgeColor('warning')
+                ->query(fn (Builder $query): Builder => $this->unfulfilled($query)->unpaidOnline()),
             'paid' => Tab::make(PaymentStatus::Paid->getLabel())
                 ->icon(PaymentStatus::Paid->getIcon())
                 ->badge(fn (): int => $this->tabCounts()['paid'])
@@ -112,29 +116,43 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
     }
 
     /**
-     * One cached aggregate for every tab badge, instead of six live counts
+     * One cached aggregate for every tab badge, instead of seven live counts
      * (one of them unfiltered) on every page load.
      *
-     * @return array{all: int, open: int, paid: int, fulfilled: int, cancelled: int, archived: int}
+     * @return array{all: int, open: int, pending_payment: int, paid: int, fulfilled: int, cancelled: int, archived: int}
      */
     public function tabCounts(): array
     {
-        return Cache::flexible('admin:orders:tab-counts', [60, 300], function (): array {
-            $orders = resolve(Order::class)::query()
+        return Cache::flexible('admin:orders:tabs', [60, 300], function (): array {
+            $order = resolve(Order::class);
+
+            $orders = $order::query()
                 ->toBase()
+                ->leftJoinSub(
+                    $order::query()->unpaidOnline()->select('id as unpaid_order_id'),
+                    'unpaid_orders',
+                    'unpaid_order_id',
+                    '=',
+                    $order->qualifyColumn('id')
+                )
                 ->select(['status', 'payment_status', 'shipping_status'])
-                ->selectRaw('COUNT(*) as aggregate')
+                ->selectRaw('COUNT(*) as aggregate, COUNT(unpaid_order_id) as unpaid')
                 ->groupBy('status', 'payment_status', 'shipping_status')
                 ->get();
 
-            $sum = fn (callable $matches): int => (int) $orders
+            $sum = fn (callable $matches, string $column = 'aggregate'): int => (int) $orders
                 ->filter(fn (object $row): bool => $matches($row))
-                ->sum('aggregate');
+                ->sum($column);
+
+            $unfulfilled = fn (object $row): bool => in_array($row->status, [OrderStatus::New->value, OrderStatus::Processing->value], true)
+                && $row->shipping_status === ShippingStatus::Unfulfilled->value;
+
+            $pendingPayment = $sum($unfulfilled, 'unpaid');
 
             return [
                 'all' => (int) $orders->sum('aggregate'),
-                'open' => $sum(fn (object $row): bool => in_array($row->status, [OrderStatus::New->value, OrderStatus::Processing->value], true)
-                    && $row->shipping_status === ShippingStatus::Unfulfilled->value),
+                'open' => $sum($unfulfilled) - $pendingPayment,
+                'pending_payment' => $pendingPayment,
                 'paid' => $sum(fn (object $row): bool => $row->payment_status === PaymentStatus::Paid->value),
                 'fulfilled' => $sum(fn (object $row): bool => in_array($row->shipping_status, [ShippingStatus::Shipped->value, ShippingStatus::PartiallyShipped->value], true)),
                 'cancelled' => $sum(fn (object $row): bool => $row->status === OrderStatus::Cancelled->value),
@@ -340,6 +358,17 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
     {
         return view('shopper::livewire.pages.orders.index')
             ->title(__('shopper::pages/orders.menu'));
+    }
+
+    /**
+     * @param  Builder<\Shopper\Core\Models\Order>  $query
+     * @return Builder<\Shopper\Core\Models\Order>
+     */
+    private function unfulfilled(Builder $query): Builder
+    {
+        return $query
+            ->whereIn('status', [OrderStatus::New, OrderStatus::Processing])
+            ->where('shipping_status', ShippingStatus::Unfulfilled);
     }
 
     /**

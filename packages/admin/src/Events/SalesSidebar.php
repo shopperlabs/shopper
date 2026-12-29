@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shopper\Events;
 
+use Illuminate\Database\Eloquent\Builder;
 use Shopper\Core\Enum\OrderStatus;
 use Shopper\Core\Models\Order;
 use Shopper\Feature;
@@ -16,7 +17,10 @@ final class SalesSidebar extends AbstractAdminSidebar
 {
     public function extendWith(Menu $menu): Menu
     {
-        $count = Order::query()->where('status', OrderStatus::New)->count();
+        $count = Order::query()
+            ->where('status', OrderStatus::New)
+            ->whereNot(fn (Builder $query): Builder => $query->unpaidOnline())
+            ->count();
 
         $menu->group(__('shopper::layout.sidebar.sales'), function (Group $group) use ($count): void {
             $group->weight(3);
