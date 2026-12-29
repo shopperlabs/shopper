@@ -100,6 +100,33 @@ it('moves unpaid online orders out of `open`, with counts that match the lists',
         ->assertCanNotSeeTableRecords([...$open, ...$elsewhere]);
 })->group('livewire', 'orders');
 
+it('leaves fully refunded orders out of `open`, with a count that matches the list', function (): void {
+    $place = fn (PaymentStatus $payment, OrderStatus $status = OrderStatus::New): Order => Order::factory()->create([
+        'status' => $status,
+        'payment_status' => $payment,
+        'shipping_status' => ShippingStatus::Unfulfilled,
+    ]);
+
+    $open = [
+        $place(PaymentStatus::Paid),
+        $place(PaymentStatus::PartiallyRefunded),
+    ];
+    $refunded = [
+        $place(PaymentStatus::Refunded),
+        $place(PaymentStatus::Refunded, OrderStatus::Processing),
+    ];
+
+    $page = Livewire::test(Index::class)->loadTable();
+
+    expect($page->instance()->tabCounts())->toMatchArray(['all' => 4, 'open' => 2]);
+
+    $page->set('activeTab', 'open')
+        ->assertCanSeeTableRecords($open)
+        ->assertCanNotSeeTableRecords($refunded)
+        ->set('activeTab', 'all')
+        ->assertCanSeeTableRecords([...$open, ...$refunded]);
+})->group('livewire', 'orders');
+
 it('counts only the orders to work on in the sidebar badge', function (): void {
     $order = fn (?string $driver, PaymentStatus $payment): Order => Order::factory()->create([
         'status' => OrderStatus::New,
@@ -116,6 +143,7 @@ it('counts only the orders to work on in the sidebar badge', function (): void {
         ->all();
 
     $order('stripe', PaymentStatus::Pending);
+    $order('stripe', PaymentStatus::Refunded);
 
     expect($badges())->toBe([]);
 
