@@ -94,7 +94,7 @@ class Pricing extends Component implements HasActions, HasSchemas, HasTable
                             ]
                         )
                     )
-                    ->visible($this->model->prices->count() !== count(shopper_setting('currencies'))), // @phpstan-ignore-line
+                    ->visible(fn (): bool => $this->model->prices()->count() !== count(shopper_setting('currencies'))), // @phpstan-ignore-line
             ])
             ->emptyStateHeading(__('shopper::pages/products.pricing.empty'))
             ->emptyStateIcon(Untitledui::CoinsStacked02);

@@ -226,4 +226,18 @@ describe(Detail::class, function (): void {
         Livewire::test(Detail::class, ['order' => $order])
             ->assertActionHidden('markComplete');
     });
+
+    it('removes an action from the header once it is done', function (string $action): void {
+        $order = Order::factory()->hasItems(1)->create([
+            'status' => OrderStatus::New,
+            'payment_status' => PaymentStatus::Pending,
+            'shipping_status' => ShippingStatus::Unfulfilled,
+        ]);
+        $trigger = "mountAction('{$action}'";
+
+        Livewire::test(Detail::class, ['order' => $order])
+            ->assertSeeHtml($trigger)
+            ->callAction($action)
+            ->assertDontSeeHtml($trigger);
+    })->with(['cancelOrder', 'startProcessing', 'markPaid']);
 })->group('livewire', 'orders');

@@ -51,7 +51,7 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
         return Action::make('cancelOrder')
             ->label(__('shopper::forms.actions.cancel_order'))
             ->authorize('edit_orders')
-            ->visible($this->order->canBeCancelled())
+            ->visible(fn (): bool => $this->order->canBeCancelled())
             ->action(function (): void {
                 $this->order->update([
                     'status' => OrderStatus::Cancelled,
@@ -75,7 +75,7 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
         return Action::make('startProcessing')
             ->label(__('shopper::forms.actions.start_processing'))
             ->authorize('edit_orders')
-            ->visible($this->order->isNew())
+            ->visible(fn (): bool => $this->order->isNew())
             ->action(function (): void {
                 $this->order->update(['status' => OrderStatus::Processing]);
 
@@ -94,7 +94,7 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
         return Action::make('markPaid')
             ->label(__('shopper::forms.actions.mark_paid'))
             ->authorize('edit_orders')
-            ->visible($this->order->isPaymentPending() || $this->order->isPaymentAuthorized())
+            ->visible(fn (): bool => $this->order->isPaymentPending() || $this->order->isPaymentAuthorized())
             ->action(function (): void {
                 $data = ['payment_status' => PaymentStatus::Paid];
 
