@@ -392,6 +392,23 @@ class Order extends Model implements OrderContract
             ->whereIn('status', [OrderStatus::New, OrderStatus::Processing]);
     }
 
+    /**
+     * Placed with an online provider that has not collected anything yet. Offline
+     * payments (manual driver, or no payment method) are settled outside the store.
+     *
+     * @param  Builder<Order>  $query
+     * @return Builder<Order>
+     */
+    #[Scope]
+    protected function unpaidOnline(Builder $query): Builder
+    {
+        return $query
+            ->where('payment_status', PaymentStatus::Pending)
+            ->whereHas('paymentMethod', function (Builder $query): void {
+                $query->whereNotNull('driver')->where('driver', '<>', 'manual');
+            });
+    }
+
     protected function casts(): array
     {
         return [

@@ -8,7 +8,6 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Shopper\Core\Actions\CancelOrderAction;
 use Shopper\Core\Enum\OrderStatus;
-use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Exceptions\PaymentProviderUnavailableException;
 use Shopper\Core\Models\Contracts\Order as OrderContract;
 use Shopper\Core\Models\Order;
@@ -37,12 +36,9 @@ final class ReclaimPendingOrdersCommand extends Command
         $reclaimed = 0;
 
         resolve(OrderContract::class)::query()
-            ->where('payment_status', PaymentStatus::Pending)
+            ->unpaidOnline()
             ->where('status', OrderStatus::New)
             ->where('created_at', '<', now()->subHours($hours))
-            ->whereHas('paymentMethod', function ($query): void {
-                $query->whereNotNull('driver')->where('driver', '<>', 'manual');
-            })
             ->chunkById(100, function (Collection $orders) use (&$reclaimed, $cancelOrder): void {
                 /** @var Order $order */
                 foreach ($orders as $order) {
