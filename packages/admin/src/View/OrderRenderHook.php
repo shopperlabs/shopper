@@ -31,4 +31,8 @@ final class OrderRenderHook
     public const string ABANDONED_CARTS_TABLE_BEFORE = 'shopper::abandoned-carts.table.before';
 
     public const string ABANDONED_CARTS_TABLE_AFTER = 'shopper::abandoned-carts.table.after';
+
+    public const string REFUNDS_TABLE_BEFORE = 'shopper::refunds.table.before';
+
+    public const string REFUNDS_TABLE_AFTER = 'shopper::refunds.table.after';
 }

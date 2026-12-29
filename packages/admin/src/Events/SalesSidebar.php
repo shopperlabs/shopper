@@ -54,6 +54,13 @@ final class SalesSidebar extends AbstractAdminSidebar
                     $item->useSpa();
                     $item->route('shopper.orders.abandoned-carts');
                 });
+
+                $item->item(__('shopper::pages/orders.refunds.title'), function (Item $item): void {
+                    $item->weight(3);
+                    $item->setAuthorized($this->user->hasPermissionTo('orders.browse'));
+                    $item->useSpa();
+                    $item->route('shopper.orders.refunds');
+                });
             });
 
             if (Feature::enabled('discount')) {

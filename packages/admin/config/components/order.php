@@ -17,6 +17,7 @@ return [
         'order-detail' => Livewire\Pages\Order\Detail::class,
         'order-shipments' => Livewire\Pages\Order\Shipments::class,
         'order-abandoned-carts' => Livewire\Pages\Order\AbandonedCarts::class,
+        'order-refunds' => Livewire\Pages\Order\Refunds::class,
     ],
 
     /*

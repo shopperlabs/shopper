@@ -107,6 +107,12 @@ return [
         'empty_description' => 'Det finns inga övergivna varukorgar för närvarande.',
     ],
 
+    'refunds' => [
+        'title' => 'Återbetalningar',
+        'empty' => 'Inga återbetalningar ännu',
+        'empty_description' => 'Återbetalningar som görs från en order visas här.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'Debiteringen väntar hos betalningsleverantören.',
         'shipment_empty' => 'Dessa artiklar finns redan i en annan leverans. Uppdatera ordern och försök igen.',

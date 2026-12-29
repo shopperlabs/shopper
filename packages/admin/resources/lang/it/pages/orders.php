@@ -107,6 +107,12 @@ return [
         'empty_description' => 'Al momento non ci sono carrelli abbandonati.',
     ],
 
+    'refunds' => [
+        'title' => 'Rimborsi',
+        'empty' => 'Ancora nessun rimborso',
+        'empty_description' => 'I rimborsi emessi da un ordine compaiono qui.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'L\'incasso è in attesa presso il fornitore di pagamento.',
         'shipment_empty' => 'Questi articoli sono già su un\'altra spedizione. Aggiorna l\'ordine e riprova.',
