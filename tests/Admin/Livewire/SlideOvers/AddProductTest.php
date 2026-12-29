@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
+use JaOcero\RadioDeck\Forms\Components\RadioDeck;
 use Livewire\Livewire;
 use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Events\Products\ProductCreated;
@@ -127,6 +128,13 @@ describe(AddProduct::class, function (): void {
             ->and($product->brand)->toBeInstanceOf(Brand::class)
             ->and($product->categories->count())->toBe(3)
             ->and($product->channels->count())->toBe(2);
+    });
+
+    it('translates the label of the product type field', function (): void {
+        app()->setLocale('it');
+
+        Livewire::test(AddProduct::class)
+            ->assertFormFieldExists('type', fn (RadioDeck $field): bool => $field->getLabel() === 'Tipo');
     });
 
     it('redirect to edit page after create product', function (): void {

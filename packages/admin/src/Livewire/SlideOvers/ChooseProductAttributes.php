@@ -78,6 +78,7 @@ class ChooseProductAttributes extends SlideOverComponent implements HasActions, 
                         ->icon(Untitledui::PuzzlePiece)
                         ->schema([
                             RadioDeck::make('attributes')
+                                ->label(__('shopper::pages/attributes.menu'))
                                 ->options($attributes->pluck('name', 'id'))
                                 ->descriptions($attributes->pluck('description', 'id')->toArray())
                                 ->icons($attributes->pluck('icon', 'id')->toArray())

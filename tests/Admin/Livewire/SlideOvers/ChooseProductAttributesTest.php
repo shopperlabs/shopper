@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use JaOcero\RadioDeck\Forms\Components\RadioDeck;
 use Livewire\Livewire;
 use Shopper\Core\Enum\FieldType;
 use Shopper\Core\Models\Attribute;
@@ -27,6 +28,13 @@ describe(ChooseProductAttributes::class, function (): void {
 
         expect($component->get('data'))->toBeArray()
             ->and($component->get('data'))->toHaveKey('attributes');
+    });
+
+    it('translates the label of the attributes field', function (): void {
+        app()->setLocale('it');
+
+        Livewire::test(ChooseProductAttributes::class, ['product' => $this->product])
+            ->assertFormFieldExists('attributes', fn (RadioDeck $field): bool => $field->getLabel() === 'Attributi');
     });
 
     it('redirects to product edit page after storing', function (): void {
