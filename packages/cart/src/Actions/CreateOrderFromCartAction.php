@@ -41,9 +41,15 @@ final readonly class CreateOrderFromCartAction
                 throw new CartCompletedException;
             }
 
-            $discount = $this->reserveDiscount($cart);
+            $discount = $this->lockDiscount($cart);
 
             $context = $this->cartManager->calculate($cart);
+
+            // After the calculation: counting the last allowed use first would make
+            // the validator see the limit as reached and drop the discount.
+            if ($discount !== null) {
+                $this->countDiscountUse($discount);
+            }
 
             $shippingAddress = $this->createOrderAddress($cart->shippingAddress(), $cart->customer_id);
             $billingAddress = $this->createOrderAddress($cart->billingAddress(), $cart->customer_id);
@@ -109,7 +115,7 @@ final readonly class CreateOrderFromCartAction
         });
     }
 
-    private function reserveDiscount(Cart $cart): ?Discount
+    private function lockDiscount(Cart $cart): ?Discount
     {
         if (! $cart->coupon_code) {
             return null;
@@ -139,6 +145,11 @@ final readonly class CreateOrderFromCartAction
             }
         }
 
+        return $discount;
+    }
+
+    private function countDiscountUse(Discount $discount): void
+    {
         $affected = Discount::query()
             ->whereKey($discount->id)
             ->where(function ($query): void {
@@ -150,10 +161,6 @@ final readonly class CreateOrderFromCartAction
         if ($affected === 0) {
             throw DiscountLimitReachedException::global($discount->code);
         }
-
-        $discount->refresh();
-
-        return $discount;
     }
 
     private function resolveItemName(Model $purchasable): string
