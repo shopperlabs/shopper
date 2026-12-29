@@ -42,11 +42,11 @@
                                 <div class="flex min-w-0 items-center gap-3 px-3 py-2">
                                     <img
                                         class="size-8 shrink-0 rounded-lg object-cover ring-1 ring-gray-100 dark:ring-white/10"
-                                        src="{{ $item['product']?->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) }}"
-                                        alt="{{ $item['product']?->name }}"
+                                        src="{{ $item['product']?->getFirstMediaUrl(config('shopper.media.storage.thumbnail_collection')) ?? shopper_fallback_url() }}"
+                                        alt="{{ $item['name'] }}"
                                     />
                                     <span class="truncate text-sm text-gray-950 dark:text-white">
-                                        {{ $item['product']?->name ?? '—' }}
+                                        {{ $item['name'] ?? '—' }}
                                     </span>
                                 </div>
                             </td>
