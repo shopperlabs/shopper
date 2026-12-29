@@ -33,7 +33,7 @@ class StatsPanel extends Component
      *     gross_revenue: int,
      *     discount_cost: int,
      *     orders_count: int,
-     *     aov_with: int
+     *     aov_with: ?int
      * }
      */
     #[Computed(persist: true, seconds: 60)]
@@ -47,13 +47,18 @@ class StatsPanel extends Component
                 ->whereIn('status', $paidStatuses)
                 ->whereIn('payment_status', PaymentStatus::paidOrPartiallyRefunded()));
 
-        $orderIds = $promotions()->pluck('order_id');
-        $ordersCount = $orderIds->count();
+        // A discount can be used in several currencies, and amounts in different currencies cannot be added up.
+        $promotionsInCurrency = fn (): Builder => $promotions()
+            ->whereHas('order', fn (Builder $query): Builder => $query
+                ->where('currency_code', $this->discount->currencyCode()));
+
+        $orderIds = $promotionsInCurrency()->pluck('order_id');
+        $ordersInCurrency = $orderIds->count();
         $grossRevenue = (int) resolve(OrderContract::class)::query()
             ->whereKey($orderIds)
             ->sum('price_amount');
 
-        $discountCost = (int) $promotions()->sum('amount');
+        $discountCost = (int) $promotionsInCurrency()->sum('amount');
 
         return [
             'usage' => $this->discount->total_use,
@@ -63,8 +68,8 @@ class StatsPanel extends Component
                 : null,
             'gross_revenue' => $grossRevenue,
             'discount_cost' => $discountCost,
-            'orders_count' => $ordersCount,
-            'aov_with' => $ordersCount > 0 ? (int) round($grossRevenue / $ordersCount) : 0,
+            'orders_count' => $promotions()->count(),
+            'aov_with' => $ordersInCurrency > 0 ? (int) round($grossRevenue / $ordersInCurrency) : null,
         ];
     }
 
