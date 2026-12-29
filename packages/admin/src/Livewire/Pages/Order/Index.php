@@ -73,6 +73,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
                 ->badgeColor('success')
                 ->query(
                     fn (Builder $query): Builder => $this->unfulfilled($query)
+                        ->where('payment_status', '<>', PaymentStatus::Refunded)
                         ->whereNot(fn (Builder $query): Builder => $query->unpaidOnline())
                 ),
             'pending_payment' => Tab::make(PaymentStatus::Pending->getLabel())
@@ -151,7 +152,7 @@ class Index extends AbstractPageComponent implements HasActions, HasSchemas, Has
 
             return [
                 'all' => (int) $orders->sum('aggregate'),
-                'open' => $sum($unfulfilled) - $pendingPayment,
+                'open' => $sum(fn (object $row): bool => $unfulfilled($row) && $row->payment_status !== PaymentStatus::Refunded->value) - $pendingPayment,
                 'pending_payment' => $pendingPayment,
                 'paid' => $sum(fn (object $row): bool => $row->payment_status === PaymentStatus::Paid->value),
                 'fulfilled' => $sum(fn (object $row): bool => in_array($row->shipping_status, [ShippingStatus::Shipped->value, ShippingStatus::PartiallyShipped->value], true)),

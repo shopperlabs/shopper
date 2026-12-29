@@ -6,6 +6,7 @@ namespace Shopper\Events;
 
 use Illuminate\Database\Eloquent\Builder;
 use Shopper\Core\Enum\OrderStatus;
+use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Order;
 use Shopper\Feature;
 use Shopper\Sidebar\AbstractAdminSidebar;
@@ -19,6 +20,7 @@ final class SalesSidebar extends AbstractAdminSidebar
     {
         $count = Order::query()
             ->where('status', OrderStatus::New)
+            ->where('payment_status', '<>', PaymentStatus::Refunded)
             ->whereNot(fn (Builder $query): Builder => $query->unpaidOnline())
             ->count();
 
