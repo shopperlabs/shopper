@@ -61,7 +61,7 @@ return [
         'complete_heading' => ':number numaralı siparişi tamamla',
         'complete_notice' => 'Sipariş tamamlandı olarak işaretlenecek.',
         'refund_heading' => ':number siparişini iade et',
-        'refund_notice' => 'Tutar, siparişin ödeme yöntemiyle müşteriye iade edilir. Manuel ödeme iade edildi olarak kaydedilir ve Shopper dışında geri ödenmelidir. Bu işlem geri alınamaz.',
+        'refund_notice' => 'Tutar, siparişin ödeme yöntemiyle müşteriye iade edilir. Manuel ödeme iade edildi olarak kaydedilir ve Shopper dışında geri ödenmelidir. Henüz kargoya verilmemiş ürünler, sipariş iptal edilene kadar rezerve kalır. Bu işlem geri alınamaz.',
     ],
 
     'shipment' => [

@@ -61,7 +61,7 @@ return [
         'complete_heading' => 'Complete order :number',
         'complete_notice' => 'The order will be marked as completed.',
         'refund_heading' => 'Refund order :number',
-        'refund_notice' => 'The amount goes back to the customer through the order\'s payment method. A manual payment is recorded as refunded and must be paid back outside of Shopper. This action cannot be undone.',
+        'refund_notice' => 'The amount goes back to the customer through the order\'s payment method. A manual payment is recorded as refunded and must be paid back outside of Shopper. Items not yet shipped stay reserved until the order is cancelled. This action cannot be undone.',
     ],
 
     'shipment' => [
