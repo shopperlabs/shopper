@@ -61,7 +61,7 @@ return [
         'complete_heading' => 'Terminer la commande :number',
         'complete_notice' => 'La commande sera marquée comme terminée.',
         'refund_heading' => 'Rembourser la commande :number',
-        'refund_notice' => 'Le montant est rendu au client via le moyen de paiement de la commande. Un paiement manuel est enregistré comme remboursé et doit être rendu en dehors de Shopper. Cette action est irréversible.',
+        'refund_notice' => 'Le montant est rendu au client via le moyen de paiement de la commande. Un paiement manuel est enregistré comme remboursé et doit être rendu en dehors de Shopper. Les articles pas encore expédiés restent réservés tant que la commande n\'est pas annulée. Cette action est irréversible.',
     ],
 
     'shipment' => [

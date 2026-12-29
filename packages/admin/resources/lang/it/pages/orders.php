@@ -61,7 +61,7 @@ return [
         'complete_heading' => 'Completa ordine :number',
         'complete_notice' => 'L\'ordine sarà contrassegnato come completato.',
         'refund_heading' => 'Rimborsa ordine :number',
-        'refund_notice' => 'L\'importo torna al cliente tramite il metodo di pagamento dell\'ordine. Un pagamento manuale viene registrato come rimborsato e deve essere restituito al di fuori di Shopper. Questa azione non può essere annullata.',
+        'refund_notice' => 'L\'importo torna al cliente tramite il metodo di pagamento dell\'ordine. Un pagamento manuale viene registrato come rimborsato e deve essere restituito al di fuori di Shopper. Gli articoli non ancora spediti restano riservati finché l\'ordine non viene annullato. Questa azione non può essere annullata.',
     ],
 
     'shipment' => [

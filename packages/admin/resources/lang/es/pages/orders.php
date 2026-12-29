@@ -61,7 +61,7 @@ return [
         'complete_heading' => 'Completar el pedido :number',
         'complete_notice' => 'El pedido se marcará como completado.',
         'refund_heading' => 'Reembolsar el pedido :number',
-        'refund_notice' => 'El importe se devuelve al cliente mediante el método de pago del pedido. Un pago manual se registra como reembolsado y debe devolverse fuera de Shopper. Esta acción no se puede deshacer.',
+        'refund_notice' => 'El importe se devuelve al cliente mediante el método de pago del pedido. Un pago manual se registra como reembolsado y debe devolverse fuera de Shopper. Los artículos aún no enviados siguen reservados hasta que se cancele el pedido. Esta acción no se puede deshacer.',
     ],
 
     'shipment' => [
