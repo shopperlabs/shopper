@@ -115,4 +115,51 @@ describe(Dashboard::class, function (): void {
 
         expect(collect($topProducts)->pluck('sales', 'name')->all())->toBe(['Parent Product' => 4]);
     });
+
+    it('lists a deleted variant under its sold name, never as the product sharing its id', function (): void {
+        $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid, 'created_at' => now()]);
+        $shirtVariant = ProductVariant::factory()->create(['id' => 9001, 'product_id' => Product::factory()->create()->id]);
+        $hoodieVariant = ProductVariant::factory()->create(['id' => 9002, 'product_id' => Product::factory()->create()->id]);
+        $mug = Product::factory()->create(['id' => 9001, 'name' => 'Mug']);
+
+        foreach ([['Medium', $shirtVariant, 5], ['Medium', $hoodieVariant, 3], ['Mug', $mug, 1]] as [$name, $sold, $quantity]) {
+            OrderItem::factory()->create([
+                'name' => $name,
+                'product_id' => $sold->id,
+                'product_type' => $sold->getMorphClass(),
+                'quantity' => $quantity,
+                'order_id' => $order->id,
+            ]);
+        }
+
+        $shirtVariant->delete();
+        $hoodieVariant->delete();
+
+        $topProducts = Livewire::test(TopSellingProducts::class)->assertOk()->instance()->products;
+
+        expect(collect($topProducts)->map(fn (array $product): array => [$product['name'], $product['sales']])->all())
+            ->toBe([['Medium', 5], ['Medium', 3], ['Mug', 1]]);
+    });
+
+    it('keeps the name and the total of a deleted product', function (): void {
+        $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid, 'created_at' => now()]);
+        $product = Product::factory()->create(['name' => 'Retired']);
+        $variant = ProductVariant::factory()->create(['product_id' => $product->id]);
+
+        foreach (['Retired' => $product, 'Retired / Blue' => $variant] as $name => $sold) {
+            OrderItem::factory()->create([
+                'name' => $name,
+                'product_id' => $sold->id,
+                'product_type' => $sold->getMorphClass(),
+                'quantity' => 2,
+                'order_id' => $order->id,
+            ]);
+        }
+
+        $product->delete();
+
+        $topProducts = Livewire::test(TopSellingProducts::class)->assertOk()->instance()->products;
+
+        expect(collect($topProducts)->pluck('sales', 'name')->all())->toBe(['Retired' => 4]);
+    });
 });

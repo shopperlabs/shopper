@@ -60,8 +60,10 @@ final class TopSellingProducts extends Component
             })
             ->whereIn('o.payment_status', array_map(fn (PaymentStatus $status): string => $status->value, PaymentStatus::revenueBearing()))
             ->where('o.created_at', '>=', now()->subDays(90))
-            ->selectRaw('COALESCE(pv.product_id, oi.product_id) as parent_product_id, SUM(oi.quantity) as total_sales')
-            ->groupBy('parent_product_id')
+            ->selectRaw('CASE WHEN oi.product_type = ? THEN pv.product_id ELSE oi.product_id END as parent_product_id', [$variantType])
+            ->selectRaw('CASE WHEN oi.product_type = ? AND pv.product_id IS NULL THEN oi.product_id END as orphan_variant_id', [$variantType])
+            ->selectRaw('MAX(oi.name) as sold_name, SUM(oi.quantity) as total_sales')
+            ->groupBy('parent_product_id', 'orphan_variant_id')
             ->orderByDesc('total_sales')
             ->limit(6)
             ->get();
@@ -70,6 +72,7 @@ final class TopSellingProducts extends Component
 
         /** @var \Illuminate\Database\Eloquent\Collection<int, Product> $products */
         $products = resolve(ProductContract::class)::query()
+            ->withTrashed()
             ->whereIn('id', $productIds)
             ->with([
                 'media',
@@ -84,7 +87,7 @@ final class TopSellingProducts extends Component
                 $approvedRatings = $product?->getRelation('ratings');
 
                 return [
-                    'name' => $product?->getAttribute('name'),
+                    'name' => $product?->getAttribute('name') ?? $row->sold_name,
                     'thumbnail' => $product?->getThumbnailUrl(),
                     'sales' => (int) $row->total_sales,
                     'reviews_count' => $approvedRatings?->count() ?? 0,
