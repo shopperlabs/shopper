@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Ricavi lordi',
         'discount_cost' => 'Costo dello sconto',
         'aov_with' => 'Valore medio ordine con codice',
-        'disclaimer' => 'Le statistiche includono gli ordini pagati a partire dalla migrazione del tracciamento degli sconti.',
+        'disclaimer' => 'Le statistiche includono gli ordini pagati a partire dalla migrazione del tracciamento degli sconti. Gli importi considerano solo gli ordini in :currency.',
     ],
 
     'actions' => [

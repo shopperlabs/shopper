@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Bruttoomsättning',
         'discount_cost' => 'Rabattkostnad',
         'aov_with' => 'AOV med kod',
-        'disclaimer' => 'Statistiken inkluderar betalda order sedan flytten av rabattspårning.',
+        'disclaimer' => 'Statistiken inkluderar betalda order sedan flytten av rabattspårning. Beloppen omfattar endast order i :currency.',
     ],
 
     'actions' => [

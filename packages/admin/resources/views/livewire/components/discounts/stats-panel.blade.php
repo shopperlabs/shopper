@@ -74,6 +74,6 @@
     </dl>
 
     <p class="text-sh-fg-muted mt-4 text-xs">
-        {{ __('shopper::pages/discounts.stats.disclaimer') }}
+        {{ __('shopper::pages/discounts.stats.disclaimer', ['currency' => $currency]) }}
     </p>
 </x-shopper::card>

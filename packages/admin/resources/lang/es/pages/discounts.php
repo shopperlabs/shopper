@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Ingreso bruto',
         'discount_cost' => 'Costo del descuento',
         'aov_with' => 'AOV con el código',
-        'disclaimer' => 'Las estadísticas incluyen los pedidos pagados desde la migración del seguimiento de descuentos.',
+        'disclaimer' => 'Las estadísticas incluyen los pedidos pagados desde la migración del seguimiento de descuentos. Los montos solo incluyen los pedidos en :currency.',
     ],
 
     'actions' => [

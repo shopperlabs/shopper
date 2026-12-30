@@ -102,7 +102,8 @@ describe(StatsPanel::class, function (): void {
 
         $panel = Livewire::test(StatsPanel::class, ['discount' => $discount])
             ->assertSee('—')
-            ->assertDontSee('300.00');
+            ->assertDontSee('300.00')
+            ->assertSee('Amounts only cover orders in USD.');
 
         expect($panel->instance()->stats)
             ->orders_count->toBe(1)
