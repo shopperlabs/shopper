@@ -5,6 +5,9 @@ declare(strict_types=1);
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use League\Flysystem\UnableToCheckFileExistence;
+use League\Flysystem\UnableToDeleteFile;
+use Mockery\MockInterface;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Order;
@@ -216,14 +219,74 @@ it('keeps the files of an order away from guests, other customers and other prod
 });
 
 it('moves the files uploaded on the public disk to the private one', function (): void {
+    config([
+        'shopper.media.storage.files_disk' => 'public',
+        'shopper.media.accepts_file_types' => [],
+    ]);
+
+    $product = Product::factory()->publish()->create(['type' => ProductType::Virtual]);
+    $exposed = $product
+        ->addMedia(UploadedFile::fake()->image('photo.jpg', 1200, 1200))
+        ->toMediaCollection('files');
+    $content = Storage::disk('public')->get($exposed->getPathRelativeToRoot());
+
+    expect(Storage::disk('public')->allFiles("{$exposed->id}/conversions"))->not->toBeEmpty();
+
+    config(['shopper.media.storage.files_disk' => 'local']);
+
+    $this->artisan('shopper:files:secure')->assertSuccessful();
+
+    $moved = $product->refresh()->getFirstMedia('files');
+
+    expect($moved->disk)->toBe('local')
+        ->and($moved->conversions_disk)->toBe('local')
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+
+    Storage::disk('local')->assertExists($moved->getPathRelativeToRoot(), $content);
+});
+
+it('fails for a file it cannot find and moves the others', function (): void {
     config(['shopper.media.storage.files_disk' => 'public']);
 
     $product = Product::factory()->publish()->create(['type' => ProductType::Virtual]);
+    $lost = $product
+        ->addMedia(UploadedFile::fake()->createWithContent('lost.txt', 'paid content'))
+        ->toMediaCollection('files');
     $exposed = $product
         ->addMedia(UploadedFile::fake()->createWithContent('template.txt', 'paid content'))
         ->toMediaCollection('files');
 
+    Storage::disk('public')->delete($lost->getPathRelativeToRoot());
+
     config(['shopper.media.storage.files_disk' => 'local']);
+
+    $this->artisan('shopper:files:secure')
+        ->expectsOutputToContain("[lost.txt] (media #{$lost->id})")
+        ->assertFailed();
+
+    expect($product->refresh()->getMedia('files')->pluck('disk', 'file_name')->all())
+        ->toBe(['lost.txt' => 'public', 'template.txt' => 'local']);
+
+    Storage::disk('public')->assertMissing($exposed->getPathRelativeToRoot());
+});
+
+it('moves the files that a new upload would refuse', function (): void {
+    config([
+        'shopper.media.storage.files_disk' => 'public',
+        'shopper.media.accepts_file_types' => [],
+        'media-library.disallowed_extensions' => [],
+    ]);
+
+    $product = Product::factory()->publish()->create(['type' => ProductType::Virtual]);
+    $exposed = $product
+        ->addMedia(UploadedFile::fake()->createWithContent('album.pl.mp3', "ID3\x03\x00\x00\x00\x00\x00\x00"))
+        ->toMediaCollection('files');
+
+    config([
+        'shopper.media.storage.files_disk' => 'local',
+        'shopper.media.accepts_file_types' => ['application/pdf'],
+        'media-library.disallowed_extensions' => ['pl'],
+    ]);
 
     $this->artisan('shopper:files:secure')->assertSuccessful();
 
@@ -234,3 +297,43 @@ it('moves the files uploaded on the public disk to the private one', function ()
     Storage::disk('public')->assertMissing($exposed->getPathRelativeToRoot());
     Storage::disk('local')->assertExists($moved->getPathRelativeToRoot());
 });
+
+it('keeps a file that cannot be copied or deleted and moves the others', function (Closure $fail): void {
+    config(['shopper.media.storage.files_disk' => 'public']);
+
+    $product = Product::factory()->publish()->create(['type' => ProductType::Virtual]);
+    $stuck = $product
+        ->addMedia(UploadedFile::fake()->createWithContent('stuck.txt', 'paid content'))
+        ->toMediaCollection('files');
+    $exposed = $product
+        ->addMedia(UploadedFile::fake()->createWithContent('template.txt', 'paid content'))
+        ->toMediaCollection('files');
+
+    $path = $stuck->getPathRelativeToRoot();
+
+    $public = Mockery::mock(Storage::disk('public'))->makePartial();
+
+    $copyId = $exposed->id + 1;
+
+    $fail($public, $path, $copyId);
+
+    Storage::set('public', $public);
+
+    config(['shopper.media.storage.files_disk' => 'local']);
+
+    $this->artisan('shopper:files:secure')
+        ->expectsOutputToContain("[stuck.txt] (media #{$stuck->id})")
+        ->assertFailed();
+
+    expect($product->refresh()->getMedia('files')->pluck('disk', 'file_name')->all())
+        ->toBe(['stuck.txt' => 'public', 'template.txt' => 'local']);
+
+    Storage::disk('public')->assertExists($path, 'paid content');
+
+    expect(Storage::disk('local')->allFiles())->not->toContain("{$copyId}/stuck.txt");
+})->with([
+    'check' => fn (MockInterface $public, string $path) => $public->shouldReceive('fileMissing')->with($path)->andThrow(UnableToCheckFileExistence::forLocation($path)),
+    'copy' => fn (MockInterface $public, string $path, int $copyId) => Storage::disk('local')->makeDirectory("{$copyId}/stuck.txt"),
+    'incomplete copy' => fn (MockInterface $public, string $path) => $public->shouldReceive('size')->with($path)->andReturn(1),
+    'delete' => fn (MockInterface $public, string $path) => $public->shouldReceive('delete')->with($path)->andThrow(UnableToDeleteFile::atLocation($path)),
+]);

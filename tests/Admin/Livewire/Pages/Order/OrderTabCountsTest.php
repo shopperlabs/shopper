@@ -136,7 +136,7 @@ it('counts only the orders to work on in the sidebar badge', function (): void {
     $badges = fn (): array => (new SalesSidebar)
         ->extendWith(resolve(SidebarBuilder::class)->getMenu())
         ->getGroups()
-        ->flatMap(fn (Group $group) => $group->getItems())
+        ->flatMap(fn (Group $group): Illuminate\Support\Collection => $group->getItems())
         ->first(fn (Item $item): bool => $item->getName() === __('shopper::pages/orders.menu'))
         ->getBadges()
         ->map(fn (Badge $badge): mixed => $badge->getValue())
