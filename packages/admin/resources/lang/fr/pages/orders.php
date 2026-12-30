@@ -107,6 +107,12 @@ return [
         'empty_description' => "Il n'y a aucun panier abandonné pour le moment.",
     ],
 
+    'refunds' => [
+        'title' => 'Remboursements',
+        'empty' => 'Aucun remboursement',
+        'empty_description' => 'Les remboursements effectués depuis une commande apparaissent ici.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'La capture est en attente chez le prestataire de paiement.',
         'shipment_empty' => 'Ces articles sont déjà rattachés à une autre expédition. Actualisez la commande et réessayez.',

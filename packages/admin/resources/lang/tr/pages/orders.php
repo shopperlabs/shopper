@@ -107,6 +107,12 @@ return [
         'empty_description' => 'Şu anda terk edilmiş sepet bulunmuyor.',
     ],
 
+    'refunds' => [
+        'title' => 'İadeler',
+        'empty' => 'Henüz iade yok',
+        'empty_description' => 'Bir siparişten yapılan iadeler burada görünür.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'Tahsilat ödeme sağlayıcısında beklemede.',
         'shipment_empty' => 'Bu ürünler zaten başka bir gönderide. Siparişi yenileyip tekrar deneyin.',

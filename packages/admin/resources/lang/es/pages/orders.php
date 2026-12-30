@@ -107,6 +107,12 @@ return [
         'empty_description' => 'No hay carritos abandonados en este momento.',
     ],
 
+    'refunds' => [
+        'title' => 'Reembolsos',
+        'empty' => 'Aún no hay reembolsos',
+        'empty_description' => 'Los reembolsos realizados desde un pedido aparecen aquí.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'La captura está pendiente en el proveedor de pago.',
         'shipment_empty' => 'Estos artículos ya están en otro envío. Actualiza el pedido e inténtalo de nuevo.',

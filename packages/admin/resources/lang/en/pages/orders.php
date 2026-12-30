@@ -107,6 +107,12 @@ return [
         'empty_description' => 'There are no abandoned carts at this time.',
     ],
 
+    'refunds' => [
+        'title' => 'Refunds',
+        'empty' => 'No refunds yet',
+        'empty_description' => 'Refunds issued from an order appear here.',
+    ],
+
     'notifications' => [
         'capture_pending' => 'The capture is pending with the payment provider.',
         'shipment_empty' => 'These items are already on another shipment. Refresh the order and try again.',
