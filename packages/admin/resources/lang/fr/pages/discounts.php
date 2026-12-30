@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Revenu brut',
         'discount_cost' => 'Coût de la réduction',
         'aov_with' => 'Panier moyen avec ce code',
-        'disclaimer' => 'Les statistiques incluent les commandes payées depuis la migration de suivi des réductions.',
+        'disclaimer' => 'Les statistiques incluent les commandes payées depuis la migration de suivi des réductions. Les montants ne comptent que les commandes en :currency.',
     ],
 
     'actions' => [

@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Brüt gelir',
         'discount_cost' => 'İndirim maliyeti',
         'aov_with' => 'Kod ile ortalama sipariş değeri',
-        'disclaimer' => 'İstatistikler, indirim takibi geçişinden bu yana ödemeli siparişleri içerir.',
+        'disclaimer' => 'İstatistikler, indirim takibi geçişinden bu yana ödemeli siparişleri içerir. Tutarlar yalnızca :currency para birimindeki siparişleri kapsar.',
     ],
 
     'actions' => [

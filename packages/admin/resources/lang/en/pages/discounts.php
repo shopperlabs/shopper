@@ -165,7 +165,7 @@ return [
         'gross_revenue' => 'Gross revenue',
         'discount_cost' => 'Discount cost',
         'aov_with' => 'AOV with code',
-        'disclaimer' => 'Stats include paid orders since the discount tracking migration.',
+        'disclaimer' => 'Stats include paid orders since the discount tracking migration. Amounts only cover orders in :currency.',
     ],
 
     'actions' => [
