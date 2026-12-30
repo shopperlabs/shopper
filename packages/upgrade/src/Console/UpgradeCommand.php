@@ -65,11 +65,15 @@ final class UpgradeCommand extends Command
         $this->call('shopper:link', ['--force' => true]);
 
         info('Step 6/6: Moving the files of virtual products to the private disk');
-        $this->call('shopper:files:secure');
+        $filesExitCode = $this->call('shopper:files:secure');
 
         $this->printNextSteps();
 
-        return self::SUCCESS;
+        if ($filesExitCode !== self::SUCCESS) {
+            warning('Some files of virtual products may still be public. Fix the errors listed in step 6, then run `php artisan shopper:files:secure` again as the web server user.');
+        }
+
+        return $filesExitCode;
     }
 
     private function runRector(): void

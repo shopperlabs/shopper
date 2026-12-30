@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Price;
 use Shopper\Core\Models\Product;
 
@@ -120,6 +123,21 @@ describe('shopper:upgrade', function (): void {
         $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
             ->expectsOutputToContain('shopper:upgrade:convert-currency-minor-units --dry-run')
             ->assertSuccessful();
+    });
+
+    it('fails when the files of virtual products stay on the public disk', function (): void {
+        Storage::fake('public');
+        config(['shopper.media.storage.files_disk' => 'public']);
+
+        Product::factory()->create(['type' => ProductType::Virtual])
+            ->addMedia(UploadedFile::fake()->createWithContent('template.txt', 'paid content'))
+            ->toMediaCollection('files');
+
+        config(['shopper.media.storage.files_disk' => 'undeclared']);
+
+        $this->artisan('shopper:upgrade', ['--force' => true, '--path' => 'rector-target-that-does-not-exist'])
+            ->expectsOutputToContain('Some files of virtual products may still be public')
+            ->assertFailed();
     });
 
     it('runs shopper:link as part of the upgrade', function (): void {
