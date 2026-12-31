@@ -221,29 +221,20 @@ final readonly class PromotionResolver
      */
     private function apportionFixedAmount(int $fixedAmount, Collection $lines, CartPipelineContext $context): array
     {
-        $applicableSubtotal = $lines->sum(fn (CartLine $line): int => $context->lineSubtotals[$line->id] ?? 0);
-
-        if ($applicableSubtotal === 0) {
-            return [];
-        }
-
-        $fixedAmount = min($fixedAmount, $applicableSubtotal);
-        $remaining = $fixedAmount;
-        $lastIndex = $lines->count() - 1;
+        $remainingSubtotal = $lines->sum(fn (CartLine $line): int => $context->lineSubtotals[$line->id] ?? 0);
+        $remaining = min($fixedAmount, $remainingSubtotal);
         $amounts = [];
 
-        foreach ($lines->values() as $index => $line) {
+        foreach ($lines as $line) {
             $subtotal = $context->lineSubtotals[$line->id] ?? 0;
 
-            if ($index === $lastIndex) {
-                $amounts[$line->id] = $remaining;
-
+            if ($subtotal === 0) {
                 continue;
             }
 
-            $share = (int) round($fixedAmount * $subtotal / $applicableSubtotal);
-            $remaining -= $share;
-            $amounts[$line->id] = $share;
+            $amounts[$line->id] = (int) round($remaining * $subtotal / $remainingSubtotal);
+            $remaining -= $amounts[$line->id];
+            $remainingSubtotal -= $subtotal;
         }
 
         return $amounts;

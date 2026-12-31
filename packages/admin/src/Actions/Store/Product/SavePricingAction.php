@@ -17,7 +17,7 @@ final class SavePricingAction
         foreach ($pricing as $key => $price) {
             $amount = data_get($price, 'amount');
 
-            if ($amount) {
+            if (filled($amount)) {
                 Price::query()->updateOrCreate(
                     attributes: [
                         'currency_id' => $key,
