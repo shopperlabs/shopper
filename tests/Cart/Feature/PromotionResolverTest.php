@@ -160,6 +160,27 @@ describe('PromotionResolver', function (): void {
             ->and($context->total)->toBe(3500);
     });
 
+    it('splits a fixed discount to the cent when the last cart line is worth nothing or one cent', function (int $value, int $lastPrice): void {
+        $inventory = Inventory::factory()->create();
+
+        foreach ([5000, 5000, $lastPrice] as $price) {
+            $product = Product::factory()->standard()->create();
+            $product->prices()->create(['amount' => $price, 'currency_id' => $this->currency->id]);
+            $product->load('prices');
+            $product->mutateStock($inventory->id, 10);
+            $line = $this->cartManager->add($this->cart, $product);
+        }
+
+        ($this->makeDiscount)('FLAT', ['type' => DiscountType::FixedAmount, 'value' => $value]);
+        $this->cartManager->applyCoupon($this->cart, 'FLAT');
+
+        $context = $this->cartManager->calculate($this->cart->refresh());
+
+        expect($context->discountTotal)->toBe($value)
+            ->and($context->total)->toBe(15000 + $lastPrice - $value)
+            ->and((int) $line->adjustments()->sum('amount'))->toBe(0);
+    })->with([[1000, 0], [2000, 0], [2000, 1]]);
+
     it('keeps the sum of line adjustments equal to discountTotal on odd subtotals', function (): void {
         $inv = Inventory::factory()->create();
         $cart = Cart::factory()->create(['currency_code' => 'USD']);
