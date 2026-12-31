@@ -137,6 +137,35 @@ describe(CalculateLines::class, function (): void {
             ->and($context->total)->toBe(3000);
     });
 
+    it('splits a fixed discount to the cent when the last cart line is worth nothing or one cent', function (int $value, int $lastPrice): void {
+        foreach ([5000, 5000, 5000, $lastPrice] as $price) {
+            $product = Product::factory()->standard()->create();
+            $product->prices()->create(['amount' => $price, 'currency_id' => $this->currency->id]);
+            $product->load('prices');
+            $product->mutateStock($this->inventory->id, 10);
+            $line = $this->cartManager->add($this->cart, $product);
+        }
+
+        Discount::factory()->create([
+            'code' => 'FLAT',
+            'is_active' => true,
+            'type' => DiscountType::FixedAmount,
+            'value' => $value,
+            'apply_to' => DiscountApplyTo::Order,
+            'eligibility' => DiscountEligibility::Everyone,
+            'min_required' => DiscountRequirement::None,
+            'start_at' => now()->subDay(),
+            'end_at' => now()->addMonth(),
+        ]);
+        $this->cartManager->applyCoupon($this->cart, 'FLAT');
+
+        $context = $this->cartManager->calculate($this->cart->refresh());
+
+        expect($context->discountTotal)->toBe($value)
+            ->and($context->total)->toBe(15000 + $lastPrice - $value)
+            ->and((int) $line->adjustments()->sum('amount'))->toBe(0);
+    })->with([[1000, 0], [2000, 0], [2000, 1]]);
+
     it('calculates tax on lines after discount', function (): void {
         $country = Country::query()->where('cca2', 'US')->first()
             ?? Country::factory()->create(['cca2' => 'US', 'name' => 'United States']);

@@ -117,6 +117,26 @@ describe(ManagePricing::class, function (): void {
             ->and($product->prices->first()->amount)->toBe(10000);
     });
 
+    it('makes a product free with a price of zero and gives no price to a currency left blank', function (): void {
+        $product = Product::factory()->create();
+        $usd = Currency::query()->where('code', 'USD')->first();
+        $eur = Currency::query()->where('code', 'EUR')->first();
+        $product->prices()->create(['currency_id' => $usd->id, 'amount' => 1000]);
+
+        Livewire::test(ManagePricing::class, [
+            'modelId' => $product->id,
+            'modelType' => Product::class,
+        ])
+            ->fillForm([
+                $usd->id => ['amount' => 0],
+                $eur->id => ['amount' => ''],
+            ])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        expect($product->prices()->pluck('amount', 'currency_id')->all())->toBe([$usd->id => 0]);
+    });
+
     it('dispatches event after saving pricing', function (): void {
         $product = Product::factory()->create();
 
