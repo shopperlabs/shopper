@@ -126,28 +126,26 @@ final readonly class DiscountCalculator
      */
     private function applyFixedAmount(Discount $discount, Collection $lines, CartPipelineContext $context): int
     {
-        $fixedAmount = $discount->value;
-        $applicableSubtotal = $lines->sum(fn (CartLine $line): int => $context->lineSubtotals[$line->id] ?? 0);
+        $remainingSubtotal = $lines->sum(fn (CartLine $line): int => $context->lineSubtotals[$line->id] ?? 0);
 
-        if ($applicableSubtotal === 0) {
+        if ($remainingSubtotal === 0) {
             return 0;
         }
 
-        $fixedAmount = min($fixedAmount, $applicableSubtotal);
-        $total = 0;
-        $remaining = $fixedAmount;
-        $lastIndex = $lines->count() - 1;
+        $total = min($discount->value, $remainingSubtotal);
+        $remaining = $total;
         $adjustments = [];
 
-        foreach ($lines->values() as $index => $line) {
+        foreach ($lines as $line) {
             $lineSubtotal = $context->lineSubtotals[$line->id] ?? 0;
 
-            if ($index === $lastIndex) {
-                $amount = $remaining;
-            } else {
-                $amount = (int) round($fixedAmount * $lineSubtotal / $applicableSubtotal);
-                $remaining -= $amount;
+            if ($lineSubtotal === 0) {
+                continue;
             }
+
+            $amount = (int) round($remaining * $lineSubtotal / $remainingSubtotal);
+            $remaining -= $amount;
+            $remainingSubtotal -= $lineSubtotal;
 
             $adjustments[] = [
                 'cart_line_id' => $line->id,
@@ -157,8 +155,6 @@ final readonly class DiscountCalculator
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-
-            $total += $amount;
         }
 
         CartLineAdjustment::query()->insert($adjustments);
