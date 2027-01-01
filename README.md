@@ -7,7 +7,7 @@
         <img src="https://github.com/shopperlabs/framework/workflows/tests/badge.svg" alt="Build Status">
     </a>
     <a href="https://laravel.com">
-        <img alt="Laravel v12.x" src="https://img.shields.io/badge/Laravel-v12.x-FF2D20">
+        <img alt="Laravel 12.x and 13.x" src="https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-FF2D20">
     </a>
     <a href="https://packagist.org/packages/shopper/framework">
         <img src="https://img.shields.io/packagist/dt/shopper/framework" alt="Total Downloads">
@@ -22,9 +22,14 @@
 
 ## Introduction
 
-[Shopper](https://shopperphp.com) is a Headless e-commerce Admin Panel build for Laravel 11.0+ which includes all the necessary for your online store application.
+[Shopper](https://shopperphp.com) is a headless e-commerce admin panel built for Laravel 12 and 13, with everything you need to run an online store.
 Web Application has made using Laravel. We feel building ecommerce websites has become a convoluted and confusing process that leaves developers unsatisfied.
 We want to turn you around to the simpler side and get back to basics.
+
+## Requirements
+
+- PHP 8.3+
+- Laravel 12.77+ or 13.46+
 
 ## Installation
 
