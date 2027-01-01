@@ -113,7 +113,7 @@ return [
         'choose' => 'Elegir atributos',
         'empty_title' => 'Sin atributos habilitados',
         'empty_values' => 'Los atributos asociados con este producto se listan aquí.',
-        'variants_keep_value' => '{1} :count variante todavía usa :value. Seguirá a la venta hasta que regeneres las variantes o la elimines.|[2,*] :count variantes todavía usan :value. Seguirán a la venta hasta que regeneres las variantes o las elimines.',
+        'variants_keep_value' => '{1} :count variante todavía usa :value. Seguirá a la venta hasta que la elimines.|[2,*] :count variantes todavía usan :value. Seguirán a la venta hasta que las elimines.',
 
         'swatch' => [
             'action' => 'Imagen del valor',

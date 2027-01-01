@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Shopper\Core\Enum\FieldType;
 use Shopper\Core\Enum\ProductType;
@@ -39,13 +41,24 @@ describe(GenerateVariants::class, function (): void {
         $variant = ProductVariant::factory()->create(['product_id' => $this->product->id]);
 
         Livewire::test(GenerateVariants::class, ['product' => $this->product])
-            ->set('variants', [
-                ['key' => 'red', 'variant_id' => null, 'name' => 'Red', 'sku' => 'NEW-RED', 'price' => 1000, 'stock' => 0, 'values' => []],
-            ])
-            ->call('generate');
+            ->call('removeVariant', 0)
+            ->call('generate')
+            ->assertNotNotified(__('shopper::pages/products.notifications.variation_generate'));
 
         expect($this->product->variants()->pluck('id')->all())->toBe([$variant->id]);
     });
+
+    it('does not delete a variant through a forged variant id', function (string $attribute): void {
+        $variant = ProductVariant::factory()->create(['product_id' => $this->product->id, 'sku' => 'SLIM']);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->set('variants.0.variant_id', "{$variant->id}.{$attribute}")
+            ->call('removeVariant', 0)
+            ->call('generate')
+            ->assertRedirect();
+
+        expect($this->product->variants()->pluck('sku', 'id')->all())->toBe([$variant->id => 'SLIM']);
+    })->with(['id', 'sku']);
 
     it('requires products.variants.create to add variants', function (mixed $variantId): void {
         $this->user->revokePermissionTo('products.variants.create');
@@ -124,7 +137,7 @@ describe(GenerateVariants::class, function (): void {
         expect($engine->documents[$product->public_id]['skus'])->toBe(['AIR-RED', 'AIR-BLUE']);
     });
 
-    it('redirects to product variants tab after generating', function (): void {
+    it('redirects to the variants page after generating', function (): void {
         $component = Livewire::test(GenerateVariants::class, ['product' => $this->product]);
 
         $component->set('variants', [
@@ -140,10 +153,7 @@ describe(GenerateVariants::class, function (): void {
         ]);
 
         $component->call('generate')
-            ->assertRedirect(route('shopper.products.edit', [
-                'product' => $this->product,
-                'tab' => 'variants',
-            ]));
+            ->assertRedirect(route('shopper.products.edit.variants', $this->product));
     });
 
     it('sends notification after generating variants', function (): void {
@@ -380,8 +390,8 @@ describe(GenerateVariants::class, function (): void {
             ->and($tShirtM->stockInventory($lyon->id))->toBe(-2)
             ->and($tShirtL->stockInventory($paris->id))->toBe(7)
             ->and($tShirtL->values()->get()->modelKeys())->toBe([$large->id])
-            ->and(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product])->get('variants'))->pluck('name')->all())
-            ->toBe(['S', 'Medium', 'L']);
+            ->and(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product])->get('variants'))->pluck('sku', 'name')->all())
+            ->toBe(['S' => null, 'Medium' => 'TEE-MEDIUM', 'L' => null]);
 
         Livewire::withoutLazyLoading()->test(Attributes::class, ['product' => $this->product])
             ->mountAction(TestAction::make('delete')->table(
@@ -453,11 +463,12 @@ describe(GenerateVariants::class, function (): void {
 
         expect(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()])->get('variants'))
             ->map(fn (array $row): array => [$row['name'], $row['variant_id']])->all())
-            ->toBe([['S / Blue', $smallBlue->id], ['M / Blue', $mediumBlue->id]]);
+            ->toBe([['S / Blue', $smallBlue->id], ['M / Blue', $mediumBlue->id], ['S / Red', $tShirtS->id], ['M / Red', $tShirtM->id]]);
     });
 
     it('creates a new variant when the only value of an option is swapped for another', function (): void {
         $this->user->givePermissionTo('products.edit', 'attributes.delete', 'products.variants.delete');
+        Inventory::factory()->create(['is_default' => true]);
 
         $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
         $large = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'L']);
@@ -489,12 +500,14 @@ describe(GenerateVariants::class, function (): void {
         $generator = Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()]);
 
         expect(collect($generator->get('variants'))->map(fn (array $row): array => [$row['name'], $row['variant_id'], $row['stock']])->all())
-            ->toBe([['XL', null, 0]]);
+            ->toBe([['XL', null, 0], ['L', $tShirtL->id, 12]]);
 
         $generator->call('generate')->assertHasNoErrors();
 
-        expect($this->product->variants()->pluck('name')->all())->toBe(['XL'])
-            ->and(ProductVariant::query()->find($tShirtL->id))->toBeNull();
+        expect($this->product->variants()->orderBy('id')->pluck('name')->all())->toBe(['L', 'XL'])
+            ->and($tShirtL->refresh()->sku)->toBe('TEE-L')
+            ->and($tShirtL->values()->get()->modelKeys())->toBe([$large->id])
+            ->and($tShirtL->inventoryHistories()->sum('quantity'))->toEqual(12);
     });
 
     it('does not hand a variant stripped of its values by an earlier removal to another value', function (): void {
@@ -511,11 +524,11 @@ describe(GenerateVariants::class, function (): void {
 
         $tShirtS = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'S']);
         $tShirtS->values()->attach($small->id);
-        ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'L']);
+        $tShirtL = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'L']);
 
         expect(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()])->get('variants'))
             ->map(fn (array $row): array => [$row['name'], $row['variant_id']])->all())
-            ->toBe([['S', $tShirtS->id], ['XL', null]]);
+            ->toBe([['S', $tShirtS->id], ['XL', null], ['L', $tShirtL->id]]);
     });
 
     it('does not guess which of several variants without values takes a value none of them is named after', function (): void {
@@ -523,7 +536,7 @@ describe(GenerateVariants::class, function (): void {
 
         $tShirtS = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'S']);
         $tShirtM = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'M']);
-        ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'L']);
+        $tShirtL = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'L']);
 
         $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
         $values = collect(['S', 'M', 'XL'])->map(fn (string $value): int => AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => $value])->id);
@@ -535,7 +548,79 @@ describe(GenerateVariants::class, function (): void {
 
         expect(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()])->get('variants'))
             ->map(fn (array $row): array => [$row['name'], $row['variant_id']])->all())
-            ->toBe([['S', $tShirtS->id], ['M', $tShirtM->id], ['XL', null]]);
+            ->toBe([['S', $tShirtS->id], ['M', $tShirtM->id], ['XL', null], ['L', $tShirtL->id]]);
+    });
+
+    it('deletes only the variant removed with the bin button', function (): void {
+        $this->user->givePermissionTo('products.variants.delete');
+
+        $slim = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Slim', 'sku' => null]);
+        ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Wide', 'sku' => 'WIDE']);
+
+        $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+        $small = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'S']);
+        $this->product->options()->attach($size->id, ['attribute_value_id' => $small->id]);
+
+        $generator = Livewire::test(GenerateVariants::class, ['product' => $this->product]);
+
+        expect(collect($generator->get('variants'))->pluck('variant_id', 'name')->all())
+            ->toHaveKeys(['S', 'Slim', 'Wide']);
+
+        $createdMeanwhile = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Linen', 'sku' => 'LINEN']);
+        $createdMeanwhile->values()->attach($small->id);
+        $createdMeanwhile->prices()->create(['currency_id' => shopper_setting('default_currency_id'), 'amount' => 2500]);
+
+        $generator->call('removeVariant', 2)
+            ->set('variants.0.sku', 'LINEN')
+            ->call('generate')
+            ->assertHasErrors(['variants.0.sku' => 'unique'])
+            ->set('variants.0.sku', 'WIDE')
+            ->call('generate')
+            ->assertHasNoErrors()
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect($this->product->variants()->orderBy('id')->pluck('sku', 'name')->all())
+            ->toBe(['Slim' => null, 'Linen' => 'LINEN', 'S' => 'WIDE'])
+            ->and($slim->values()->count())->toBe(0)
+            ->and($createdMeanwhile->values()->get()->modelKeys())->toBe([$small->id])
+            ->and($createdMeanwhile->prices()->pluck('amount')->all())->toBe([2500]);
+    });
+
+    it('keeps the image of a removed variant when the save fails', function (): void {
+        Storage::fake(config('shopper.media.storage.disk_name'));
+        $this->withoutExceptionHandling();
+        $this->user->givePermissionTo('products.variants.delete');
+
+        $removed = ProductVariant::factory()->create(['product_id' => $this->product->id, 'sku' => 'SLIM']);
+        $image = $removed->addMedia(UploadedFile::fake()->image('slim.jpg'))->toMediaCollection(config('shopper.media.storage.collection_name'));
+        $foreign = ProductVariant::factory()->create(['product_id' => Product::factory()->create()->id]);
+
+        expect(fn () => Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('removeVariant', 0)
+            ->set('variants.1', ['key' => 'red', 'variant_id' => $foreign->id, 'name' => 'Red', 'sku' => 'RED', 'price' => 1, 'stock' => 0, 'values' => []])
+            ->call('generate'))->toThrow(ModelNotFoundException::class);
+
+        expect($removed->refresh()->sku)->toBe('SLIM');
+        Storage::disk($image->disk)->assertExists($image->getPathRelativeToRoot());
+    });
+
+    it('keeps the value of a removed option on the variant that matches the remaining one', function (): void {
+        $color = Attribute::factory()->create(['name' => 'Color', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+        $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+        $red = AttributeValue::factory()->create(['attribute_id' => $color->id, 'value' => 'Red']);
+        $small = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'S']);
+        $this->product->options()->attach($color->id, ['attribute_value_id' => $red->id]);
+
+        $redSmall = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Red / S']);
+        $redSmall->values()->attach([$red->id, $small->id]);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect($this->product->variants()->pluck('name')->all())->toBe(['Red / S'])
+            ->and($redSmall->values()->orderBy('id')->get()->modelKeys())->toBe([$red->id, $small->id]);
     });
 
     it('gives each variant that lost its option values back to the permutation of its name', function (): void {
