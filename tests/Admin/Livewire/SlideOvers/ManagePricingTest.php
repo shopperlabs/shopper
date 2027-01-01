@@ -117,6 +117,25 @@ describe(ManagePricing::class, function (): void {
             ->and($product->prices->first()->amount)->toBe(10000);
     });
 
+    it('keeps the cost of a price when only its amount is edited', function (): void {
+        $product = Product::factory()->create();
+        $usd = Currency::query()->where('code', 'USD')->first();
+        $product->prices()->create(['currency_id' => $usd->id, 'amount' => 5000, 'cost_amount' => 3000]);
+
+        Livewire::test(ManagePricing::class, [
+            'modelId' => $product->id,
+            'modelType' => Product::class,
+        ])
+            ->fillForm([$usd->id => ['amount' => 60]])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $price = $product->prices()->sole();
+
+        expect($price->amount)->toBe(6000)
+            ->and($price->cost_amount)->toBe(3000);
+    });
+
     it('makes a product free with a price of zero and gives no price to a currency left blank', function (): void {
         $product = Product::factory()->create();
         $usd = Currency::query()->where('code', 'USD')->first();
