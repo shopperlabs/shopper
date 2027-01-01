@@ -55,7 +55,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, intl, pdo, pdo_sqlite, pdo_mysql, pdo_pgsql, gd, exif, iconv, imagick
           tools: composer:v2
-          coverage: xdebug
+          coverage: none
       - name: Install Composer dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
