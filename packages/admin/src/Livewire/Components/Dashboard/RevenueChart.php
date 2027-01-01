@@ -95,7 +95,7 @@ final class RevenueChart extends ApexChartWidget
     protected function getOptions(): array
     {
         $currency = $this->filter ?? shopper_currency();
-        $startDate = Carbon::now()->subMonths(11)->startOfMonth();
+        $startDate = Carbon::now()->startOfMonth()->subMonths(11);
         $endDate = Carbon::now()->endOfMonth();
 
         $months = collect(CarbonPeriod::create($startDate, '1 month', $endDate));
