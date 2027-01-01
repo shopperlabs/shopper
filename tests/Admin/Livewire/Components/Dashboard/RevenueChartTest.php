@@ -70,4 +70,24 @@ describe(RevenueChart::class, function (): void {
             ->and($data[9])->toBe(100.0)
             ->and($data[11])->toBe(-30.0);
     });
+
+    it('charts twelve months on the last day of a month', function (string $today, string $firstMonth): void {
+        Carbon::setTestNow($today);
+
+        Order::factory()->create([
+            'status' => OrderStatus::Completed,
+            'payment_status' => PaymentStatus::Paid,
+            'currency_code' => shopper_currency(),
+            'price_amount' => 10000,
+            'created_at' => Carbon::parse($firstMonth),
+        ]);
+
+        $options = Livewire::test(RevenueChart::class)->get('options');
+
+        expect($options['series'][0]['data'])->toEqual([100, ...array_fill(0, 11, 0)])
+            ->and($options['xaxis']['categories'])->toHaveCount(12);
+    })->with([
+        '31 January' => ['2027-01-31 12:00:00', '2026-02-10 12:00:00'],
+        'the middle of January' => ['2027-01-15 12:00:00', '2026-02-10 12:00:00'],
+    ]);
 })->group('dashboard', 'revenue-chart');
