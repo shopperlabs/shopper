@@ -54,14 +54,9 @@ final class SaveProductVariantsAction
                 ->when($existingVariantIds->isEmpty(), fn ($query): mixed => $query)
                 ->get();
 
-            $variantsToDelete->each(
-                /** @param Model&ProductVariant $variant */
-                fn (ProductVariant $variant) => $variant->delete()
-            );
+            $product->variants()->whereIn('sku', collect($variants)->pluck('sku'))->update(['sku' => null]);
 
-            $product->variants()->whereKey($existingVariantIds)->update(['sku' => null]);
-
-            $position = (int) $product->variants()->max('position');
+            $position = (int) $product->variants()->whereKey($existingVariantIds)->max('position');
             $unit = 10 ** currency_decimals(shopper_currency());
 
             foreach ($variants as $key => $variantState) {
@@ -116,6 +111,11 @@ final class SaveProductVariantsAction
 
                 $variant->values()->sync($variantState['values']);
             }
+
+            $variantsToDelete->each(
+                /** @param Model&ProductVariant $variant */
+                fn (ProductVariant $variant) => $variant->delete()
+            );
 
             DB::commit();
 

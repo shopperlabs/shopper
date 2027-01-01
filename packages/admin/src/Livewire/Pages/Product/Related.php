@@ -79,7 +79,7 @@ class Related extends Component implements HasActions, HasSchemas
                     ->send();
 
                 $this->redirect(
-                    route('shopper.products.edit', ['product' => $this->product, 'tab' => 'related']),
+                    route('shopper.products.edit.related', $this->product),
                     navigate: true
                 );
             });

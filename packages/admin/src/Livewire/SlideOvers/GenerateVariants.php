@@ -6,6 +6,8 @@ namespace Shopper\Livewire\SlideOvers;
 
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Laravelcm\LivewireSlideOvers\SlideOverComponent;
@@ -32,6 +34,10 @@ class GenerateVariants extends SlideOverComponent
     /** @var array<string, mixed> */
     public array $variants = [];
 
+    /** @var list<int|string> */
+    #[Locked]
+    public array $removedIds = [];
+
     public static function panelMaxWidth(): string
     {
         return '5xl';
@@ -50,9 +56,11 @@ class GenerateVariants extends SlideOverComponent
     {
         $this->authorize('products.variants.edit');
 
+        $existing = $this->product->variants()->with('values')->get();
         $keptIds = collect($this->variants)->pluck('variant_id')->filter()->all();
+        $listedIds = array_intersect($existing->modelKeys(), [...$keptIds, ...$this->removedIds]);
 
-        if ($this->product->variants()->whereKeyNot($keptIds)->exists()) {
+        if ($existing->only($this->removedIds)->isNotEmpty()) {
             $this->authorize('products.variants.delete');
         }
 
@@ -60,15 +68,21 @@ class GenerateVariants extends SlideOverComponent
             $this->authorize('products.variants.create');
         }
 
+        $attachedValues = $existing->flatMap(fn (Model $variant): array => $variant->values->modelKeys()); // @phpstan-ignore-line
+
         $this->validate(
             [
                 'variants.*.name' => ['required', 'string', 'max:255'],
-                'variants.*.sku' => ['nullable', 'string', 'max:255', 'distinct:ignore_case'],
+                'variants.*.sku' => [
+                    'nullable', 'string', 'max:255', 'distinct:ignore_case',
+                    Rule::unique(shopper_table('product_variants'), 'sku')->where('product_id', $this->product->id)->whereNotIn('id', $listedIds),
+                ],
                 'variants.*.price' => ['nullable', 'regex:'.MoneyInput::amountRegex(shopper_currency())],
                 'variants.*.stock' => Rule::forEach(
                     fn (mixed $stock, string $attribute, array $data, array $variant): array => ($variant['variant_id'] ?? null) ? [] : ['nullable', 'integer', 'min:0']
                 ),
-                'variants.*.values.*' => [Rule::in($this->product->options()->pluck('attribute_value_id')->filter()->all())],
+                'variants.*.values' => ['present', 'array'],
+                'variants.*.values.*' => [Rule::in($this->product->options()->pluck('attribute_value_id')->filter()->merge($attachedValues)->unique()->all())],
             ],
             attributes: [
                 'variants.*.name' => __('shopper::forms.label.name'),
@@ -79,10 +93,22 @@ class GenerateVariants extends SlideOverComponent
             ],
         );
 
-        $this->variants = app()->call(SaveProductVariantsAction::class, [
-            'product' => $this->product,
-            'variants' => $this->variants,
+        $unlisted = $this->product->variants()->with('values')->whereKeyNot($listedIds)->get()->map(fn (Model $variant): array => [
+            'variant_id' => $variant->getKey(),
+            'name' => $variant->getAttribute('name'),
+            'sku' => $variant->getAttribute('sku'),
+            'price' => 0,
+            'values' => $variant->values->modelKeys(), // @phpstan-ignore-line
         ]);
+
+        $savedVariants = app()->call(SaveProductVariantsAction::class, [
+            'product' => $this->product,
+            'variants' => collect($this->variants)->concat($unlisted)->all(),
+        ]);
+
+        foreach (array_keys($this->variants) as $key) {
+            $this->variants[$key]['variant_id'] = $savedVariants[$key]['variant_id'];
+        }
 
         Notification::make()
             ->title(__('shopper::pages/products.notifications.variation_generate'))
@@ -90,7 +116,7 @@ class GenerateVariants extends SlideOverComponent
             ->send();
 
         $this->redirect(
-            route('shopper.products.edit', ['product' => $this->product, 'tab' => 'variants']),
+            route('shopper.products.edit.variants', $this->product),
             navigate: true
         );
     }
@@ -117,11 +143,13 @@ class GenerateVariants extends SlideOverComponent
         $unit = 10 ** currency_decimals(shopper_currency());
 
         $variants = resolve(ProductVariantContract::class)::query()
-            ->with(['values', 'prices' => function ($query): void {
+            ->with(['values.attribute', 'prices' => function ($query): void {
                 $query->where('currency_id', shopper_setting('default_currency_id'));
             }])
             ->where('product_id', $this->product->id)
+            ->orderBy('id')
             ->get()
+            ->tap(fn (Collection $variants) => $variants->first()?->loadCurrentStock($variants)) // @phpstan-ignore-line
             ->map(fn (ProductVariantContract $variant): array => [ // @phpstan-ignore-line
                 'id' => $variant->id,
                 'sku' => $variant->sku,
@@ -144,6 +172,10 @@ class GenerateVariants extends SlideOverComponent
 
     public function removeVariant(string|int $key): void
     {
+        if ($variantId = $this->variants[$key]['variant_id'] ?? null) {
+            $this->removedIds[] = $variantId;
+        }
+
         unset($this->variants[$key]);
     }
 
@@ -193,12 +225,24 @@ class GenerateVariants extends SlideOverComponent
             }
         }
 
+        $unmatched = collect($variants)
+            ->except(array_column($matches, 'variant'))
+            ->map(fn (array $variant): array => [
+                'key' => Str::random(),
+                'variant_id' => $variant['id'],
+                'name' => $variant['name'],
+                'sku' => $variant['sku'],
+                'price' => $variant['price'],
+                'stock' => $variant['stock'],
+                'values' => Arr::getPermutationIds($variant['values']),
+            ]);
+
         return collect($permutations)->map(function (array $permutation, int $index) use ($matches, $variants): array {
             $match = $matches[$index] ?? null;
             $variant = $match ? $variants[$match['variant']] : null;
             $sku = $variant['sku'] ?? null;
 
-            if ($sku === null) {
+            if ($variant === null) {
                 $variantSlug = mb_strtoupper(Str::slug(Arr::performPermutationIntoWord($permutation, 'value', '-')));
                 $sku = $this->product->sku
                     ? "{$this->product->sku}-{$variantSlug}"
@@ -212,8 +256,8 @@ class GenerateVariants extends SlideOverComponent
                 'sku' => $sku,
                 'price' => $variant['price'] ?? 0,
                 'stock' => $variant['stock'] ?? 0,
-                'values' => Arr::getPermutationIds($permutation),
+                'values' => Arr::getPermutationIds($permutation + ($variant['values'] ?? [])),
             ];
-        })->all();
+        })->concat($unmatched)->all();
     }
 }

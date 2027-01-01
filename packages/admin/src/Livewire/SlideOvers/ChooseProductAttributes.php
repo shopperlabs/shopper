@@ -199,7 +199,7 @@ class ChooseProductAttributes extends SlideOverComponent implements HasActions, 
             ->send();
 
         $this->redirect(
-            route('shopper.products.edit', ['product' => $this->product, 'tab' => 'attributes']),
+            route('shopper.products.edit.attributes', $this->product),
             navigate: true
         );
     }

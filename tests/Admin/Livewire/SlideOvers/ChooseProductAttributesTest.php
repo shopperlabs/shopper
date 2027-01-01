@@ -52,10 +52,7 @@ describe(ChooseProductAttributes::class, function (): void {
                 ],
             ])
             ->call('store')
-            ->assertRedirect(route('shopper.products.edit', [
-                'product' => $this->product->id,
-                'tab' => 'attributes',
-            ]));
+            ->assertRedirect(route('shopper.products.edit.attributes', $this->product));
     });
 
     it('sends notification after storing attributes', function (): void {

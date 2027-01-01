@@ -113,7 +113,7 @@ return [
         'choose' => 'Choose attributes',
         'empty_title' => 'No enabled Attributes',
         'empty_values' => 'The attributes associated with this product are listed here.',
-        'variants_keep_value' => '{1} :count variant still uses :value. It stays on sale until you regenerate the variants or delete it.|[2,*] :count variants still use :value. They stay on sale until you regenerate the variants or delete them.',
+        'variants_keep_value' => '{1} :count variant still uses :value. It stays on sale until you delete it.|[2,*] :count variants still use :value. They stay on sale until you delete them.',
 
         'swatch' => [
             'action' => 'Swatch image',
