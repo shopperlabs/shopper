@@ -39,7 +39,10 @@ final class SaveProductVariantsAction
                 ->when($existingVariantIds->isEmpty(), fn ($query): mixed => $query)
                 ->get();
 
-            $product->variants()->whereKey($variantsToDelete->pluck('id'))->update(['sku' => null]);
+            $product->variants()
+                ->whereKey($variantsToDelete->pluck('id'))
+                ->whereIn('sku', collect($variants)->pluck('sku'))
+                ->update(['sku' => null]);
 
             $position = (int) $product->variants()->whereKey($existingVariantIds)->max('position');
 

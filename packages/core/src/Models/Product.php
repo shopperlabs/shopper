@@ -277,7 +277,7 @@ class Product extends Model implements HasReviews, Priceable, ProductContract, S
 
     protected function variantsStock(): LaravelAttribute
     {
-        return LaravelAttribute::get(fn (): int => (int) $this->variants->sum('stock'));
+        return LaravelAttribute::get(fn (): int => (int) $this->variants->sum(fn (ProductVariant $variant): int => $variant->stock));
     }
 
     protected function casts(): array

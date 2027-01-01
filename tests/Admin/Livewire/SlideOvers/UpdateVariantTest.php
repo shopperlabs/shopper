@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Livewire\Livewire;
+use Shopper\Core\Enum\FieldType;
 use Shopper\Core\Enum\ProductType;
+use Shopper\Core\Models\Attribute;
+use Shopper\Core\Models\AttributeValue;
 use Shopper\Livewire\SlideOvers\UpdateVariant;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\ProductVariant;
@@ -104,5 +107,24 @@ describe(UpdateVariant::class, function (): void {
         $this->variant->refresh();
 
         expect($this->variant->name)->toBe('Updated Name');
+    });
+
+    it('keeps the values the product no longer offers', function (): void {
+        $size = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+        $small = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'S']);
+        $large = AttributeValue::factory()->create(['attribute_id' => $size->id, 'value' => 'L']);
+        $cotton = AttributeValue::factory()->for(Attribute::factory())->create(['value' => 'Cotton']);
+        $this->product->options()->attach($size->id, ['attribute_value_id' => $small->id]);
+
+        ProductVariant::factory()->create(['product_id' => $this->product->id])->values()->attach($small->id);
+        $this->variant->values()->attach([$large->id, $cotton->id]);
+
+        Livewire::test(UpdateVariant::class, ['product' => $this->product, 'variant' => $this->variant])
+            ->fillForm(['name' => 'Large tee'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($this->variant->refresh()->name)->toBe('Large tee')
+            ->and($this->variant->values()->orderBy('id')->get()->modelKeys())->toBe([$large->id, $cotton->id]);
     });
 })->group('livewire', 'slideovers', 'products');
