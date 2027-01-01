@@ -106,6 +106,24 @@ describe(Price::class, function (): void {
             ->and($price->fresh()->getAttributes()['cost_amount'])->toBe(3000);
     });
 
+    it('leaves the cost price out of a serialized product', function (): void {
+        $currency = Currency::query()->first();
+        /** @var Product $product */
+        $product = Product::factory()->create();
+
+        Price::factory()->create([
+            'priceable_id' => $product->id,
+            'priceable_type' => $product->getMorphClass(),
+            'currency_id' => $currency->id,
+            'amount' => 5000,
+            'cost_amount' => 3000,
+        ]);
+
+        expect($product->load('prices')->toArray()['prices'][0])
+            ->toHaveKey('amount', 5000)
+            ->not->toHaveKey('cost_amount');
+    });
+
     it('returns currency code accessor', function (): void {
         $currency = Currency::query()->firstOrCreate(['code' => 'EUR'], [
             'name' => 'Euro',

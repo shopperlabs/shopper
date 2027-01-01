@@ -34,6 +34,8 @@ class Price extends Model implements PriceContract
 
     protected $guarded = [];
 
+    protected $hidden = ['cost_amount'];
+
     public function getTable(): string
     {
         return shopper_table('prices');
