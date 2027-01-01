@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Livewire\Livewire;
 use Shopper\Core\Enum\PaymentStatus;
 use Shopper\Core\Models\Order;
@@ -68,6 +69,52 @@ describe(Dashboard::class, function (): void {
         expect($cards)->toHaveCount(1)
             ->and($cards[0]['label'])->toBe(__('shopper::pages/dashboard.stats.products'));
     });
+
+    it('compares every stat card with the previous month on the last day of a month', function (string $today, string $lastMonth): void {
+        $this->travelTo(CarbonImmutable::parse($today));
+        $this->user->givePermissionTo('browse_products', 'browse_customers');
+        $this->user->forceFill(['created_at' => '2025-01-01'])->save();
+
+        foreach ([[$lastMonth, 2, 500_000], [$today, 1, 500_000]] as [$date, $count, $amount]) {
+            Order::factory()->count($count)->create([
+                'payment_status' => PaymentStatus::Paid,
+                'currency_code' => shopper_currency(),
+                'price_amount' => $amount,
+                'created_at' => $date,
+            ]);
+            Product::factory()->count($count)->create(['created_at' => $date]);
+            User::factory()->count($count)->create(['created_at' => $date])
+                ->each->assignRole(config('shopper.admin.roles.user'));
+        }
+
+        $cards = collect(Livewire::test(StatCards::class)->instance()->cards);
+
+        expect($cards->pluck('change')->all())->toBe([50.0, 50.0, 50.0, 50.0])
+            ->and($cards->pluck('trend')->unique()->all())->toBe(['down']);
+    })->with([
+        '31 December' => ['2026-12-31 12:00:00', '2026-11-10 12:00:00'],
+        '31 March, after a shorter month' => ['2027-03-31 12:00:00', '2027-02-10 12:00:00'],
+        'the middle of January' => ['2027-01-15 12:00:00', '2026-12-31 12:00:00'],
+    ]);
+
+    it('charts twelve months on the last day of a month', function (string $today, string $firstMonth): void {
+        $this->travelTo(CarbonImmutable::parse($today));
+
+        Order::factory()->create([
+            'payment_status' => PaymentStatus::Paid,
+            'currency_code' => shopper_currency(),
+            'price_amount' => 500_000,
+            'created_at' => $firstMonth,
+        ]);
+
+        $options = (fn (): array => $this->getOptions())->call(new RevenueChart);
+
+        expect($options['series'][0]['data'])->toBe([5000.0, ...array_fill(0, 11, 0.0)])
+            ->and($options['xaxis']['categories'])->toHaveCount(12);
+    })->with([
+        '31 January' => ['2027-01-31 12:00:00', '2026-02-10 12:00:00'],
+        'the middle of January' => ['2027-01-15 12:00:00', '2026-02-10 12:00:00'],
+    ]);
 
     it('adds the sales of a variant to its product, never to the product sharing its id', function (): void {
         $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid]);

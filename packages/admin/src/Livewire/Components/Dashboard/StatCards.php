@@ -62,8 +62,8 @@ final class StatCards extends Component
         $lastMonth = (int) resolve(Order::class)::query()
             ->where('payment_status', PaymentStatus::Paid)
             ->where('currency_code', $currency)
-            ->whereMonth('created_at', $now->copy()->subMonth()->month)
-            ->whereYear('created_at', $now->copy()->subMonth()->year)
+            ->whereMonth('created_at', $now->copy()->subMonthNoOverflow()->month)
+            ->whereYear('created_at', $now->copy()->subMonthNoOverflow()->year)
             ->sum('price_amount');
 
         return [
@@ -86,8 +86,8 @@ final class StatCards extends Component
             ->count();
 
         $previous = resolve(ProductContract::class)::query()
-            ->whereMonth('created_at', $now->copy()->subMonth()->month)
-            ->whereYear('created_at', $now->copy()->subMonth()->year)
+            ->whereMonth('created_at', $now->copy()->subMonthNoOverflow()->month)
+            ->whereYear('created_at', $now->copy()->subMonthNoOverflow()->year)
             ->count();
 
         return [
@@ -112,8 +112,8 @@ final class StatCards extends Component
 
         $previous = resolve(Order::class)::query()
             ->where('payment_status', PaymentStatus::Paid)
-            ->whereMonth('created_at', $now->copy()->subMonth()->month)
-            ->whereYear('created_at', $now->copy()->subMonth()->year)
+            ->whereMonth('created_at', $now->copy()->subMonthNoOverflow()->month)
+            ->whereYear('created_at', $now->copy()->subMonthNoOverflow()->year)
             ->count();
 
         return [
@@ -142,8 +142,8 @@ final class StatCards extends Component
 
         $previous = $userModel::query()
             ->scopes('customers')
-            ->whereMonth('created_at', $now->copy()->subMonth()->month)
-            ->whereYear('created_at', $now->copy()->subMonth()->year)
+            ->whereMonth('created_at', $now->copy()->subMonthNoOverflow()->month)
+            ->whereYear('created_at', $now->copy()->subMonthNoOverflow()->year)
             ->count();
 
         return [
