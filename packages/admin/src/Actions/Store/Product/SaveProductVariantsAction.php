@@ -25,7 +25,7 @@ final class SaveProductVariantsAction
     {
         $variants = resolve(Product::class)::withoutSyncingToSearch(fn (): array => $this->saveVariants($variants, $product));
 
-        resolve(Product::class)::query()->whereKey($product->getKey())->searchable();
+        rescue(fn () => resolve(Product::class)::query()->whereKey($product->getKey())->searchable());
 
         return $variants;
     }

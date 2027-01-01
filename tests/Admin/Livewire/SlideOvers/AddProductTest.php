@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use JaOcero\RadioDeck\Forms\Components\RadioDeck;
+use Laravel\Scout\EngineManager;
 use Livewire\Livewire;
 use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Events\Products\ProductCreated;
@@ -23,7 +24,7 @@ beforeEach(function (): void {
     $this->user->givePermissionTo('products.create');
     $this->actingAs($this->user);
 
-    Event::fake();
+    Event::fake(ProductCreated::class);
 });
 
 describe(AddProduct::class, function (): void {
@@ -69,6 +70,25 @@ describe(AddProduct::class, function (): void {
         Event::assertDispatched(ProductCreated::class);
 
         expect(Product::query()->count())->toBe(1);
+    });
+
+    it('finishes the creation when the search engine is down', function (): void {
+        app()->instance(EngineManager::class, resolve(EngineManager::class)->extend('down', fn () => throw new RuntimeException('Search is down')));
+        config(['scout.driver' => 'down']);
+
+        Livewire::test(AddProduct::class)
+            ->fillForm([
+                'type' => ProductType::Variant(),
+                'name' => 'T-shirt',
+                'slug' => 't-shirt',
+                'is_visible' => true,
+                'published_at' => now(),
+            ])
+            ->call('store')
+            ->assertHasNoFormErrors()
+            ->assertRedirect();
+
+        expect(Product::query()->pluck('name')->all())->toBe(['T-shirt']);
     });
 
     it('create new product with stock', function (): void {

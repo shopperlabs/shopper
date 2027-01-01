@@ -291,7 +291,7 @@ class AddProduct extends SlideOverComponent implements HasActions, HasSchemas
             return $product;
         });
 
-        resolve(Product::class)::query()->whereKey($product->getKey())->searchable();
+        rescue(fn () => resolve(Product::class)::query()->whereKey($product->getKey())->searchable());
 
         Notification::make()
             ->title(__('shopper::notifications.create', ['item' => $product->name]))
