@@ -6,6 +6,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Scout\EngineManager;
 use Livewire\Livewire;
 use Shopper\Core\Enum\FieldType;
 use Shopper\Core\Enum\ProductType;
@@ -265,7 +266,7 @@ describe(GenerateVariants::class, function (): void {
         $generator = Livewire::test(GenerateVariants::class, ['product' => $this->product])
             ->set('variants', [
                 ['key' => 'a', 'variant_id' => null, 'name' => '', 'sku' => 'tee', 'price' => '12,50', 'stock' => -1, 'values' => [$foreignValue->id]],
-                ['key' => 'b', 'variant_id' => null, 'name' => str_repeat('a', 256), 'sku' => 'TEE', 'price' => '19.999', 'stock' => 0, 'values' => []],
+                ['key' => 'b', 'variant_id' => null, 'name' => str_repeat('a', 256), 'sku' => 'TEE', 'price' => '19.999', 'stock' => 2_147_483_648, 'values' => []],
             ])
             ->call('generate')
             ->assertHasErrors([
@@ -275,6 +276,7 @@ describe(GenerateVariants::class, function (): void {
                 'variants.0.price' => 'regex',
                 'variants.1.price' => 'regex',
                 'variants.0.stock' => 'min',
+                'variants.1.stock' => 'max',
                 'variants.0.values.0' => 'in',
             ])
             ->assertSee([
@@ -285,9 +287,9 @@ describe(GenerateVariants::class, function (): void {
                 __('validation.in', ['attribute' => __('shopper::forms.label.value')]),
             ]);
 
-        expect(mb_substr_count($generator->html(), 'fi-input-wrp fi-invalid'))->toBe(7)
-            ->and(mb_substr_count($generator->html(), 'aria-invalid="true"'))->toBe(7)
-            ->and(mb_substr_count($generator->html(), 'x-init="expanded = true"'))->toBe(8)
+        expect(mb_substr_count($generator->html(), 'fi-input-wrp fi-invalid'))->toBe(8)
+            ->and(mb_substr_count($generator->html(), 'aria-invalid="true"'))->toBe(8)
+            ->and(mb_substr_count($generator->html(), 'x-init="expanded = true"'))->toBe(9)
             ->and($this->product->variants()->count())->toBe(0);
 
         foreach (['name', 'sku', 'price', 'stock'] as $field) {
@@ -641,5 +643,38 @@ describe(GenerateVariants::class, function (): void {
         expect(collect(Livewire::test(GenerateVariants::class, ['product' => $this->product->fresh()])->get('variants'))
             ->map(fn (array $row): array => [$row['name'], $row['variant_id'], $row['sku']])->all())
             ->toBe([['Red', $redTee->id, 'TEE-RED'], ['Blue', $blueTee->id, 'TEE-BLUE']]);
+    });
+
+    it('finishes the save when the search engine is down', function (): void {
+        app()->instance(EngineManager::class, resolve(EngineManager::class)->extend('down', fn () => throw new RuntimeException('Search is down')));
+        config(['scout.driver' => 'down']);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->set('variants', [['key' => 'a', 'variant_id' => null, 'name' => 'Linen', 'sku' => null, 'price' => '12.50', 'stock' => 0, 'values' => []]])
+            ->call('generate')
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        expect($this->product->variants()->pluck('name')->all())->toBe(['Linen']);
+    });
+
+    it('keeps both values of a variant when two attributes share a name', function (): void {
+        $values = collect(['S', '32'])->map(function (string $value): int {
+            $attribute = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+            $valueId = AttributeValue::factory()->create(['attribute_id' => $attribute->id, 'value' => $value])->id;
+            $this->product->options()->attach($attribute->id, ['attribute_value_id' => $valueId]);
+
+            return $valueId;
+        });
+
+        $variant = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'S / 32']);
+        $variant->values()->attach($values);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect($this->product->variants()->pluck('name')->all())->toBe(['S / 32'])
+            ->and($variant->values()->orderBy('id')->get()->modelKeys())->toBe($values->all());
     });
 })->group('livewire', 'slideovers', 'products');

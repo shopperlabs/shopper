@@ -79,7 +79,7 @@ class GenerateVariants extends SlideOverComponent
                 ],
                 'variants.*.price' => ['nullable', 'regex:'.MoneyInput::amountRegex(shopper_currency())],
                 'variants.*.stock' => Rule::forEach(
-                    fn (mixed $stock, string $attribute, array $data, array $variant): array => ($variant['variant_id'] ?? null) ? [] : ['nullable', 'integer', 'min:0']
+                    fn (mixed $stock, string $attribute, array $data, array $variant): array => ($variant['variant_id'] ?? null) ? [] : ['nullable', 'integer', 'min:0', 'max:2147483647']
                 ),
                 'variants.*.values' => ['present', 'array'],
                 'variants.*.values.*' => [Rule::in($this->product->options()->pluck('attribute_value_id')->filter()->merge($attachedValues)->unique()->all())],
@@ -132,7 +132,7 @@ class GenerateVariants extends SlideOverComponent
     {
         $optionsValues = collect($this->availableOptions)
             ->mapWithKeys(fn (array $attribute): array => [
-                $attribute['name'] => collect($attribute['values']) // @phpstan-ignore-line
+                $attribute['id'] => collect($attribute['values']) // @phpstan-ignore-line
                     ->map(fn (array $item): array => [
                         'id' => $item['id'],
                         'value' => $item['value'],
@@ -143,7 +143,7 @@ class GenerateVariants extends SlideOverComponent
         $unit = 10 ** currency_decimals(shopper_currency());
 
         $variants = resolve(ProductVariantContract::class)::query()
-            ->with(['values.attribute', 'prices' => function ($query): void {
+            ->with(['values', 'prices' => function ($query): void {
                 $query->where('currency_id', shopper_setting('default_currency_id'));
             }])
             ->where('product_id', $this->product->id)
@@ -158,7 +158,7 @@ class GenerateVariants extends SlideOverComponent
                 'stock' => $variant->stock,
                 'values' => $variant->values->mapWithKeys(
                     fn (AttributeValue $value): array => [
-                        $value->attribute->name => [
+                        $value->attribute_id => [
                             'id' => $value->id,
                             'value' => $value->value,
                         ],
