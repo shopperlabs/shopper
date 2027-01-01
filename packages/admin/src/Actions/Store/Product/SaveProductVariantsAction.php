@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Shopper\Actions\Store\InitialQuantityInventory;
 use Shopper\Core\Models\Contracts\Product;
 use Shopper\Core\Models\Contracts\ProductVariant;
+use Shopper\Core\Models\Price;
 use Throwable;
 
 final class SaveProductVariantsAction
@@ -38,12 +39,9 @@ final class SaveProductVariantsAction
                 ->when($existingVariantIds->isEmpty(), fn ($query): mixed => $query)
                 ->get();
 
-            $variantsToDelete->each(
-                /** @param Model&ProductVariant $variant */
-                fn (ProductVariant $variant) => $variant->delete()
-            );
+            $product->variants()->whereKey($variantsToDelete->pluck('id'))->update(['sku' => null]);
 
-            $position = (int) $product->variants()->max('position');
+            $position = (int) $product->variants()->whereKey($existingVariantIds)->max('position');
 
             foreach ($variants as $key => $variantState) {
                 /** @var ProductVariant $variant */
@@ -64,14 +62,15 @@ final class SaveProductVariantsAction
                     /** @var int $defaultCurrencyId */
                     $defaultCurrencyId = shopper_setting('default_currency_id');
 
-                    $variant->prices()
-                        ->where('currency_id', $defaultCurrencyId)
-                        ->delete();
+                    /** @var Price $defaultPrice */
+                    $defaultPrice = $variant->prices()->updateOrCreate(
+                        ['currency_id' => $defaultCurrencyId],
+                        ['amount' => $price],
+                    );
 
-                    $variant->prices()->create([
-                        'amount' => $price,
-                        'currency_id' => $defaultCurrencyId,
-                    ]);
+                    if ($defaultPrice->compare_amount !== null && $defaultPrice->compare_amount <= $price) {
+                        $defaultPrice->update(['compare_amount' => null]);
+                    }
                 }
 
                 /** @var int $stock */
@@ -88,6 +87,11 @@ final class SaveProductVariantsAction
 
                 $variant->values()->sync($variantState['values']);
             }
+
+            $variantsToDelete->each(
+                /** @param Model&ProductVariant $variant */
+                fn (ProductVariant $variant) => $variant->delete()
+            );
 
             DB::commit();
 

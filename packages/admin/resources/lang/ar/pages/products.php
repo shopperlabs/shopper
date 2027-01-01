@@ -73,6 +73,7 @@ return [
         'search_label' => 'البحث عن متغير',
         'search_placeholder' => 'البحث عن متغير المنتج',
         'variant_information' => 'معلومات المتغير',
+        'stock_managed_per_location' => 'قم بإدارة مخزون هذا المتغير لكل مخزن من صفحته.',
     ],
 
     'reviews' => [

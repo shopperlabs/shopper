@@ -73,6 +73,7 @@ return [
         'search_label' => 'Varyant ara',
         'search_placeholder' => 'Ürün varyantı ara',
         'variant_information' => 'Varyant bilgisi',
+        'stock_managed_per_location' => 'Bu varyantın stoğunu kendi sayfasından konum bazında yönetin.',
     ],
 
     'reviews' => [
