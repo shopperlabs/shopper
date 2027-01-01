@@ -66,7 +66,7 @@ Report a security vulnerability by following the [security policy](https://githu
 
 ## Credits
 
-Shopper is built by [Arthur Monney](https://github.com/mckenziearts), [Jean-Vincent Quilichini](https://github.com/sense) and [all contributors](https://github.com/shopperlabs/shopper/graphs/contributors). The logo is by [Caneco](https://twitter.com/caneco).
+Shopper is built by [Arthur Monney](https://github.com/mckenziearts) and [all contributors](https://github.com/shopperlabs/shopper/graphs/contributors). The logo is by [Caneco](https://twitter.com/caneco).
 
 ## License
 
