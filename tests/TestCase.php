@@ -35,7 +35,7 @@ abstract class TestCase extends BaseTestCase
 
         $app['config']->set('database.connections.sqlite', [
             'driver' => 'sqlite',
-            'database' => env('DB_DATABASE', ':memory:'),
+            'database' => env('DB_DATABASE') ?? $this->sqliteDatabase($dbSuffix),
             'prefix' => '',
             'foreign_key_constraints' => true,
         ]);
@@ -116,6 +116,20 @@ abstract class TestCase extends BaseTestCase
             'shopper.models.product' => Core\Stubs\Product::class,
             'shopper.models.variant' => Core\Stubs\ProductVariant::class,
         ]);
+    }
+
+    /**
+     * Testbench migrates an in-memory database again for every test, a file only once per worker.
+     */
+    protected function sqliteDatabase(string $suffix): string
+    {
+        $path = sys_get_temp_dir()."/shopper-testing{$suffix}.sqlite";
+
+        if (! file_exists($path)) {
+            touch($path);
+        }
+
+        return $path;
     }
 
     protected function ensureDatabaseExists(string $driver, string $dbName, array $config): void
