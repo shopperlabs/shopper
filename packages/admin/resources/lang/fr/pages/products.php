@@ -73,6 +73,7 @@ return [
         'search_label' => 'Recherche de variantes',
         'search_placeholder' => 'Rechercher une variante du produit',
         'variant_information' => 'Informations sur la variante',
+        'stock_managed_per_location' => 'Gérez le stock de cette variante par emplacement depuis sa page.',
     ],
 
     'reviews' => [

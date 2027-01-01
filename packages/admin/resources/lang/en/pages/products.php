@@ -73,6 +73,7 @@ return [
         'search_label' => 'Search variant',
         'search_placeholder' => 'Search product variant',
         'variant_information' => 'Variant information',
+        'stock_managed_per_location' => 'Manage this variant\'s stock per location from its page.',
     ],
 
     'reviews' => [

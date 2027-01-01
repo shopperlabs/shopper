@@ -73,6 +73,7 @@ return [
         'search_label' => 'جستجوی تنوع',
         'search_placeholder' => 'جستجوی تنوع محصول',
         'variant_information' => 'اطلاعات تنوع',
+        'stock_managed_per_location' => 'موجودی این تنوع را برای هر انبار از صفحه آن مدیریت کنید.',
     ],
 
     'reviews' => [
