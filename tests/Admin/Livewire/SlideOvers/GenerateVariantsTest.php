@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Shopper\Core\Enum\FieldType;
 use Shopper\Core\Enum\ProductType;
@@ -50,6 +52,18 @@ describe(GenerateVariants::class, function (): void {
 
         expect($this->product->variants()->pluck('id')->all())->toBe([$variant->id]);
     });
+
+    it('does not delete a variant through a forged variant id', function (string $attribute): void {
+        $variant = ProductVariant::factory()->create(['product_id' => $this->product->id, 'sku' => 'SLIM']);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->set('variants.0.variant_id', "{$variant->id}.{$attribute}")
+            ->call('removeVariant', 0)
+            ->call('generate')
+            ->assertRedirect();
+
+        expect($this->product->variants()->pluck('sku', 'id')->all())->toBe([$variant->id => 'SLIM']);
+    })->with(['id', 'sku']);
 
     it('requires add_product_variants to add variants', function (mixed $variantId): void {
         $this->user->revokePermissionTo('add_product_variants');
@@ -305,16 +319,56 @@ describe(GenerateVariants::class, function (): void {
 
         $createdMeanwhile = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Hemp', 'sku' => 'HEMP']);
         $createdMeanwhile->values()->attach($linen);
+        $createdMeanwhile->prices()->create(['currency_id' => shopper_setting('default_currency_id'), 'amount' => 2500]);
 
         $generator->call('removeVariant', 2)
+            ->set('variants.0.sku', 'HEMP')
+            ->call('generate')
+            ->assertHasErrors(['variants.0.sku' => 'unique'])
             ->set('variants.0.sku', 'WIDE')
+            ->call('generate')
+            ->assertHasNoErrors()
             ->call('generate')
             ->assertHasNoErrors();
 
         expect($this->product->variants()->orderBy('id')->pluck('sku', 'name')->all())
             ->toBe(['Slim' => 'SLIM', 'Linen' => 'LINEN', 'Hemp' => 'HEMP', 'S' => 'WIDE'])
             ->and($retired->values()->get()->modelKeys())->toBe([$linen])
-            ->and($createdMeanwhile->values()->get()->modelKeys())->toBe([$linen]);
+            ->and($createdMeanwhile->values()->get()->modelKeys())->toBe([$linen])
+            ->and($createdMeanwhile->prices()->pluck('amount')->all())->toBe([2500]);
+    });
+
+    it('keeps the image of a removed variant when the save fails', function (): void {
+        Storage::fake(config('shopper.media.storage.disk_name'));
+        $this->withoutExceptionHandling();
+        $this->user->givePermissionTo('delete_product_variants');
+
+        $removed = ProductVariant::factory()->create(['product_id' => $this->product->id, 'sku' => 'SLIM']);
+        $image = $removed->addMedia(UploadedFile::fake()->image('slim.jpg'))->toMediaCollection(config('shopper.media.storage.collection_name'));
+        $foreign = ProductVariant::factory()->create(['product_id' => Product::factory()->create()->id]);
+
+        expect(fn () => Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('removeVariant', 0)
+            ->set('variants.1', ['key' => 'red', 'variant_id' => $foreign->id, 'name' => 'Red', 'sku' => 'RED', 'price' => 1, 'stock' => 0, 'values' => []])
+            ->call('generate'))->toThrow(ModelNotFoundException::class);
+
+        expect($removed->refresh()->sku)->toBe('SLIM');
+        Storage::disk($image->disk)->assertExists($image->getPathRelativeToRoot());
+    });
+
+    it('keeps the value of a removed option on the variant that matches the remaining one', function (): void {
+        $color = ($this->addOption)('Color', ['Red']);
+        $small = AttributeValue::factory()->for(Attribute::factory())->create(['value' => 'S'])->id;
+
+        $redSmall = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'Red / S']);
+        $redSmall->values()->attach([$color['Red'], $small]);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect($this->product->variants()->pluck('name')->all())->toBe(['Red / S'])
+            ->and($redSmall->values()->orderBy('id')->get()->modelKeys())->toBe([$color['Red'], $small]);
     });
 
     it('does not hand a variant that lost its value to another value', function (): void {
@@ -354,4 +408,24 @@ describe(GenerateVariants::class, function (): void {
         'cents, above the compare price' => ['USD', '80', 8000, null],
         'no minor unit' => ['XAF', '1500', 1500, 7000],
     ]);
+
+    it('keeps both values of a variant when two attributes share a name', function (): void {
+        $values = collect(['S', '32'])->map(function (string $value): int {
+            $attribute = Attribute::factory()->create(['name' => 'Size', 'type' => FieldType::Checkbox, 'is_enabled' => true]);
+            $valueId = AttributeValue::factory()->create(['attribute_id' => $attribute->id, 'value' => $value])->id;
+            $this->product->options()->attach($attribute->id, ['attribute_value_id' => $valueId]);
+
+            return $valueId;
+        });
+
+        $variant = ProductVariant::factory()->create(['product_id' => $this->product->id, 'name' => 'S / 32']);
+        $variant->values()->attach($values);
+
+        Livewire::test(GenerateVariants::class, ['product' => $this->product])
+            ->call('generate')
+            ->assertHasNoErrors();
+
+        expect($this->product->variants()->pluck('name')->all())->toBe(['S / 32'])
+            ->and($variant->values()->orderBy('id')->get()->modelKeys())->toBe($values->all());
+    });
 })->group('livewire', 'slideovers', 'products');
