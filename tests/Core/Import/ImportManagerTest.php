@@ -13,7 +13,7 @@ function fakeImportSource(string $code, bool $configured = true): ImportSource
 {
     return new class($code, $configured) implements ImportSource
     {
-        public function __construct(private string $code, private bool $configured) {}
+        public function __construct(private readonly string $code, private readonly bool $configured) {}
 
         public function code(): string
         {

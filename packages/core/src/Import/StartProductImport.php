@@ -21,7 +21,7 @@ use Throwable;
 final class StartProductImport
 {
     public function __construct(
-        private ImportManager $manager,
+        private readonly ImportManager $manager,
     ) {}
 
     public function execute(ProductImport $import): void

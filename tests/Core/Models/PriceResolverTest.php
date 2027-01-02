@@ -74,7 +74,7 @@ describe(PriceResolver::class, function (): void {
 
         app()->singleton(PriceResolver::class, fn (): PriceResolver => new class($holder) implements PriceResolver
         {
-            public function __construct(private stdClass $holder) {}
+            public function __construct(private readonly stdClass $holder) {}
 
             public function resolve(Priceable&Model $priceable, PricingContext $context): ?ResolvedPrice
             {

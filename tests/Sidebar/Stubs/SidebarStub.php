@@ -13,7 +13,7 @@ use Shopper\Sidebar\Contracts\Sidebar;
 
 final class SidebarStub implements Sidebar
 {
-    public function __construct(private Menu $menu) {}
+    public function __construct(private readonly Menu $menu) {}
 
     public function build(): void
     {

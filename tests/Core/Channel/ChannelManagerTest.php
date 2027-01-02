@@ -12,7 +12,7 @@ function fakeChannelDriver(string $code, bool $configured = true): ChannelDriver
 {
     return new class($code, $configured) implements ChannelDriver
     {
-        public function __construct(private string $code, private bool $configured) {}
+        public function __construct(private readonly string $code, private readonly bool $configured) {}
 
         public function code(): string
         {
