@@ -7,7 +7,7 @@ namespace Shopper\Api\Http\Controllers\Cart;
 use Shopper\Api\Actions\SetCartShippingMethodAction;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\SetShippingMethodRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 
 final class CartShippingMethodController
 {
@@ -24,7 +24,7 @@ final class CartShippingMethodController
      * endpoint. The price is re-resolved server-side and folded into the
      * cart totals; an option the carriers no longer quote is rejected.
      */
-    public function store(SetShippingMethodRequest $request, string $cartId): JsonApiResource
+    public function store(SetShippingMethodRequest $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 

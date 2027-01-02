@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Shopper\Api\Concerns\BuildsApiQueries;
 use Shopper\Api\Http\Resources\CountryResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Country;
 
@@ -23,7 +22,7 @@ final class CountryController
         );
     }
 
-    public function show(string $code): JsonApiResource
+    public function show(string $code): CountryResource
     {
         $code = mb_strtoupper($code);
 

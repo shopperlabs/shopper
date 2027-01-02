@@ -7,16 +7,15 @@ namespace Shopper\Api\Http\Controllers\Account;
 use Illuminate\Http\Request;
 use Shopper\Api\Http\Requests\Account\UpdateProfileRequest;
 use Shopper\Api\Http\Resources\CustomerResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 
 final class CustomerController
 {
-    public function show(Request $request): JsonApiResource
+    public function show(Request $request): CustomerResource
     {
         return CustomerResource::make($request->user());
     }
 
-    public function update(UpdateProfileRequest $request): JsonApiResource
+    public function update(UpdateProfileRequest $request): CustomerResource
     {
         $customer = $request->user();
 

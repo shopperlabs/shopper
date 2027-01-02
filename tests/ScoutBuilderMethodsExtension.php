@@ -9,7 +9,6 @@ use Larastan\Larastan\Reflection\AnnotationScopeMethodParameterReflection;
 use Larastan\Larastan\Reflection\EloquentBuilderMethodReflection;
 use Laravel\Scout\Searchable;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\MethodsClassReflectionExtension;
 use PHPStan\Reflection\PassedByReference;
 use PHPStan\Type\IntegerType;
@@ -40,7 +39,7 @@ final class ScoutBuilderMethodsExtension implements MethodsClassReflectionExtens
         return true;
     }
 
-    public function getMethod(ClassReflection $classReflection, string $methodName): MethodReflection
+    public function getMethod(ClassReflection $classReflection, string $methodName): EloquentBuilderMethodReflection
     {
         return new EloquentBuilderMethodReflection(
             $methodName,

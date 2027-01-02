@@ -7,7 +7,6 @@ namespace Shopper\Api\Http\Controllers\Catalog;
 use Shopper\Api\Concerns\BuildsApiQueries;
 use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Http\Resources\CollectionResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Contracts\Collection;
 
@@ -23,7 +22,7 @@ final class CollectionController
         return CollectionResource::collection($this->paginated(CollectionResource::class, $query));
     }
 
-    public function show(string $slug): JsonApiResource
+    public function show(string $slug): CollectionResource
     {
         $query = $this->withMediaIfSupported(resolve(Collection::class)::query()->published());
 

@@ -11,7 +11,7 @@ use Shopper\Api\Actions\UpdateCartAction;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\CreateCartRequest;
 use Shopper\Api\Http\Requests\Cart\PatchCartRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\Contracts\Cart as CartContract;
 use Shopper\Core\Models\Contracts\Channel;
@@ -65,7 +65,7 @@ final class CartController
      * heavy parts on demand: `include=lines`, `include=lines.purchasable`,
      * `include=addresses`.
      */
-    public function show(Request $request, string $cartId): JsonApiResource
+    public function show(Request $request, string $cartId): CartResource
     {
         return $this->cartResource($this->findCart($request, $cartId));
     }
@@ -79,7 +79,7 @@ final class CartController
      * the target. Switching the zone re-prices the lines for that zone and
      * drops the shipping and payment choices; the currency stays as it is.
      */
-    public function update(PatchCartRequest $request, string $cartId): JsonApiResource
+    public function update(PatchCartRequest $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 

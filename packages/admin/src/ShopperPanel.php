@@ -243,7 +243,7 @@ final class ShopperPanel
         return $this;
     }
 
-    public function getRenderHook(string $hook): Htmlable
+    public function getRenderHook(string $hook): HtmlString
     {
         $output = collect($this->renderHooks[$hook] ?? [])
             ->map(fn (Closure $callback): string => (string) $callback())

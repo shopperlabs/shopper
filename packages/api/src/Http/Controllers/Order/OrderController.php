@@ -7,7 +7,6 @@ namespace Shopper\Api\Http\Controllers\Order;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Shopper\Api\Concerns\RespondsWithOrder;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\OrderResource;
 use Shopper\Core\Models\Order;
 use Shopper\Http\Enum\ErrorCode;
@@ -33,7 +32,7 @@ final class OrderController
      * customer it belongs to. Expand the lines with `include=items`; the full
      * order view lives at `GET /customers/me/orders/{id}`.
      */
-    public function show(Request $request, string $orderId): JsonApiResource
+    public function show(Request $request, string $orderId): OrderResource
     {
         $this->guardIncludes($request);
 
