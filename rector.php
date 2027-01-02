@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\Php74\Rector\Assign\NullCoalescingOperatorRector;
+use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 
 return RectorConfig::configure()
@@ -14,6 +15,7 @@ return RectorConfig::configure()
     ->withRules([
         NarrowObjectReturnTypeRector::class,
         NullCoalescingOperatorRector::class,
+        IfToNullCoalescingAssignRector::class,
     ])
     ->withTypeCoverageLevel(8)
     ->withDeadCodeLevel(0)

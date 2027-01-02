@@ -62,9 +62,7 @@ final class ShopperPanel
 
     public function addonManager(): AddonManager
     {
-        if ($this->addonManager === null) {
-            $this->addonManager = new AddonManager;
-        }
+        $this->addonManager ??= new AddonManager;
 
         return $this->addonManager;
     }

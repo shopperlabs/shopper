@@ -39,9 +39,7 @@ class Taxes extends Component
     {
         $this->authorize('system.settings');
 
-        if ($this->currentTaxZoneId === null) {
-            $this->currentTaxZoneId = $this->taxZones->first()?->id;
-        }
+        $this->currentTaxZoneId ??= $this->taxZones->first()?->id;
     }
 
     public function updatedCurrentTaxZoneId(int $value): void
