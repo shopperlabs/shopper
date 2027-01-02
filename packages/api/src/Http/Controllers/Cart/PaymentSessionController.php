@@ -13,12 +13,12 @@ use Shopper\Api\Support\PaymentSession;
 use Shopper\Cart\Exceptions\CartCompletedException;
 use Symfony\Component\HttpFoundation\Response;
 
-final class PaymentSessionController
+final readonly class PaymentSessionController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly CreateCartPaymentSessionAction $action,
+        private CreateCartPaymentSessionAction $action,
     ) {}
 
     /**

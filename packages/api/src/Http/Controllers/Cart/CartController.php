@@ -18,12 +18,12 @@ use Shopper\Core\Models\Contracts\Channel;
 use Shopper\Core\Models\Zone;
 use Symfony\Component\HttpFoundation\Response;
 
-final class CartController
+final readonly class CartController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly UpdateCartAction $updateCart,
+        private UpdateCartAction $updateCart,
     ) {}
 
     /**

@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Shopper\Core\Events\Customers\CustomerRegistered;
 
-final class RegisterCustomerAction
+final readonly class RegisterCustomerAction
 {
     public function __construct(
-        private readonly DatabaseManager $database,
+        private DatabaseManager $database,
     ) {}
 
     /**

@@ -48,9 +48,9 @@ describe('StockAllocatorBindingTest', function (): void {
         Inventory::factory()->create(['priority' => 1]);
 
         $this->app->bind(InventoryResolver::class, function () use ($specificInventory) {
-            return new class($specificInventory->id) implements InventoryResolver
+            return new readonly class($specificInventory->id) implements InventoryResolver
             {
-                public function __construct(private readonly int $inventoryId) {}
+                public function __construct(private int $inventoryId) {}
 
                 public function resolve(Shopper\Core\Models\Contracts\Stockable $product): Illuminate\Database\Eloquent\Collection
                 {

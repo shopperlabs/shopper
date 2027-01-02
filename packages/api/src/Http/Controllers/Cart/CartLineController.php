@@ -18,13 +18,13 @@ use Shopper\Cart\Models\CartLine;
 use Shopper\Http\Enum\ErrorCode;
 use Shopper\Http\Exceptions\ApiValidationException;
 
-final class CartLineController
+final readonly class CartLineController
 {
     use ResolvesChannel;
     use RespondsWithCart;
 
     public function __construct(
-        private readonly CartManager $cartManager,
+        private CartManager $cartManager,
     ) {}
 
     /**

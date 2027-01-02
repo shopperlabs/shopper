@@ -10,10 +10,10 @@ use Shopper\Payment\Actions\IngestPaymentEvent;
 use Shopper\Payment\Exceptions\PaymentException;
 use Shopper\Payment\Facades\Payment;
 
-final class WebhookController
+final readonly class WebhookController
 {
     public function __construct(
-        private readonly IngestPaymentEvent $ingest,
+        private IngestPaymentEvent $ingest,
     ) {}
 
     public function __invoke(Request $request, string $driver): JsonResponse

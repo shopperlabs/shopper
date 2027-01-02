@@ -18,7 +18,7 @@ use Shopper\Core\Jobs\ImportProductsChunkJob;
 use Shopper\Core\Models\ProductImport;
 use Throwable;
 
-final class StartProductImport
+final readonly class StartProductImport
 {
     public function __construct(
         private ImportManager $manager,

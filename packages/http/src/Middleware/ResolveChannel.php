@@ -10,9 +10,9 @@ use Shopper\Http\Contracts\ChannelResolver;
 use Shopper\Http\Support\Vary;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ResolveChannel
+final readonly class ResolveChannel
 {
-    public function __construct(private readonly ChannelResolver $resolver) {}
+    public function __construct(private ChannelResolver $resolver) {}
 
     public function handle(Request $request, Closure $next): Response
     {

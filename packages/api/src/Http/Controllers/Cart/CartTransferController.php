@@ -13,12 +13,12 @@ use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Cart\Models\Cart;
 use Shopper\Cart\Models\CartLine;
 
-final class CartTransferController
+final readonly class CartTransferController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly TransferCartAction $action,
+        private TransferCartAction $action,
     ) {}
 
     /**

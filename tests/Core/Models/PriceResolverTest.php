@@ -72,7 +72,7 @@ describe(PriceResolver::class, function (): void {
     it('passes the cart context to the resolver', function (): void {
         $holder = new stdClass;
 
-        app()->singleton(PriceResolver::class, fn (): PriceResolver => new class($holder) implements PriceResolver
+        app()->singleton(PriceResolver::class, fn (): PriceResolver => new readonly class($holder) implements PriceResolver
         {
             public function __construct(private stdClass $holder) {}
 

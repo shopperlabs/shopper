@@ -11,7 +11,7 @@ use Shopper\Sidebar\Contracts\Builder\Item;
 use Shopper\Sidebar\Contracts\Builder\Menu;
 use Shopper\Sidebar\Contracts\Sidebar;
 
-final class SidebarStub implements Sidebar
+final readonly class SidebarStub implements Sidebar
 {
     public function __construct(private Menu $menu) {}
 

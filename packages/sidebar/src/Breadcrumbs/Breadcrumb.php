@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Shopper\Sidebar\Breadcrumbs;
 
-final class Breadcrumb
+final readonly class Breadcrumb
 {
-    public readonly ?string $url;
+    public ?string $url;
 
     /**
      * @param  list<BreadcrumbLink>|null  $links
      */
     public function __construct(
-        public readonly string $text,
+        public string $text,
         ?string $url = null,
-        public readonly ?string $icon = null,
-        public readonly ?array $links = null,
-        public readonly bool $spa = true,
+        public ?string $icon = null,
+        public ?array $links = null,
+        public bool $spa = true,
     ) {
         $this->url = UrlSanitizer::sanitize($url);
     }

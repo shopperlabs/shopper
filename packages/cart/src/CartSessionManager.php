@@ -15,10 +15,10 @@ use Shopper\Cart\Models\Contracts\Cart as CartContract;
 use Shopper\Core\Models\Contracts\Channel as ChannelContract;
 use Throwable;
 
-final class CartSessionManager
+final readonly class CartSessionManager
 {
     public function __construct(
-        private readonly SessionManager $session,
+        private SessionManager $session,
     ) {}
 
     public function current(): ?Cart

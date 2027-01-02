@@ -33,7 +33,7 @@ function syncDiscount(): Discount
 
 function registerGroupMode(string $type = 'customer_group'): void
 {
-    resolve(DiscountEligibilityManager::class)->register(new class($type) implements DiscountEligibilityRule
+    resolve(DiscountEligibilityManager::class)->register(new readonly class($type) implements DiscountEligibilityRule
     {
         public function __construct(private string $type) {}
 

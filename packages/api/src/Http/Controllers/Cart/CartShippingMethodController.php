@@ -9,12 +9,12 @@ use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\SetShippingMethodRequest;
 use Shopper\Api\Http\Resources\CartResource;
 
-final class CartShippingMethodController
+final readonly class CartShippingMethodController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly SetCartShippingMethodAction $action,
+        private SetCartShippingMethodAction $action,
     ) {}
 
     /**

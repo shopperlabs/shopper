@@ -13,13 +13,13 @@ use Shopper\Api\Http\Resources\OrderResource;
 use Shopper\Core\Models\Contracts\Order;
 use Symfony\Component\HttpFoundation\Response;
 
-final class CompleteCartController
+final readonly class CompleteCartController
 {
     use RespondsWithCart;
     use RespondsWithOrder;
 
     public function __construct(
-        private readonly CompleteCartAction $action,
+        private CompleteCartAction $action,
     ) {}
 
     /**

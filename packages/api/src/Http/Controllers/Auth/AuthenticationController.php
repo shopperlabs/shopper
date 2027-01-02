@@ -32,13 +32,13 @@ use Shopper\Http\Support\DashboardAccess;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class AuthenticationController
+final readonly class AuthenticationController
 {
     use ResolvesChannel;
 
     public function __construct(
-        private readonly TransferCartAction $transferCart,
-        private readonly RateLimiter $limiter,
+        private TransferCartAction $transferCart,
+        private RateLimiter $limiter,
     ) {}
 
     /**

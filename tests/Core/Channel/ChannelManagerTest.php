@@ -10,7 +10,7 @@ uses(Tests\Core\TestCase::class);
 
 function fakeChannelDriver(string $code, bool $configured = true): ChannelDriver
 {
-    return new class($code, $configured) implements ChannelDriver
+    return new readonly class($code, $configured) implements ChannelDriver
     {
         public function __construct(private string $code, private bool $configured) {}
 

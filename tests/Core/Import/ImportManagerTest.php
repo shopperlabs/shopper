@@ -11,7 +11,7 @@ uses(Tests\Core\TestCase::class);
 
 function fakeImportSource(string $code, bool $configured = true): ImportSource
 {
-    return new class($code, $configured) implements ImportSource
+    return new readonly class($code, $configured) implements ImportSource
     {
         public function __construct(private string $code, private bool $configured) {}
 
