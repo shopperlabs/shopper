@@ -7,7 +7,6 @@ namespace Shopper\Api\Http\Controllers\Account;
 use Illuminate\Http\Request;
 use Shopper\Api\Concerns\BuildsApiQueries;
 use Shopper\Api\Concerns\RespondsWithOrder;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Api\Http\Resources\OrderResource;
 use Shopper\Api\Http\Resources\ProductResource;
@@ -43,7 +42,7 @@ final class OrderController
      * Orders of other customers answer 404, indistinguishable from an order
      * that does not exist.
      */
-    public function show(Request $request, string $orderId): JsonApiResource
+    public function show(Request $request, string $orderId): OrderResource
     {
         $query = $this->orderQuery()
             ->where('customer_id', $request->user()?->getAuthIdentifier())

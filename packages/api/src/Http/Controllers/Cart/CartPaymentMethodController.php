@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\SetPaymentMethodRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Api\Http\Resources\PaymentMethodResource;
 use Shopper\Cart\CartManager;
@@ -51,7 +51,7 @@ final class CartPaymentMethodController
      * so an order never journals a reference of another method; the switch
      * is refused once that session is paid.
      */
-    public function store(SetPaymentMethodRequest $request, string $cartId): JsonApiResource
+    public function store(SetPaymentMethodRequest $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 

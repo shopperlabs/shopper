@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\OrderShippingResource;
 use Shopper\Core\Models\OrderShipping;
 use Spatie\QueryBuilder\Exceptions\InvalidIncludeQuery;
@@ -16,7 +15,7 @@ use Spatie\QueryBuilder\QueryBuilderRequest;
 
 final class ShipmentController
 {
-    public function show(Request $request, string $shipmentId): JsonApiResource
+    public function show(Request $request, string $shipmentId): OrderShippingResource
     {
         $requested = QueryBuilderRequest::fromRequest($request)->includes();
         $allowed = new Collection(['events']);

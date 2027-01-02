@@ -10,7 +10,7 @@ use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\StoreCartLineRequest;
 use Shopper\Api\Http\Requests\Cart\UpdateCartLineRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Exceptions\MissingPriceException;
 use Shopper\Cart\Models\Cart;
@@ -34,7 +34,7 @@ final class CartLineController
      * increments the existing line instead of duplicating it. Responds with
      * the updated cart; pass `include=lines` to get the lines back.
      */
-    public function store(StoreCartLineRequest $request, ResolvePurchasableAction $action, string $cartId): JsonApiResource
+    public function store(StoreCartLineRequest $request, ResolvePurchasableAction $action, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 
@@ -68,7 +68,7 @@ final class CartLineController
      * Changes the quantity or the metadata of a line, then responds with the
      * recalculated cart.
      */
-    public function update(UpdateCartLineRequest $request, string $cartId, string $lineId): JsonApiResource
+    public function update(UpdateCartLineRequest $request, string $cartId, string $lineId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
         $line = $this->findLine($cart, $lineId);
@@ -84,7 +84,7 @@ final class CartLineController
      * Deletes the line and responds with the recalculated cart rather than a
      * 204, so the storefront can refresh totals without a second call.
      */
-    public function destroy(Request $request, string $cartId, string $lineId): JsonApiResource
+    public function destroy(Request $request, string $cartId, string $lineId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
         $line = $this->findLine($cart, $lineId);

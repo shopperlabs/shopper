@@ -7,7 +7,7 @@ namespace Shopper\Api\Http\Controllers\Cart;
 use Illuminate\Support\Arr;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\StoreCartAddressesRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Cart\CartManager;
 use Shopper\Core\Enum\AddressType;
 use Shopper\Core\Models\Country;
@@ -27,7 +27,7 @@ final class CartAddressController
      * the address of its type. The shipping address is what unlocks live
      * carrier rates on the shipping options endpoint.
      */
-    public function store(StoreCartAddressesRequest $request, string $cartId): JsonApiResource
+    public function store(StoreCartAddressesRequest $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 

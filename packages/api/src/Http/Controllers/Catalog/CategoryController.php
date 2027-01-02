@@ -14,7 +14,6 @@ use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Http\Includes\EnabledRelation;
 use Shopper\Api\Http\Includes\SubtreeProductsCount;
 use Shopper\Api\Http\Resources\CategoryResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Contracts\Category as CategoryContract;
 use Shopper\Core\Queries\CategoryTree;
@@ -51,7 +50,7 @@ final class CategoryController
         return response()->json(['data' => $this->buildTree($byParent, 0)]);
     }
 
-    public function show(string $slug): JsonApiResource
+    public function show(string $slug): CategoryResource
     {
         $query = $this->publicQuery(resolve(CategoryContract::class)::query());
 

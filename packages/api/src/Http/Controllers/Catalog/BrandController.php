@@ -8,7 +8,6 @@ use Shopper\Api\Concerns\BuildsApiQueries;
 use Shopper\Api\Concerns\LoadsStock;
 use Shopper\Api\Concerns\ResolvesChannel;
 use Shopper\Api\Http\Resources\BrandResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Contracts\Brand;
 
@@ -29,7 +28,7 @@ final class BrandController
         return BrandResource::collection($brands);
     }
 
-    public function show(string $slug): JsonApiResource
+    public function show(string $slug): BrandResource
     {
         $query = $this->withMediaIfSupported(resolve(Brand::class)::query()->enabled());
 

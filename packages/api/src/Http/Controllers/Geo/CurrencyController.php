@@ -6,7 +6,6 @@ namespace Shopper\Api\Http\Controllers\Geo;
 
 use Shopper\Api\Concerns\BuildsApiQueries;
 use Shopper\Api\Http\Resources\CurrencyResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Currency;
 
@@ -21,7 +20,7 @@ final class CurrencyController
         );
     }
 
-    public function show(string $code): JsonApiResource
+    public function show(string $code): CurrencyResource
     {
         $query = Currency::query()->where('code', mb_strtoupper($code));
 

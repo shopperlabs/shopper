@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Shopper\Api\Actions\ApplyCartPromotionAction;
 use Shopper\Api\Concerns\RespondsWithCart;
 use Shopper\Api\Http\Requests\Cart\ApplyPromotionRequest;
-use Shopper\Api\Http\Resources\JsonApiResource;
+use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Cart\CartManager;
 
 final class CartPromotionController
@@ -27,7 +27,7 @@ final class CartPromotionController
      * or non applicable code is rejected and the cart stays unchanged. On
      * success the discount is folded into the cart totals.
      */
-    public function store(ApplyPromotionRequest $request, string $cartId): JsonApiResource
+    public function store(ApplyPromotionRequest $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
 
@@ -43,7 +43,7 @@ final class CartPromotionController
      * Remove a promotion from a cart. With a `code` it drops that promotion;
      * without one it clears every applied code.
      */
-    public function destroy(Request $request, string $cartId): JsonApiResource
+    public function destroy(Request $request, string $cartId): CartResource
     {
         $cart = $this->findCart($request, $cartId);
         $code = $request->input('code');

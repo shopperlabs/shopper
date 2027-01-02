@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Shopper\Api\Http\Controllers\Store;
 
 use Shopper\Api\Concerns\BuildsApiQueries;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Api\Http\Resources\LegalResource;
 use Shopper\Core\Models\Legal;
@@ -21,7 +20,7 @@ final class LegalController
         );
     }
 
-    public function show(string $slug): JsonApiResource
+    public function show(string $slug): LegalResource
     {
         $query = Legal::query()->enabled()->where('slug', $slug);
 

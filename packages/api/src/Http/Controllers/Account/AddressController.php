@@ -11,7 +11,6 @@ use Shopper\Api\Actions\SaveAddressAction;
 use Shopper\Api\Http\Requests\Account\StoreAddressRequest;
 use Shopper\Api\Http\Requests\Account\UpdateAddressRequest;
 use Shopper\Api\Http\Resources\AddressResource;
-use Shopper\Api\Http\Resources\JsonApiResource;
 use Shopper\Api\Http\Resources\JsonApiResourceCollection;
 use Shopper\Core\Models\Address;
 use Shopper\Core\Models\Contracts\Address as AddressContract;
@@ -36,7 +35,7 @@ final class AddressController
         return $response->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function update(UpdateAddressRequest $request, SaveAddressAction $action, string $address): JsonApiResource
+    public function update(UpdateAddressRequest $request, SaveAddressAction $action, string $address): AddressResource
     {
         return AddressResource::make(
             $action->execute($request->user(), $request->validated(), $this->findAddress($request, $address))
