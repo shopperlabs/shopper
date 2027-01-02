@@ -18,7 +18,7 @@ use function Laravel\Prompts\warning;
 #[AsCommand('shopper:upgrade')]
 final class UpgradeCommand extends Command
 {
-    private const CARRIER_PACKAGES = [
+    private const array CARRIER_PACKAGES = [
         'ups' => 'Shopper\\Ups\\UpsDriver',
         'fedex' => 'Shopper\\FedEx\\FedExDriver',
         'usps' => 'Shopper\\Usps\\UspsDriver',
