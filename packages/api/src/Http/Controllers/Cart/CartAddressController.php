@@ -12,12 +12,12 @@ use Shopper\Cart\CartManager;
 use Shopper\Core\Enum\AddressType;
 use Shopper\Core\Models\Country;
 
-final class CartAddressController
+final readonly class CartAddressController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly CartManager $cartManager,
+        private CartManager $cartManager,
     ) {}
 
     /**

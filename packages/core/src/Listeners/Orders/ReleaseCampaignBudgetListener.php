@@ -9,10 +9,10 @@ use Shopper\Core\Actions\ReleaseCampaignBudget;
 use Shopper\Core\Events\Orders\OrderArchived;
 use Shopper\Core\Events\Orders\OrderCancelled;
 
-final class ReleaseCampaignBudgetListener implements ShouldQueue
+final readonly class ReleaseCampaignBudgetListener implements ShouldQueue
 {
     public function __construct(
-        private readonly ReleaseCampaignBudget $releaseCampaignBudget,
+        private ReleaseCampaignBudget $releaseCampaignBudget,
     ) {}
 
     public function handle(OrderArchived|OrderCancelled $event): void

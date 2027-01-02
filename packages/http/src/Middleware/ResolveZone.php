@@ -10,9 +10,9 @@ use Shopper\Http\Contracts\ZoneResolver;
 use Shopper\Http\Support\Vary;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ResolveZone
+final readonly class ResolveZone
 {
-    public function __construct(private readonly ZoneResolver $resolver) {}
+    public function __construct(private ZoneResolver $resolver) {}
 
     public function handle(Request $request, Closure $next): Response
     {

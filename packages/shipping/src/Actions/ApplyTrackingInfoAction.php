@@ -11,10 +11,10 @@ use Shopper\Core\Models\OrderShipping;
 use Shopper\Shipping\DataTransferObjects\TrackingEvent;
 use Shopper\Shipping\DataTransferObjects\TrackingInfo;
 
-final class ApplyTrackingInfoAction
+final readonly class ApplyTrackingInfoAction
 {
     public function __construct(
-        private readonly RecordShipmentEventAction $recorder,
+        private RecordShipmentEventAction $recorder,
     ) {}
 
     public function apply(string $driver, TrackingInfo $info): ?OrderShipping

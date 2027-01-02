@@ -10,10 +10,10 @@ use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumberUtil;
 use Shopper\Core\Models\Country;
 
-final class Phone implements ValidationRule
+final readonly class Phone implements ValidationRule
 {
     public function __construct(
-        private readonly ?string $defaultRegion = null,
+        private ?string $defaultRegion = null,
     ) {}
 
     public static function defaultRegion(): ?string

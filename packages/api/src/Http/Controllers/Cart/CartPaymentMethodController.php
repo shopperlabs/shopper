@@ -19,14 +19,14 @@ use Shopper\Http\Exceptions\ApiValidationException;
 use Shopper\Payment\PaymentManager;
 use Shopper\Payment\Services\PaymentProcessingService;
 
-final class CartPaymentMethodController
+final readonly class CartPaymentMethodController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly PaymentProcessingService $paymentService,
-        private readonly PaymentManager $paymentManager,
-        private readonly CartManager $cartManager,
+        private PaymentProcessingService $paymentService,
+        private PaymentManager $paymentManager,
+        private CartManager $cartManager,
     ) {}
 
     /**

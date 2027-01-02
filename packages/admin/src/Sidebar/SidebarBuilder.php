@@ -6,9 +6,9 @@ namespace Shopper\Sidebar;
 
 use Shopper\Sidebar\Contracts\Builder\Menu;
 
-final class SidebarBuilder
+final readonly class SidebarBuilder
 {
-    public function __construct(private readonly Menu $menu) {}
+    public function __construct(private Menu $menu) {}
 
     public function add(Menu $menu): void
     {

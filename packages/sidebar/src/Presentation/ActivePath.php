@@ -7,14 +7,14 @@ namespace Shopper\Sidebar\Presentation;
 use Shopper\Sidebar\Contracts\Builder\Group;
 use Shopper\Sidebar\Contracts\Builder\Item;
 
-final class ActivePath
+final readonly class ActivePath
 {
     /**
      * @param  non-empty-list<Item>  $items
      */
     public function __construct(
-        public readonly Group $group,
-        public readonly array $items,
+        public Group $group,
+        public array $items,
     ) {}
 
     public function topLevel(): Item

@@ -11,13 +11,13 @@ use Shopper\Api\Http\Requests\Cart\ApplyPromotionRequest;
 use Shopper\Api\Http\Resources\CartResource;
 use Shopper\Cart\CartManager;
 
-final class CartPromotionController
+final readonly class CartPromotionController
 {
     use RespondsWithCart;
 
     public function __construct(
-        private readonly ApplyCartPromotionAction $action,
-        private readonly CartManager $cartManager,
+        private ApplyCartPromotionAction $action,
+        private CartManager $cartManager,
     ) {}
 
     /**

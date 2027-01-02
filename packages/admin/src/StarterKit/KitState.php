@@ -7,13 +7,13 @@ namespace Shopper\StarterKit;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 
-final class KitState
+final readonly class KitState
 {
     private const string FILENAME = '.shopper-kit';
 
     public function __construct(
-        private readonly Filesystem $files,
-        private readonly string $basePath,
+        private Filesystem $files,
+        private string $basePath,
     ) {}
 
     public static function hashFile(string $filePath): string

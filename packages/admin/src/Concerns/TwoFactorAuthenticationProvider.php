@@ -12,9 +12,9 @@ use PragmaRX\Google2FA\Google2FA;
 use SensitiveParameter;
 use Shopper\Contracts\TwoFactorAuthenticationProvider as TwoFactorAuthenticationProviderContract;
 
-final class TwoFactorAuthenticationProvider implements TwoFactorAuthenticationProviderContract
+final readonly class TwoFactorAuthenticationProvider implements TwoFactorAuthenticationProviderContract
 {
-    public function __construct(private readonly Google2FA $engine) {}
+    public function __construct(private Google2FA $engine) {}
 
     /**
      * @throws IncompatibleWithGoogleAuthenticatorException
