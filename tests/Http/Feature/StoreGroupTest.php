@@ -42,9 +42,9 @@ it('answers cross origin preflight requests on store routes', function (): void 
 it('binds the resolved zone onto the request', function (): void {
     $zone = Zone::factory()->make(['code' => 'eu']);
 
-    app()->bind(ZoneResolver::class, fn (): ZoneResolver => new class($zone) implements ZoneResolver
+    app()->bind(ZoneResolver::class, fn (): ZoneResolver => new readonly class($zone) implements ZoneResolver
     {
-        public function __construct(private readonly Zone $zone) {}
+        public function __construct(private Zone $zone) {}
 
         public function resolve(Request $request): ?ZoneContract
         {
