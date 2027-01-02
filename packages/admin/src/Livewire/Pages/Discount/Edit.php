@@ -35,6 +35,9 @@ class Edit extends AbstractPageComponent implements HasActions, HasSchemas
     use InteractsWithSchemas;
     use WithBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [

@@ -49,6 +49,9 @@ class Create extends AbstractPageComponent implements HasActions, HasSchemas
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [

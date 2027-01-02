@@ -49,6 +49,9 @@ class General extends Component implements HasActions, HasSchemas
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

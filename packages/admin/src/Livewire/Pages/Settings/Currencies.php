@@ -38,6 +38,9 @@ class Currencies extends Component implements HasActions, HasSchemas, HasTable
     use InteractsWithTable;
     use WithSettingsBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

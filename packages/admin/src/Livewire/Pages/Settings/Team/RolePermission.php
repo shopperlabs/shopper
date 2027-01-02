@@ -57,6 +57,9 @@ class RolePermission extends Component implements HasActions, HasSchemas
     #[Url(as: 'tab', except: '')]
     public string $activeTab = 'role';
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

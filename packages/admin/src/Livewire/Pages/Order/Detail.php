@@ -45,6 +45,9 @@ class Detail extends AbstractPageComponent implements HasActions, HasSchemas
     #[Locked]
     public Order $order;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [

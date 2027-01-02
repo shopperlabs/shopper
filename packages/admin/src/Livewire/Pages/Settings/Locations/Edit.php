@@ -23,6 +23,9 @@ class Edit extends Component
     #[Locked]
     public Inventory $inventory;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

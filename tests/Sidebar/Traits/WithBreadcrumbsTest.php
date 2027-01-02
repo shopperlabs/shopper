@@ -15,6 +15,9 @@ class WithBreadcrumbsPushesStub
 {
     use WithBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [

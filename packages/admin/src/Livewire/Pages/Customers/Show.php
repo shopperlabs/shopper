@@ -53,6 +53,9 @@ class Show extends AbstractPageComponent implements HasActions, HasSchemas
     #[Url(as: 'tab')]
     public string $activeTab = 'profile';
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [
