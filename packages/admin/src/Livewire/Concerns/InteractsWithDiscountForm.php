@@ -386,13 +386,13 @@ trait InteractsWithDiscountForm
 
         $products = resolve(Product::class)::query()
             ->scopes('publish')
-            ->whereIn('id', array_map('intval', (array) data_get($this->data, 'products', [])))
+            ->whereIn('id', array_map(intval(...), (array) data_get($this->data, 'products', [])))
             ->pluck('id')
             ->map(fn ($id): int => (int) $id)
             ->all();
 
         $eligibilityIds = $formKey !== null
-            ? $registry->resolveIds($eligibility, array_map('intval', (array) data_get($this->data, $formKey, [])))
+            ? $registry->resolveIds($eligibility, array_map(intval(...), (array) data_get($this->data, $formKey, [])))
             : [];
 
         if ($applyTo === DiscountApplyTo::Products->value && $products === []) {

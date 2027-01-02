@@ -38,7 +38,7 @@ final class SyncShipmentTrackingJob implements ShouldBeUnique, ShouldQueue
     {
         $backoff = Arr::wrap(config('shopper.shipping.tracking.backoff') ?? [60, 300, 900]);
 
-        return array_values(array_map('intval', $backoff));
+        return array_values(array_map(intval(...), $backoff));
     }
 
     public function tries(): int

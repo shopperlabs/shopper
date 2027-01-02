@@ -26,8 +26,8 @@ trait InteractsWithDiscountItems
     {
         $current = (array) data_get($this->data, 'products', []);
         $merged = array_values(array_unique(array_merge(
-            array_map('intval', $current),
-            array_map('intval', $ids),
+            array_map(intval(...), $current),
+            array_map(intval(...), $ids),
         )));
 
         data_set($this->data, 'products', $merged);
@@ -41,8 +41,8 @@ trait InteractsWithDiscountItems
     {
         $current = (array) data_get($this->data, 'customers', []);
         $merged = array_values(array_unique(array_merge(
-            array_map('intval', $current),
-            array_map('intval', $ids),
+            array_map(intval(...), $current),
+            array_map(intval(...), $ids),
         )));
 
         data_set($this->data, 'customers', $merged);
@@ -71,7 +71,7 @@ trait InteractsWithDiscountItems
             $this->data,
             'products',
             array_values(array_filter(
-                array_map('intval', $current),
+                array_map(intval(...), $current),
                 fn (int $id): bool => $id !== $productId,
             )),
         );
@@ -85,7 +85,7 @@ trait InteractsWithDiscountItems
             $this->data,
             'customers',
             array_values(array_filter(
-                array_map('intval', $current),
+                array_map(intval(...), $current),
                 fn (int $id): bool => $id !== $customerId,
             )),
         );
@@ -98,7 +98,7 @@ trait InteractsWithDiscountItems
     public function selectedProducts(): EloquentCollection
     {
         $ids = array_values(array_filter(
-            array_map('intval', (array) data_get($this->data, 'products', [])),
+            array_map(intval(...), (array) data_get($this->data, 'products', [])),
         ));
 
         if ($ids === []) {
@@ -118,7 +118,7 @@ trait InteractsWithDiscountItems
     public function selectedCustomers(): EloquentCollection
     {
         $ids = array_values(array_filter(
-            array_map('intval', (array) data_get($this->data, 'customers', [])),
+            array_map(intval(...), (array) data_get($this->data, 'customers', [])),
         ));
 
         if ($ids === []) {

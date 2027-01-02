@@ -195,7 +195,7 @@ class CreateShippingLabel extends SlideOverComponent implements HasActions, HasS
             (new CreateShipmentAction)->execute(
                 order: $this->order,
                 carrierId: (int) $data['carrier_id'],
-                itemIds: array_map('intval', collect($data['items'])->pluck('item_id')->all()),
+                itemIds: array_map(intval(...), collect($data['items'])->pluck('item_id')->all()),
                 trackingNumber: $data['tracking_number'] ?? null,
                 trackingUrl: $data['tracking_url'] ?? null,
                 description: __('shopper::notifications.shipments.label_created'),
