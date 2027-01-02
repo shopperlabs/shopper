@@ -59,7 +59,7 @@ final class ActiveStateChecker
     /**
      * @return non-empty-list<Item>
      */
-    protected function chainToLeaf(Item $item): array
+    private function chainToLeaf(Item $item): array
     {
         foreach ($item->getItems() as $child) {
             if (! $child->isAuthorized()) {
