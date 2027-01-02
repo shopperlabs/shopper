@@ -135,7 +135,7 @@ trait InteractsWithShopper
 
         return Attribute::make(
             get: fn (): string => count($roles)
-                ? implode(', ', array_map(fn (string $item): string => ucwords($item), $roles))
+                ? implode(', ', array_map(ucwords(...), $roles))
                 : 'N/A'
         );
     }

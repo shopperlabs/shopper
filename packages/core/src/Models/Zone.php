@@ -70,7 +70,7 @@ class Zone extends Model implements ZoneContract
 
         return Attribute::make(
             get: fn (): string => count($countries)
-                ? implode(', ', array_map(fn (string $item): string => ucwords($item), $countries))
+                ? implode(', ', array_map(ucwords(...), $countries))
                 : 'N/A'
         );
     }
@@ -81,7 +81,7 @@ class Zone extends Model implements ZoneContract
 
         return Attribute::make(
             get: fn (): string => count($carriers)
-                ? implode(', ', array_map(fn (string $item): string => ucwords($item), $carriers))
+                ? implode(', ', array_map(ucwords(...), $carriers))
                 : 'N/A'
         );
     }
@@ -92,7 +92,7 @@ class Zone extends Model implements ZoneContract
 
         return Attribute::make(
             get: fn (): string => count($paymentsMethods)
-                ? implode(', ', array_map(fn (string $item): string => ucwords($item), $paymentsMethods))
+                ? implode(', ', array_map(ucwords(...), $paymentsMethods))
                 : 'N/A'
         );
     }

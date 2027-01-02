@@ -204,7 +204,7 @@ final class Exporter
 
         $this->manifest = $this->manifest->withAutoloadFiles(array_values(array_filter(
             (array) ($composerJson['autoload']['files'] ?? []),
-            fn (string $file): bool => $this->isExported($file),
+            $this->isExported(...),
         )));
 
         return $this;
