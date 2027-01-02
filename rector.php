@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstClassCallableRector;
+use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
 
@@ -12,6 +14,8 @@ return RectorConfig::configure()
     ])
     ->withRules([
         NarrowObjectReturnTypeRector::class,
+        FunctionFirstClassCallableRector::class,
+        ArrowFunctionDelegatingCallToFirstClassCallableRector::class,
     ])
     ->withTypeCoverageLevel(8)
     ->withDeadCodeLevel(0)

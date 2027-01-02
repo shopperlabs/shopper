@@ -68,7 +68,7 @@ class CustomersPicker extends SlideOverComponent implements HasActions, HasSchem
             $this->authorize($ability);
         }
 
-        $this->exceptIds = array_values(array_filter(array_map('intval', $exceptIds)));
+        $this->exceptIds = array_values(array_filter(array_map(intval(...), $exceptIds)));
         $this->panelTitle = $title;
         $this->panelDescription = $description;
         $this->event = $event ?? $this->event;

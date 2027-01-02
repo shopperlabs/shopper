@@ -30,7 +30,7 @@ final class RunRector extends Command
         $arguments = [
             $binary,
             'process',
-            ...array_map('trim', explode(',', (string) $this->option('path'))),
+            ...array_map(trim(...), explode(',', (string) $this->option('path'))),
             '--config',
             (string) realpath(__DIR__.'/../../rector.php'),
             '--clear-cache',
