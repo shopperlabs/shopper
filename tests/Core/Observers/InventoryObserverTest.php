@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Models\Inventory;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('InventoryObserver', function (): void {
     it('demotes other defaults when an inventory is updated to default', function (): void {

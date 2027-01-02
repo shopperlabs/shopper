@@ -12,7 +12,7 @@ use Shopper\Livewire\Components\Dashboard\RevenueChart;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     Carbon::setTestNow('2026-07-15 12:00:00');

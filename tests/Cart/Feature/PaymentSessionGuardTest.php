@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Shopper\Cart\CartManager;
 use Shopper\Cart\Models\Cart;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

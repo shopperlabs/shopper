@@ -7,7 +7,7 @@ use Shopper\Core\Models\Setting;
 use Shopper\Livewire\Pages\Settings\Appearance;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

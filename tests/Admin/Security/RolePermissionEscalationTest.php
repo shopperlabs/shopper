@@ -10,7 +10,7 @@ use Shopper\Models\Permission;
 use Shopper\Models\Role;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->administratorRole = Role::query()

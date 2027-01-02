@@ -9,7 +9,7 @@ use Shopper\Models\Contracts\ShopperUser;
 use Shopper\Traits\InteractsWithShopper;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

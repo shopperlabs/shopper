@@ -8,7 +8,7 @@ use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Currency;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

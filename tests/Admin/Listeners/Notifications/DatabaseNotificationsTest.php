@@ -18,7 +18,7 @@ use Shopper\Payment\Enum\TransactionType;
 use Shopper\Payment\Events\PaymentFailed;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     Event::fake([OrderCreated::class, OrderPaid::class, PaymentFailed::class]);

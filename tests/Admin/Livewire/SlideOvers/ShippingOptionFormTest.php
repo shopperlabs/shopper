@@ -10,7 +10,7 @@ use Shopper\Core\Models\Zone;
 use Shopper\Livewire\SlideOvers\ShippingOptionForm;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

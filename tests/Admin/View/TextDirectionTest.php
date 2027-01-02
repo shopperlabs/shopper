@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Laravelcm\LivewireSlideOvers\Position;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('renders the panel in the reading direction of the locale', function (string $locale, string $direction, Position $slideOvers): void {
     config()->set('shopper.admin.locales.ar', ['label' => 'Arabic', 'flag' => 'sa']);

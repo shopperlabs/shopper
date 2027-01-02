@@ -7,7 +7,7 @@ use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Product;
 use Tests\Api\Stubs\ProductStubResource;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     Route::get(

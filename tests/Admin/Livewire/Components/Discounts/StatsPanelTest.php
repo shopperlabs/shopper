@@ -12,7 +12,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderPromotion;
 use Shopper\Livewire\Components\Discounts\StatsPanel;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 function orderWithDiscount(Discount $discount, string $currency, int $total, int $amount): void
 {

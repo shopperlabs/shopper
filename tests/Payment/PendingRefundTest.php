@@ -31,7 +31,7 @@ use Shopper\Payment\Models\PaymentWebhookEvent;
 use Shopper\Payment\Services\PaymentProcessingService;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->keys = collect();

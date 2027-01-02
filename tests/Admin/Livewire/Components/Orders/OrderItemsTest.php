@@ -9,7 +9,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Livewire\Components\Orders\OrderItems;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $user = User::factory()->create();

@@ -13,7 +13,7 @@ use Shopper\Http\Contracts\ZoneResolver;
 use Shopper\Http\Facades\ShopperApi;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Http\TestCase::class);
+pest()->extend(Tests\Http\TestCase::class);
 
 it('prefixes store routes and forces a JSON:API content type', function (): void {
     ShopperApi::store(function (): void {

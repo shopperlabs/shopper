@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Shopper\Core\Enum\ProductType;
 use Tests\Core\Stubs\Product;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function productWithImage(string $name): Product
 {

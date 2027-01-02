@@ -22,7 +22,7 @@ use Shopper\Core\Models\TaxRateRule;
 use Shopper\Core\Models\TaxZone;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

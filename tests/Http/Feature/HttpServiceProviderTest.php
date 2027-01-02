@@ -7,7 +7,7 @@ use Shopper\Http\Enum\RateLimit;
 use Shopper\Http\Facades\ShopperApi;
 use Shopper\Http\ShopperApiRouter;
 
-uses(Tests\Http\TestCase::class);
+pest()->extend(Tests\Http\TestCase::class);
 
 it('merges the http config under the `shopper` namespace', function (): void {
     expect(config('shopper.http.prefix'))->toBe('store')

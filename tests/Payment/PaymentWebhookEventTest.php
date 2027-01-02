@@ -7,7 +7,7 @@ use Shopper\Payment\DataTransferObjects\WebhookResult;
 use Shopper\Payment\Enum\WebhookAction;
 use Shopper\Payment\Models\PaymentWebhookEvent;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('claims a webhook event exactly once', function (): void {
     $event = PaymentWebhookEvent::factory()->create();

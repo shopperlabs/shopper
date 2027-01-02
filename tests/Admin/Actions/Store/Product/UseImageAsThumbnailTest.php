@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Shopper\Actions\Store\Product\UseImageAsThumbnail;
 use Tests\Core\Stubs\Product;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(UseImageAsThumbnail::class, function (): void {
     it('copies a gallery image into the thumbnail collection', function (): void {

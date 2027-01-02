@@ -24,7 +24,7 @@ use Tests\Core\Stubs\ProductVariant;
 use Tests\Core\Stubs\RecordingEngine;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
 

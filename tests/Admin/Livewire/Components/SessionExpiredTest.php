@@ -6,7 +6,7 @@ use Livewire\Livewire;
 use Shopper\Livewire\Components\SessionExpired;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(SessionExpired::class, function (): void {
     it('renders the session expired modal', function (): void {

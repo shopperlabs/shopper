@@ -13,7 +13,7 @@ use Shopper\Core\Models\Inventory;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductImport;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     Queue::fake();

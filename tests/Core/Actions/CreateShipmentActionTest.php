@@ -13,7 +13,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('creates a pending shipment, assigns the requested items and dispatches OrderShipmentCreated', function (): void {
     Event::fake([OrderShipmentCreated::class]);

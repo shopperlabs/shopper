@@ -10,7 +10,7 @@ use Shopper\Core\Models\Zone;
 use Shopper\Livewire\Components\Dashboard\SetupGuide;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(SetupGuide::class, function (): void {
     it('skips computation when setup_guide_done is already set', function (): void {

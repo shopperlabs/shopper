@@ -7,7 +7,7 @@ use Shopper\Livewire\SlideOvers\CreateTeamMember;
 use Shopper\Models\Role;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('lets a manager run the catalog, sales and customers without settings, team or locations', function (): void {
     $manager = User::factory()->create();

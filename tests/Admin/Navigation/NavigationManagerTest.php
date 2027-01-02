@@ -8,7 +8,7 @@ use Shopper\Contracts\NavigationItem;
 use Shopper\Navigation\AbstractNavigationItem;
 use Shopper\Navigation\NavigationManager;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 enum FakeNavGroup: string implements NavigationGroup
 {

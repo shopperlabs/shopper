@@ -17,7 +17,7 @@ use Shopper\Payment\Enum\TransactionStatus;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

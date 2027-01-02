@@ -9,7 +9,7 @@ use Shopper\Livewire\Pages\Collection\Edit;
 use Tests\Core\Stubs\Collection;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
 

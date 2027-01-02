@@ -7,7 +7,7 @@ use Shopper\Core\Import\Contracts\ImportSource;
 use Shopper\Core\Import\ImportManager;
 use Shopper\Core\Import\Sources\CsvSource;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function fakeImportSource(string $code, bool $configured = true): ImportSource
 {

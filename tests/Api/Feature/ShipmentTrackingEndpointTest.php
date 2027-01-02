@@ -12,7 +12,7 @@ use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\OrderShippingEvent;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('tracks a customer order shipment without authentication and lists its events in chronological order', function (): void {
     $shipment = OrderShipping::factory()->create([

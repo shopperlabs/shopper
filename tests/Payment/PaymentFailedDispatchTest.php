@@ -14,7 +14,7 @@ use Shopper\Payment\Events\PaymentFailed;
 use Shopper\Payment\Facades\Payment;
 use Shopper\Payment\Services\PaymentProcessingService;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     Payment::extend('failing', fn (): Driver => new class extends Driver

@@ -12,7 +12,7 @@ use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Models\Order;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(CancelOrderAction::class, function (): void {
     it('cancels an open order and refreshes the given instance', function (): void {

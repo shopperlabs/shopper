@@ -32,7 +32,7 @@ use Shopper\Core\Models\TaxZone;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function includedCartLines(TestResponse $response): Collection
 {

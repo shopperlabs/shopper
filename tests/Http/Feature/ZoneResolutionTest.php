@@ -8,7 +8,7 @@ use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Zone;
 use Shopper\Http\Contracts\ZoneResolver;
 
-uses(Tests\Http\TestCase::class);
+pest()->extend(Tests\Http\TestCase::class);
 
 it('resolves an enabled zone by its code from the request header', function (): void {
     $zone = Zone::factory()->create(['code' => 'eu', 'is_enabled' => true]);

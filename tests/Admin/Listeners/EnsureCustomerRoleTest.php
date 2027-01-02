@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Shopper\Core\Models\Order;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('assigns the customer role when a user places an order', function (): void {
     $admin = User::factory()->create();

@@ -13,7 +13,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 function taxedCountry(string $code, float $rate, bool $inclusive): Country
 {

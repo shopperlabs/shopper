@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Shopper\Addon\BaseAddon;
 use Shopper\ShopperPanel;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 final class FakeFirstAddon extends BaseAddon
 {

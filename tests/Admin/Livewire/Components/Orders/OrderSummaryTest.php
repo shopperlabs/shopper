@@ -23,7 +23,7 @@ use Shopper\Payment\Enum\WebhookAction;
 use Shopper\Payment\Services\PaymentProcessingService;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

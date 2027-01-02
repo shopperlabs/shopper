@@ -18,7 +18,7 @@ use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Product;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function pendingOrder(array $attributes = [], string $driver = 'stripe'): Order
 {

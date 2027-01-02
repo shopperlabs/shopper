@@ -6,7 +6,7 @@ use Shopper\Payment\Facades\Payment;
 use Shopper\Stripe\StripeDriver;
 use Shopper\Stripe\StripeServiceProvider;
 
-uses(Tests\Stripe\TestCase::class);
+pest()->extend(Tests\Stripe\TestCase::class);
 
 describe(StripeServiceProvider::class, function (): void {
     it('merges config under `shopper.stripe`', function (): void {

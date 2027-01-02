@@ -7,7 +7,7 @@ use Shopper\Shipping\Facades\Shipping;
 use Shopper\Ups\UpsDriver;
 use Shopper\Usps\UspsDriver;
 
-uses(Tests\Shipping\TestCase::class);
+pest()->extend(Tests\Shipping\TestCase::class);
 
 it('registers each carrier package against the shipping manager', function (string $code, string $class): void {
     expect(Shipping::availableDrivers())->toContain($code)

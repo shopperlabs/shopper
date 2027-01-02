@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Shopper\Sidebar\Breadcrumbs\Breadcrumb;
 use Shopper\Sidebar\Breadcrumbs\Breadcrumbs;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('resolves the breadcrumbs registry as a scoped singleton within a single request', function (): void {
     expect(app(Breadcrumbs::class))->toBe(app(Breadcrumbs::class));

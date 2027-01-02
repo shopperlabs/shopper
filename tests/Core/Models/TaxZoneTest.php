@@ -7,7 +7,7 @@ use Shopper\Core\Models\TaxProvider;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(TaxZone::class, function (): void {
     it('can be created with factory', function (): void {

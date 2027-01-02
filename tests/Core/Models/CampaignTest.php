@@ -6,7 +6,7 @@ use Shopper\Core\Enum\CampaignBudgetType;
 use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\Discount;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(Campaign::class, function (): void {
     it('uses the prefixed campaigns table', function (): void {

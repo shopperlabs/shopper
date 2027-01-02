@@ -8,7 +8,7 @@ use Shopper\Core\Models\Setting;
 use Shopper\Facades\Shopper;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\OfficeNetworkTestCase::class);
+pest()->extend(Tests\Admin\OfficeNetworkTestCase::class);
 
 function slideOverPanelSnapshot(TestResponse $response): ?string
 {

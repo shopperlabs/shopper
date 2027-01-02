@@ -12,7 +12,7 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\StockLevel;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->inventory = Inventory::factory()->create(['is_default' => true, 'priority' => 0]);

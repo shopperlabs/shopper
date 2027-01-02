@@ -27,7 +27,7 @@ use Shopper\Core\Models\Zone;
 use Tests\Cart\Stubs\TieredPriceResolver;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

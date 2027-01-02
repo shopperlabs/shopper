@@ -13,7 +13,7 @@ use Tests\Core\Workflows\Webhooks\Stubs\MalformedPayload;
 use Tests\Core\Workflows\Webhooks\Stubs\NullPayload;
 use Tests\Core\Workflows\Webhooks\Stubs\SubscriptionRenewed;
 
-uses(Tests\Core\Workflows\Webhooks\WebhookRegistryTestCase::class);
+pest()->extend(Tests\Core\Workflows\Webhooks\WebhookRegistryTestCase::class);
 
 beforeEach(function (): void {
     Bus::fake([DeliverWebhookJob::class]);

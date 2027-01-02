@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Models\PaymentMethod;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(PaymentMethod::class, function (): void {
     it('has enabled scope', function (): void {

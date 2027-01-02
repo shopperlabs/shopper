@@ -43,7 +43,7 @@ use Shopper\Payment\Models\PaymentWebhookEvent;
 use Shopper\Payment\Services\PaymentProcessingService;
 use Tests\Api\Stubs\FakePaymentDriver;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 /**
  * @param  array<string, mixed>  $data

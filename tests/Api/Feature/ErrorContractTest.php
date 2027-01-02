@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('names the failed rule as the error code of a validation failure', function (): void {
     User::factory()->create(['email' => 'taken@example.com']);

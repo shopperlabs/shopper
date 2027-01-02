@@ -20,7 +20,7 @@ use Shopper\Core\Models\Zone;
 use Shopper\Enum\FeatureState;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

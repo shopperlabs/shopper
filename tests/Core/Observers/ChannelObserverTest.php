@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Models\Channel;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('ChannelObserver', function (): void {
     it('keeps a default channel enabled on create', function (): void {

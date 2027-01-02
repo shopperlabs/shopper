@@ -22,7 +22,7 @@ use Tests\Api\Stubs\FakePaymentDriver;
 use Tests\Api\Stubs\FakeShippingDriver;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function createCartWithLine(Zone $zone, Product $product, int $quantity = 1): Cart
 {

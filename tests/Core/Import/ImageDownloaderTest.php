@@ -19,7 +19,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\ProductVariant;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function onePixelPng(): string
 {

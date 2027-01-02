@@ -12,7 +12,7 @@ use Tests\Core\Stubs\Category;
 use Tests\Core\Stubs\Collection;
 use Tests\Core\Stubs\Product;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 /**
  * @return array<int, string>

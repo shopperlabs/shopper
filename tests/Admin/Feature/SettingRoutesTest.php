@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('registers no settings route without a page component', function (): void {
     $empty = collect(Router::getRoutes()->getRoutesByName())

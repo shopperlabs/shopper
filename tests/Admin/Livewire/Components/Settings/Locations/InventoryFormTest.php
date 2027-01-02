@@ -7,7 +7,7 @@ use Shopper\Core\Models\Inventory;
 use Shopper\Livewire\Components\Settings\Locations\InventoryForm;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(InventoryForm::class, function (): void {
     it('blocks `store` when editing for users without `inventories.edit`', function (): void {

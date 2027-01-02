@@ -10,7 +10,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\WebhookEvent;
 use Shopper\Core\Models\WebhookSubscription;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 it('dispatches `cart.completed` with the resulting order as the resource', function (): void {
     Bus::fake([DeliverWebhookJob::class]);

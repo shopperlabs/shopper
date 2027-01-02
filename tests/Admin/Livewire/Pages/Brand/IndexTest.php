@@ -7,7 +7,7 @@ use Shopper\Livewire\Pages\Brand\Index;
 use Tests\Core\Stubs\Brand;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
 

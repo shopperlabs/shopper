@@ -6,7 +6,7 @@ use Shopper\Core\Models\Carrier;
 use Shopper\Core\Models\CarrierOption;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('fills the shipping of orders placed before the shipping snapshot from their option', function (): void {
     $option = CarrierOption::factory()

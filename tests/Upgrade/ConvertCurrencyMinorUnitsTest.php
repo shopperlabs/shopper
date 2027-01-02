@@ -28,7 +28,7 @@ use Shopper\Payment\Models\PaymentTransaction;
 use Shopper\Upgrade\Console\ConvertCurrencyMinorUnits;
 use Shopper\Upgrade\Console\FixZeroDecimalCurrency;
 
-uses(Tests\Upgrade\TestCase::class);
+pest()->extend(Tests\Upgrade\TestCase::class);
 
 function convertibleOrder(string $currency, array $attributes = []): Order
 {

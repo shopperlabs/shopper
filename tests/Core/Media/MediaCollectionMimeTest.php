@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Exceptions\FileUnacceptableForCollection;
 use Tests\Core\Stubs\Product;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('media collection mime enforcement', function (): void {
     it('rejects an executable HTML file uploaded to the product files collection', function (): void {

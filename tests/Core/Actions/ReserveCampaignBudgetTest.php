@@ -10,7 +10,7 @@ use Shopper\Core\Models\Campaign;
 use Shopper\Core\Models\CampaignBudgetMovement;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->action = resolve(ReserveCampaignBudget::class);

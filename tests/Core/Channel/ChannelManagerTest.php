@@ -6,7 +6,7 @@ use Shopper\Core\Channel\ChannelManager;
 use Shopper\Core\Channel\Contracts\ChannelDriver;
 use Shopper\Core\Channel\Facades\Channels;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function fakeChannelDriver(string $code, bool $configured = true): ChannelDriver
 {

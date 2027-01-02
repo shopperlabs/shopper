@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\DB;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Upgrade\TestCase::class);
+pest()->extend(Tests\Upgrade\TestCase::class);
 
 function permissionsTable(): string
 {

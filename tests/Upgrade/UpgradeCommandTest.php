@@ -10,7 +10,7 @@ use Shopper\Core\Enum\ProductType;
 use Shopper\Core\Models\Price;
 use Shopper\Core\Models\Product;
 
-uses(Tests\Upgrade\TestCase::class);
+pest()->extend(Tests\Upgrade\TestCase::class);
 
 beforeEach(function (): void {
     $this->publicPath = sys_get_temp_dir().'/shopper-upgrade-test-'.uniqid();

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('formats an amount from the smallest unit of its currency', function (string $currency, int $decimals, int $amount, string $formatted): void {
     expect(currency_decimals($currency))->toBe($decimals)

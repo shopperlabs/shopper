@@ -17,7 +17,7 @@ use Tests\Api\Stubs\CustomBrandResource;
 use Tests\Api\Stubs\CustomProductResource;
 use Tests\Api\Stubs\ProductStubResource;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('serves a configured product model without media support', function (): void {
     config(['shopper.models.product' => Product::class]);

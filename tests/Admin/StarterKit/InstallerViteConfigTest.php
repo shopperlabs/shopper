@@ -8,7 +8,7 @@ use Laravel\Prompts\Key;
 use Laravel\Prompts\Prompt;
 use Shopper\StarterKit\Installer;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->tempDir = sys_get_temp_dir().'/'.uniqid('shopper-installer-test-', true);

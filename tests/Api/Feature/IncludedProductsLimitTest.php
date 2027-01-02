@@ -12,7 +12,7 @@ use Shopper\Core\Models\Contracts\Product as ProductContract;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductTag;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     config(['shopper.api.pagination.max_per_page' => 2]);

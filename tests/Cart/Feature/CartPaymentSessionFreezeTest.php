@@ -30,7 +30,7 @@ use Tests\Cart\Stubs\EnvelopedSessionCart;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 use Tests\Cart\Stubs\TieredPriceResolver;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies(['USD', 'EUR']);

@@ -18,7 +18,7 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 /**
  * @return array<string, mixed>

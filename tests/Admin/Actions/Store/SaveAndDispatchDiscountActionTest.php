@@ -14,7 +14,7 @@ use Shopper\Core\Models\Discount;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 /**
  * @var Tests\Admin\TestCase $this

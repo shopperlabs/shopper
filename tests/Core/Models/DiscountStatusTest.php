@@ -10,7 +10,7 @@ use Shopper\Core\Models\DiscountDetail;
 use Shopper\Core\Models\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('Discount status accessor', function (): void {
     it('returns Disabled when is_active is false', function (): void {

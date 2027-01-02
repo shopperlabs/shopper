@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Validator;
 use Shopper\Core\Rules\Phone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(Phone::class, function (): void {
     it('accepts a valid national number for the given region', function (): void {

@@ -10,7 +10,7 @@ use Shopper\Navigation\Setting\SettingManager;
 use Shopper\Sidebar\Breadcrumbs\Breadcrumb;
 use Shopper\Sidebar\Breadcrumbs\BreadcrumbLink;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 enum FakeScalableIcon: string implements ScalableIcon
 {

@@ -14,7 +14,7 @@ use Shopper\Core\Models\OrderShipping;
 use Shopper\Shipping\Facades\Shipping;
 use Tests\Api\Stubs\FakeShippingDriver;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     Shipping::extend('fake', fn (): FakeShippingDriver => new FakeShippingDriver(webhooks: true));

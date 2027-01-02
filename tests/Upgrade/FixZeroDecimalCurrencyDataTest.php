@@ -23,7 +23,7 @@ use Shopper\Core\Models\Price;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Zone;
 
-uses(Tests\Upgrade\TestCase::class);
+pest()->extend(Tests\Upgrade\TestCase::class);
 
 function markZeroDecimalFixApplied(string $at): void
 {

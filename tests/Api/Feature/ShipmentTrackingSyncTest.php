@@ -15,7 +15,7 @@ use Shopper\Shipping\Facades\Shipping;
 use Shopper\Shipping\Jobs\SyncShipmentTrackingJob;
 use Tests\Api\Stubs\FakeShippingDriver;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     $driver = new FakeShippingDriver(tracking: new TrackingInfo(

@@ -16,7 +16,7 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\Zone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(Collection::class, function (): void {
     it('has correct type methods', function (): void {

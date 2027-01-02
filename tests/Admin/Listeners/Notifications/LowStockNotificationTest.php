@@ -11,7 +11,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Notifications\AdminLowStock;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     [$this->admin, $this->manager, $this->customer] = User::factory()->count(3)->create();

@@ -7,7 +7,7 @@ use Shopper\Core\Models\InventoryHistory;
 use Shopper\Core\Models\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(InventoryHistory::class, function (): void {
     it('belongs to inventory', function (): void {

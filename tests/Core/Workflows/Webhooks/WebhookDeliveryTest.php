@@ -11,7 +11,7 @@ use Shopper\Core\Models\WebhookSubscription;
 use Shopper\Core\Webhooks\WebhookSignature;
 use Shopper\Core\Webhooks\WebhookUrl;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     WebhookUrl::resolveHostUsing(fn (): array => ['93.184.216.34']);

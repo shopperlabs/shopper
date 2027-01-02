@@ -15,7 +15,7 @@ use Shopper\Core\Models\OrderItem;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     Storage::fake('local');

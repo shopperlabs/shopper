@@ -8,7 +8,7 @@ use Shopper\Facades\Shopper;
 use Shopper\Livewire\Pages\Auth\ResetPassword;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(ResetPassword::class, function (): void {
     it('can render reset password component', function (): void {

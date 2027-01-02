@@ -7,7 +7,7 @@ use Shopper\Core\Models\Supplier;
 use Shopper\Livewire\SlideOvers\SupplierForm;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(SupplierForm::class, function (): void {
     it('blocks opening the form for users without supplier permissions', function (): void {
