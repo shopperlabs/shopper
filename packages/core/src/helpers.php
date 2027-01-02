@@ -82,7 +82,7 @@ if (! function_exists('shopper_currency')) {
 if (! function_exists('shopper_money_format')) {
     function shopper_money_format(int $amount, ?string $currency = null): string
     {
-        $currency = $currency ?? shopper_currency();
+        $currency ??= shopper_currency();
 
         return (string) Number::currency(
             number: $amount / 10 ** currency_decimals($currency),
