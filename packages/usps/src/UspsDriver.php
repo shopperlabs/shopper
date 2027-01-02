@@ -23,7 +23,7 @@ final class UspsDriver extends Driver
 {
     use InteractsWithCarrierApi;
 
-    private const CURRENCY = 'USD';
+    private const string CURRENCY = 'USD';
 
     public function __construct(
         private readonly string $clientId,

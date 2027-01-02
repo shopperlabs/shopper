@@ -19,7 +19,7 @@ trait HasPrices
 
     public function getPrice(?string $currencyCode = null): ?Price
     {
-        $currencyCode = $currencyCode ?? shopper_currency();
+        $currencyCode ??= shopper_currency();
 
         if ($this->relationLoaded('prices')) {
             $this->prices->loadMissing('currency');

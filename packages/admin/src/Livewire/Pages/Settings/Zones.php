@@ -42,9 +42,7 @@ class Zones extends Component
     {
         $this->authorize('system.settings');
 
-        if ($this->currentZoneId === null) {
-            $this->currentZoneId = $this->zones->first()?->id;
-        }
+        $this->currentZoneId ??= $this->zones->first()?->id;
     }
 
     public function updatedCurrentZoneId(int $value): void
