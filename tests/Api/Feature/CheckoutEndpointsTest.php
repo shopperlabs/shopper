@@ -49,7 +49,7 @@ use Tests\Api\Stubs\FakePaymentDriver;
 use Tests\Cart\Stubs\TieredPriceResolver;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function checkoutCart(Zone $zone, Product $product, int $quantity = 1): Cart
 {

@@ -20,7 +20,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductVariant;
 use Shopper\Core\Models\Review;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function publishedProduct(array $attributes = [], int $amount = 2999): Product
 {

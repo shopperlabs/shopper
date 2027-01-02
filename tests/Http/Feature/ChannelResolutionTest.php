@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Shopper\Core\Models\Channel;
 use Shopper\Http\Contracts\ChannelResolver;
 
-uses(Tests\Http\TestCase::class);
+pest()->extend(Tests\Http\TestCase::class);
 
 function resolvableChannel(string $slug, bool $enabled = true): Channel
 {

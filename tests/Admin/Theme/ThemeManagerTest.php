@@ -8,7 +8,7 @@ use Shopper\Core\Models\Setting;
 use Shopper\Theme\Theme;
 use Shopper\Theme\ThemeManager;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('builds a `Theme` from an array with sensible defaults', function (): void {
     $theme = Theme::fromArray('ocean', ['name' => 'Ocean']);

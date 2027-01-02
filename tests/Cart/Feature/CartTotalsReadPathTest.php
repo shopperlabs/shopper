@@ -19,7 +19,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\TaxRate;
 use Shopper\Core\Models\TaxZone;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

@@ -22,7 +22,7 @@ use Shopper\Core\Models\WebhookDelivery;
 use Shopper\Core\Models\WebhookEvent;
 use Shopper\Core\Models\WebhookSubscription;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     Bus::fake([DeliverWebhookJob::class]);

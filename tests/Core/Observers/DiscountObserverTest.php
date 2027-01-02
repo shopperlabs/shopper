@@ -6,7 +6,7 @@ use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Exceptions\InvalidDiscountValueException;
 use Shopper\Core\Models\Discount;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('DiscountObserver', function (): void {
     it('persists a valid discount', function (): void {

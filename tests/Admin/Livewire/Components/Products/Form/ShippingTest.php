@@ -9,7 +9,7 @@ use Shopper\Livewire\Pages\Product\Shipping;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(Shipping::class, function (): void {
     it('blocks `store` for users without `products.edit`', function (): void {

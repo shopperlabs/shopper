@@ -14,7 +14,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Models\StockLevel;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

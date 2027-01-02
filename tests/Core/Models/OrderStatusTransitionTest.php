@@ -10,7 +10,7 @@ use Shopper\Core\Events\Orders\OrderCompleted;
 use Shopper\Core\Exceptions\InvalidOrderStatusTransitionException;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('OrderStatus transitions', function (): void {
     it('allows a `New` order to move forward, cancel, or archive', function (): void {

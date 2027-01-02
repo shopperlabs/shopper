@@ -36,7 +36,7 @@ use Shopper\Core\Models\TaxZone;
 use Shopper\Core\Models\Zone;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

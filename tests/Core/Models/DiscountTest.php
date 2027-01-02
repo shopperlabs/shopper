@@ -9,7 +9,7 @@ use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Zone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(Discount::class, function (): void {
     it('checks if discount has reached limit', function (): void {

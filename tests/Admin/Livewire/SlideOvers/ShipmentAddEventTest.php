@@ -7,7 +7,7 @@ use Shopper\Core\Models\OrderShipping;
 use Shopper\Livewire\SlideOvers\ShipmentAddEvent;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(ShipmentAddEvent::class, function (): void {
     it('blocks opening the form for users without `orders.edit`', function (): void {

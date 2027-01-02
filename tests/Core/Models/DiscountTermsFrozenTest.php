@@ -9,7 +9,7 @@ use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 use Shopper\Core\Models\Zone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('Discount terms freeze after redemption', function (): void {
     it('freezes the value once the discount has been redeemed', function (): void {

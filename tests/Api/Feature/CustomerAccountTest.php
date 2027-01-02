@@ -24,7 +24,7 @@ use Shopper\Payment\Services\PaymentProcessingService;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     $this->customer = User::factory()->create();

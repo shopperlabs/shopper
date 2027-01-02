@@ -11,7 +11,7 @@ use Shopper\Shipping\Exceptions\ShippingException;
 use Shopper\Shipping\Exceptions\TrackingNotFoundException;
 use Shopper\Ups\UpsDriver;
 
-uses(Tests\Shipping\TestCase::class);
+pest()->extend(Tests\Shipping\TestCase::class);
 
 const UPS_NUMBER = '1Z999AA10123456784';
 

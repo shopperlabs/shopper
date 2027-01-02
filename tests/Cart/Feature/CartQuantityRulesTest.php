@@ -16,7 +16,7 @@ use Shopper\Core\Models\ProductVariant;
 use Shopper\Core\Pricing\PricingContext;
 use Shopper\Core\Pricing\QuantityRule;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

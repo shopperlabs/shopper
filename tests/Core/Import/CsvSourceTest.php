@@ -6,7 +6,7 @@ use Shopper\Core\Exceptions\ProductImportException;
 use Shopper\Core\Import\ProductRow;
 use Shopper\Core\Import\Sources\CsvSource;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(CsvSource::class, function (): void {
     it('groups flat rows into one product per handle', function (): void {

@@ -25,7 +25,7 @@ use Shopper\Core\Models\Product;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

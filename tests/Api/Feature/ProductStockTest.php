@@ -10,7 +10,7 @@ use Shopper\Core\Models\Price;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductVariant;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     $this->inventory = Inventory::factory()->create([

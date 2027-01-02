@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Webhooks\WebhookUrl;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 afterEach(function (): void {
     WebhookUrl::resolveHostUsing(null);

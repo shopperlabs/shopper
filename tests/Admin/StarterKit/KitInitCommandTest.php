@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Filesystem\Filesystem;
 use Shopper\StarterKit\Manifest;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->tempDir = sys_get_temp_dir().'/shopper-kit-init-test-'.uniqid();

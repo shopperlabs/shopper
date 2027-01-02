@@ -9,7 +9,7 @@ use Shopper\Core\Models\Country;
 use Shopper\Livewire\Components\Customers\Addresses;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

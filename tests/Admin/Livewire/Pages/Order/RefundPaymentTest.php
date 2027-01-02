@@ -21,7 +21,7 @@ use Shopper\Payment\Services\PaymentProcessingService;
 use Tests\Api\Stubs\FakePaymentDriver;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

@@ -9,7 +9,7 @@ use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Product;
 use Tests\Core\Stubs\Category;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function node(string $name, ?Category $parent = null): Category
 {

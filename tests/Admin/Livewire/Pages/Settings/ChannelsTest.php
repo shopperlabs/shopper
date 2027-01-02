@@ -10,7 +10,7 @@ use Shopper\Core\Models\Channel;
 use Shopper\Livewire\Pages\Settings\Channels as ChannelsPage;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

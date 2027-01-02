@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('versions the panel assets by their content', function (string $file): void {
     $version = hash_file('xxh128', __DIR__.'/../../../packages/admin/dist/'.$file);

@@ -16,7 +16,7 @@ use Shopper\Core\Search\ScoutIndexer;
 use Tests\Core\Stubs\RecordingEngine;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('resolves the product indexer from config', function (): void {
     $product = Product::factory()->create();

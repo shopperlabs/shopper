@@ -8,7 +8,7 @@ use Shopper\Core\Models\TaxZone;
 use Shopper\Core\Taxes\TaxCalculationContext;
 use Shopper\Core\Taxes\TaxCalculator;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('serves the resolved tax zone from the cache and invalidates it when a zone changes', function (): void {
     $country = Country::query()->where('cca2', 'US')->first()

@@ -12,7 +12,7 @@ use Shopper\Livewire\Components\Initialization\InitializationWizard;
 use Shopper\Livewire\Pages\Initialization;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->prefix = Shopper::prefix();

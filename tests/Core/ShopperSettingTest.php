@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\DB;
 use Shopper\Core\Models\Setting;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('reads a setting that holds no value from the database once', function (): void {
     DB::enableQueryLog();

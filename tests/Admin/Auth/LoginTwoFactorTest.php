@@ -10,7 +10,7 @@ use Shopper\Facades\Shopper;
 use Shopper\Livewire\Pages\Auth\Login;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     config()->set('shopper.auth.2fa_enabled', true);

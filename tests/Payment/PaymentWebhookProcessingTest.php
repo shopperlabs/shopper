@@ -25,7 +25,7 @@ use Shopper\Payment\Events\PaymentFailed;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

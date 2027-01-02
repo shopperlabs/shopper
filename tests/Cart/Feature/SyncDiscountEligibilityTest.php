@@ -14,7 +14,7 @@ use Shopper\Core\Enum\DiscountType;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\DiscountDetail;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 function syncDiscount(): Discount
 {

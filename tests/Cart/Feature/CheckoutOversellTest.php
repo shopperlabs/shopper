@@ -12,7 +12,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Core\Models\Product;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

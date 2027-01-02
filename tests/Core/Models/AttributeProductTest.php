@@ -10,7 +10,7 @@ use Shopper\Core\Models\AttributeValue;
 use Shopper\Core\Models\Product;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(AttributeProduct::class, function (): void {
     it('belongs to attribute', function (): void {

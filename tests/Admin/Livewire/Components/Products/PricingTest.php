@@ -11,7 +11,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Livewire\Components\Products\Pricing;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies(['USD', 'EUR']);

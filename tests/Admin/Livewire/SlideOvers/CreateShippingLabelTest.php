@@ -9,7 +9,7 @@ use Shopper\Core\Models\Order;
 use Shopper\Livewire\SlideOvers\CreateShippingLabel;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(CreateShippingLabel::class, function (): void {
     it('starts from the carrier and the amounts of a live-carrier rate', function (): void {

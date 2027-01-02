@@ -9,7 +9,7 @@ use Shopper\Core\Models\Country;
 use Shopper\Core\Models\PaymentMethod;
 use Shopper\Core\Models\Zone;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('rewrites the 2.x class names of zone relations to their morph aliases', function (): void {
     $table = shopper_table('zone_has_relations');

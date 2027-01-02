@@ -15,7 +15,7 @@ use Shopper\Sidebar\SidebarBuilder;
 use Shopper\Sidebar\SidebarManager;
 use Tests\Sidebar\Stubs\SidebarStub;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     config(['cache.default' => 'array', 'cache.stores.array.serialize' => true, 'cache.serializable_classes' => false]);

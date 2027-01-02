@@ -13,7 +13,7 @@ use Shopper\Core\Models\Product;
 use Shopper\Core\Pricing\PricingContext;
 use Shopper\Core\Pricing\ResolvedPrice;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

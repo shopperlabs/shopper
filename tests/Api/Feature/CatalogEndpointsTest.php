@@ -13,7 +13,7 @@ use Shopper\Core\Models\Collection;
 use Shopper\Core\Models\Product;
 use Shopper\Core\Models\ProductTag;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('shows a category by slug and hides disabled ones', function (): void {
     $enabled = Category::factory()->create(['name' => 'CatEnabled', 'slug' => 'cat-enabled', 'is_enabled' => true]);

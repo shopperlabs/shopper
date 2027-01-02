@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Tests\Core\Stubs\Product;
 use Tests\Core\Stubs\ProductVariant;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('thumbnail resolution', function (): void {
     it('returns the thumbnail media when one is uploaded', function (): void {

@@ -6,7 +6,7 @@ use Livewire\Livewire;
 use Shopper\Livewire\Pages\Initialization;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(Initialization::class, function (): void {
     it('can render initialization component', function (): void {

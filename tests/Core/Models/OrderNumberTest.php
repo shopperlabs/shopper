@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Database\QueryException;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('Order number generation', function (): void {
     it('fills a formatted number from the order own id on creation', function (): void {

@@ -7,7 +7,7 @@ use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Zone;
 use Symfony\Component\HttpFoundation\Response;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('lists countries and retrieves one by `cca2` or `cca3` code', function (): void {
     $france = Country::query()->where('cca2', 'FR')->firstOrFail();

@@ -6,7 +6,7 @@ use Shopper\Core\Models\Setting;
 use Shopper\Models\Permission;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     foreach (['email' => 'shop@example.com', 'street_address' => '1 Main Street'] as $key => $value) {

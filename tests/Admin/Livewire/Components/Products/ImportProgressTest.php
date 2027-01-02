@@ -8,7 +8,7 @@ use Shopper\Core\Models\ProductImport;
 use Shopper\Livewire\Components\Products\ImportProgress;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->actingAs(User::factory()->create());

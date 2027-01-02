@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Models\Legal;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('lists only the enabled legal pages', function (): void {
     Legal::factory()->create(['title' => 'Cookie notice', 'slug' => 'cookie-notice']);

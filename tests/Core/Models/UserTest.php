@@ -7,7 +7,7 @@ use Shopper\Models\Permission;
 use Shopper\Models\Role;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(User::class, function (): void {
     it('deletes user addresses and roles when user is deleted', function (): void {

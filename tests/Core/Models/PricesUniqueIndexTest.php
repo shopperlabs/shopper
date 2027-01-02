@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Product;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 it('removes duplicate prices keeping the latest row before adding the unique index', function (): void {
     $table = shopper_table('prices');

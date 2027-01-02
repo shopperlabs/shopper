@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\HtmlString;
 use Shopper\ShopperPanel;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('renders a render hook returning a string', function (): void {
     $panel = new ShopperPanel;

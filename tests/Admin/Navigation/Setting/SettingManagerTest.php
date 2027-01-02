@@ -7,7 +7,7 @@ use Shopper\Contracts\SettingItem;
 use Shopper\Enum\SettingGroup;
 use Shopper\Navigation\Setting\SettingManager;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 abstract class FakeGroupedSetting implements SettingItem
 {

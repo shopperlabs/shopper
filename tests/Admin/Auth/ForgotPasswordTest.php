@@ -9,7 +9,7 @@ use Shopper\Livewire\Pages\Auth\ForgotPassword;
 use Shopper\Notifications\AdminResetPassword;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(ForgotPassword::class, function (): void {
     it('can render forgot password component', function (): void {

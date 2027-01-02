@@ -14,7 +14,7 @@ use Shopper\Payment\Models\PaymentTransaction;
 use Shopper\Payment\Models\PaymentWebhookEvent;
 use Tests\Api\Stubs\FakePaymentDriver;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 beforeEach(function (): void {
     setupCurrencies();

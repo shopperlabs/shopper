@@ -9,7 +9,7 @@ use Shopper\Core\Models\DiscountDetail;
 use Shopper\Jobs\AttachedDiscountToProducts;
 use Tests\Core\Stubs\Product;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {});
 

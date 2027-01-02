@@ -30,7 +30,7 @@ use Shopper\Payment\Facades\Payment;
 use Shopper\Payment\Jobs\SyncPendingPaymentJob;
 use Shopper\Payment\Services\PaymentProcessingService;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $driver = $this->driver = Mockery::mock(PaymentDriver::class);

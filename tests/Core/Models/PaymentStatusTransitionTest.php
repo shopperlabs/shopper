@@ -9,7 +9,7 @@ use Shopper\Core\Events\Orders\OrderRefunded;
 use Shopper\Core\Exceptions\InvalidPaymentStatusTransitionException;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe('PaymentStatus transitions', function (): void {
     it('keeps a partial payment distinct from payment and refund completion', function (): void {

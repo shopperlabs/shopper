@@ -8,7 +8,7 @@ use Shopper\Livewire\Components\Settings\Team\AdministratorsList;
 use Shopper\Models\Role;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->adminUser = User::factory()->create();

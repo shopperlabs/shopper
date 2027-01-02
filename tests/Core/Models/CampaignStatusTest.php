@@ -7,7 +7,7 @@ use Shopper\Core\Enum\CampaignBudgetType;
 use Shopper\Core\Enum\CampaignStatus;
 use Shopper\Core\Models\Campaign;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     Carbon::setTestNow('2026-01-15 12:00:00');

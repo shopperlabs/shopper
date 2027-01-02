@@ -6,7 +6,7 @@ use Shopper\Cart\Pipelines\CalculateLines;
 use Shopper\Cart\Pipelines\CalculateTax;
 use Shopper\Cart\Pipelines\CartPipeline;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 const PIPELINE_BASE = [CalculateLines::class, CalculateTax::class];
 

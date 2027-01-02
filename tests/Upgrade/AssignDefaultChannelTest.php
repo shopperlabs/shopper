@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Product;
 
-uses(Tests\Upgrade\TestCase::class);
+pest()->extend(Tests\Upgrade\TestCase::class);
 
 describe('shopper:upgrade:assign-default-channel', function (): void {
     it('attaches the products of no channel, deleted ones included, to the default channel', function (): void {

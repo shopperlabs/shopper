@@ -9,7 +9,7 @@ use Shopper\Core\Listeners\Orders\ReleaseDiscountUsageListener;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(ReleaseDiscountUsageListener::class, function (): void {
     it('gives each discount use back when its order is cancelled or archived', function (string $event, OrderStatus $status): void {

@@ -9,7 +9,7 @@ use ParagonIE\ConstantTime\Base64UrlSafe;
 use Shopper\Livewire\Pages\Auth\Login;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\PasskeysTestCase::class);
+pest()->extend(Tests\Admin\PasskeysTestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

@@ -12,7 +12,7 @@ use Shopper\Core\Models\CampaignBudgetMovement;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\Order;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(ReleaseCampaignBudgetListener::class, function (): void {
     it('releases the campaign budget when a campaign-backed order is cancelled', function (): void {

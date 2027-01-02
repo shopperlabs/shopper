@@ -8,7 +8,7 @@ use Shopper\Core\Models\Setting;
 use Shopper\Livewire\Components\Products\ProductTypeConfiguration;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(ProductTypeConfiguration::class, function (): void {
     it('blocks writing the default product type setting for users without `system.settings`', function (): void {

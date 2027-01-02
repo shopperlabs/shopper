@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Event;
 use Shopper\Core\Events\Customers\CustomerRegistered;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 it('dispatches `CustomerRegistered` when a customer registers through the Store API', function (): void {
     Event::fake([CustomerRegistered::class]);

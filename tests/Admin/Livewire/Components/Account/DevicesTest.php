@@ -7,7 +7,7 @@ use Livewire\Livewire;
 use Shopper\Livewire\Components\Account\Devices;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create([

@@ -7,7 +7,7 @@ use Shopper\Core\Models\Legal;
 use Shopper\Livewire\Components\Settings\Legal\PolicyForm;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(PolicyForm::class, function (): void {
     it('blocks `store` for users without `system.settings`', function (): void {

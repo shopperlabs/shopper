@@ -15,7 +15,7 @@ use Shopper\Core\Webhooks\WebhookUrl;
 use Shopper\Livewire\Pages\Settings\Webhooks;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

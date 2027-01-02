@@ -7,7 +7,7 @@ use Shopper\Core\Enum\DiscountCondition;
 use Shopper\Core\Models\Discount;
 use Shopper\Core\Models\DiscountDetail;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe(DuplicateDiscountAction::class, function (): void {
     it('clones a discount with the _COPY suffix and resets the usage counter', function (): void {

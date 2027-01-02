@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Shopper\Core\Enum\CampaignBudgetType;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(CampaignBudgetType::class, function (): void {
     it('reports a spend cap for Spend and SpendAndCount only', function (): void {

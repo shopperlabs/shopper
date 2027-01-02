@@ -7,7 +7,7 @@ use Shopper\Cart\Models\CartPromotion;
 use Shopper\Core\Enum\PromotionSource;
 use Shopper\Core\Models\Discount;
 
-uses(Tests\Cart\TestCase::class);
+pest()->extend(Tests\Cart\TestCase::class);
 
 describe(CartPromotion::class, function (): void {
     it('casts source to the PromotionSource enum', function (): void {

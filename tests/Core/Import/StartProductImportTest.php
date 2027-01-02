@@ -19,7 +19,7 @@ use Shopper\Core\Models\ProductImport;
 
 use function Illuminate\Events\queueable;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function pendingImport(string $fixture = 'products.csv'): ProductImport
 {

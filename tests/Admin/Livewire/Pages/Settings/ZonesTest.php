@@ -13,7 +13,7 @@ use Shopper\Livewire\Components\Settings\Zones\ZoneShippingOptions;
 use Shopper\Livewire\Pages\Settings\Zones;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     Livewire::withoutLazyLoading();

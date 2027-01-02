@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use Shopper\Livewire\Pages\Auth\Login;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 describe('Passkeys disabled', function (): void {
     it('does not register the shopper passkey routes', function (): void {

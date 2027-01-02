@@ -16,7 +16,7 @@ use Shopper\Shipping\Services\CarrierRateService;
 use Shopper\Ups\UpsDriver;
 use Shopper\Usps\UspsDriver;
 
-uses(Tests\Shipping\TestCase::class);
+pest()->extend(Tests\Shipping\TestCase::class);
 
 function rateDriver(bool $sandbox = false): UpsDriver
 {

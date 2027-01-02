@@ -21,7 +21,7 @@ use Shopper\Core\Models\OrderItem;
 use Shopper\Core\Models\OrderShipping;
 use Shopper\Core\Models\OrderShippingEvent;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 function carrierShipment(ShipmentStatus $status = ShipmentStatus::Pending, PaymentStatus $paymentStatus = PaymentStatus::Paid): OrderShipping
 {

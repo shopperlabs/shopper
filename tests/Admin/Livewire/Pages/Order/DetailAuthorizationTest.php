@@ -12,7 +12,7 @@ use Shopper\Core\Models\PaymentMethod;
 use Shopper\Livewire\Pages\Order\Detail;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

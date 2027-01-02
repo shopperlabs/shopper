@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Hash;
 use Shopper\Models\Role;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 it('fails without creating a user when the administrator role is missing', function (): void {
     Role::query()->where('name', config('shopper.admin.roles.admin'))->delete();

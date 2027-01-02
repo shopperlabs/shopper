@@ -13,7 +13,7 @@ use Shopper\Core\Events\Orders\OrderCancelled;
 use Shopper\Core\Models\Order;
 use Tests\Cart\Stubs\FakePaymentSessionGateway;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 describe(ArchiveOrderAction::class, function (): void {
     beforeEach(function (): void {

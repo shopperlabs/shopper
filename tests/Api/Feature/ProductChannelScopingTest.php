@@ -9,7 +9,7 @@ use Shopper\Core\Models\Channel;
 use Shopper\Core\Models\Collection;
 use Shopper\Core\Models\Product;
 
-uses(Tests\Api\TestCase::class);
+pest()->extend(Tests\Api\TestCase::class);
 
 function channelProduct(string $name, ?Channel $channel = null): Product
 {

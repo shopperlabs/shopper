@@ -12,7 +12,7 @@ use Shopper\Payment\Facades\Payment;
 use Shopper\Payment\Models\PaymentTransaction;
 use Tests\Api\Stubs\FakePaymentDriver;
 
-uses(Tests\Core\TestCase::class);
+pest()->extend(Tests\Core\TestCase::class);
 
 beforeEach(function (): void {
     $this->driver = $driver = new FakePaymentDriver;

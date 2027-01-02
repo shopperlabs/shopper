@@ -8,7 +8,7 @@ use Shopper\Livewire\SlideOvers\CategoryForm;
 use Tests\Core\Stubs\Category;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\TestCase::class);
+pest()->extend(Tests\Admin\TestCase::class);
 
 beforeEach(function (): void {
 

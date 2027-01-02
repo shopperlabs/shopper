@@ -9,7 +9,7 @@ use Livewire\Livewire;
 use Shopper\Livewire\Components\Account\Passkeys;
 use Tests\Core\Stubs\User;
 
-uses(Tests\Admin\PasskeysTestCase::class);
+pest()->extend(Tests\Admin\PasskeysTestCase::class);
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();
