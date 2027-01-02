@@ -13,11 +13,11 @@ use Shopper\Sidebar\Contracts\Sidebar;
 final class StaticCacheResolver implements SidebarResolver
 {
     public function __construct(
-        protected ContainerResolver $resolver,
-        protected Cache $cache,
-        protected Config $config,
-        protected Translator $translator,
-        protected SidebarSerializer $serializer
+        private ContainerResolver $resolver,
+        private Cache $cache,
+        private Config $config,
+        private Translator $translator,
+        private SidebarSerializer $serializer
     ) {}
 
     public function resolve(string $name): Sidebar

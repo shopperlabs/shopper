@@ -10,8 +10,8 @@ use Shopper\Sidebar\SidebarManager;
 final class FlushesSidebarCache
 {
     public function __construct(
-        protected Container $container,
-        protected SidebarManager $manager
+        private Container $container,
+        private SidebarManager $manager
     ) {}
 
     public function handle(): void
