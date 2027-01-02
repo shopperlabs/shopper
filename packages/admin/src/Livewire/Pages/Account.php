@@ -16,6 +16,9 @@ class Account extends AbstractPageComponent
     use HandlesAuthorizationExceptions;
     use WithBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function getBreadcrumbs(): array
     {
         return [

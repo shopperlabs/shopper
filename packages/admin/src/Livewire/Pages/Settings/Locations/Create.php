@@ -18,6 +18,9 @@ class Create extends Component
     use HandlesAuthorizationExceptions;
     use WithSettingsBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

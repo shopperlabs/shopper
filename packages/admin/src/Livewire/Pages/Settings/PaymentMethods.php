@@ -48,6 +48,9 @@ class PaymentMethods extends Component implements HasActions, HasSchemas, HasTab
     use InteractsWithTable;
     use WithSettingsBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

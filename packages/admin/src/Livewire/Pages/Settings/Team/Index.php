@@ -36,6 +36,9 @@ class Index extends Component implements HasActions, HasSchemas
         $this->authorize('system.users');
     }
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

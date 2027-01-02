@@ -188,6 +188,9 @@ class SettingsBreadcrumbsHostWithPageCrumbs
 {
     use WithSettingsBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [new Breadcrumb(text: 'Carriers')];

@@ -28,6 +28,9 @@ class Index extends Component implements HasActions, HasSchemas
     use InteractsWithSchemas;
     use WithSettingsBreadcrumbs;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

@@ -26,6 +26,9 @@ class Appearance extends Component
 
     public string $theme = 'default';
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

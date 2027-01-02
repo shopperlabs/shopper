@@ -24,6 +24,9 @@ class LegalPage extends Component
     #[Url(as: 'tab', except: '')]
     public string $activeTab = 'privacy';
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

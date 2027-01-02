@@ -28,6 +28,9 @@ class Taxes extends Component
     #[Url(as: 'tax-zone', except: '')]
     public ?int $currentTaxZoneId = null;
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [

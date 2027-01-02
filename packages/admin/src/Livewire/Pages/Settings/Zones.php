@@ -31,6 +31,9 @@ class Zones extends Component
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
+    /**
+     * @return Breadcrumb[]
+     */
     public function settingsPageBreadcrumbs(): array
     {
         return [
